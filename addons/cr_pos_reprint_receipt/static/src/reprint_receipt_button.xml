@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//button[@t-on-click='() =&gt; this.clickRefund()']" position="after">
+            <button class="reprint-receipt-button btn btn-secondary btn-lg py-5"
+                    t-if="pos.config.enable_reprint_receipt"
+                    t-on-click="() => this.clickReprintReceipt()">
+                <i class="fa fa-print me-1" role="img" aria-label="Reprint Receipt" title="Reprint Receipt"/>
+                Reprint Receipt
+            </button>
+        </xpath>
+    </t>
+</templates>

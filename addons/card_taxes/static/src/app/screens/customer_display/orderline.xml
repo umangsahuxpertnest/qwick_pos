@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-inherit="point_of_sale.Orderline" t-inherit-mode="extension">
+        <!-- Card price label under product name -->
+      <xpath expr="//div[hasclass('product-name')]" position="after">
+    <t t-if="env.services?.pos?.config?.allow_the_card_price and (+line.card_price) &gt; 0">
+        <div class="d-flex justify-content-between w-50 fs-2 no-print">
+            <span style="font-size:0.9rem; color:#000000; font-weight:500;">
+                Card: $<t t-esc="(+line.card_price || 0).toFixed(2)"/>
+            </span>
+        </div>
+    </t>
+</xpath>
+
+        <!-- qty x unit price -->
+        <xpath expr="//ul[hasclass('info-list')]" position="replace">
+            <ul class="info-list ms-2">
+                <li class="price-per-unit">
+                    <em t-esc="(+line.qty) % 1 === 0
+                               ? (+line.qty).toFixed(0)
+                               : String(+line.qty)"
+                        class="qty fst-normal fw-bolder me-1 ms-1"/>
+                    x$<t t-esc="(line.final_price !== undefined and line.final_price !== null)
+                                ? (+line.final_price || 0).toFixed(2)
+                                : (line.unitPrice !== undefined
+                                    ? (+line.unitPrice || 0).toFixed(2)
+                                    : '0.00')"/>
+                    <span t-if="line.unit"> / <t t-esc="line.unit"/></span>
+                </li>
+            </ul>
+        </xpath>
+
+        <!-- product price column -->
+        <xpath expr="//div[contains(@class, 'product-price')]" position="replace">
+            <t t-if="line.priceWithOutTax !== undefined and (+line.final_price) &gt; 0">
+                $<div t-esc="(+line.priceWithOutTax || 0).toFixed(2)"
+                      class="product-price price fw-bolder"/>
+            </t>
+            <t t-elif="line.priceWithTax !== undefined">
+                $<div t-esc="(+line.priceWithTax || 0).toFixed(2)"
+                      class="product-price price fw-bolder"/>
+            </t>
+            <t t-else="">
+                <!-- customer display fallback: line.price is the standard field there -->
+                $<div t-esc="(+line.price || 0).toFixed(2)"
+                      class="product-price price fw-bolder"/>
+            </t>
+        </xpath>
+    </t>
+</templates>

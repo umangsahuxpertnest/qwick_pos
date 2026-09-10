@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Reprint Receipt">
+  <!-- bi_pos_theme palette:  base #263238   accent #FFC727 -->
+  <rect x="0" y="0" width="140" height="140" rx="30" fill="#263238"/>
+  <!-- Receipt body with torn bottom edge -->
+  <path d="M36 30
+           h44 a5 5 0 0 1 5 5
+           v52
+           l-6.3 4.5 -6.3-4.5 -6.3 4.5 -6.3-4.5 -6.3 4.5 -6.3-4.5 -6.3 4.5
+           V35 a5 5 0 0 1 5-5 Z"
+        fill="#FFFFFF" stroke="#1b2429" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="45" y1="44" x2="76" y2="44" stroke="#263238" stroke-width="4.4" stroke-linecap="round"/>
+  <line x1="45" y1="56" x2="76" y2="56" stroke="#263238" stroke-width="4.4" stroke-linecap="round"/>
+  <line x1="45" y1="68" x2="64" y2="68" stroke="#263238" stroke-width="4.4" stroke-linecap="round"/>
+  <!-- Reprint / refresh badge (accent) -->
+  <circle cx="92" cy="92" r="26" fill="#FFC727" stroke="#263238" stroke-width="3"/>
+  <path d="M92 80 a12 12 0 1 1 -11 7"
+        fill="none" stroke="#263238" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M92 73 l6 7 -8 2.4 Z" fill="#263238"/>
+</svg>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_warning_wizard" model="ir.ui.view">
+        <field name="name">warning.wizard.form</field>
+        <field name="model">warning.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Warning">
+                <group>
+                    <div>This order is not paid in Cash!!!!</div>
+                </group>
+                <footer>
+                    <button string="OK" class="oe_highlight" type="object" name="action_close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_warning_wizard" model="ir.actions.act_window">
+        <field name="name">Warning</field>
+        <field name="res_model">warning.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

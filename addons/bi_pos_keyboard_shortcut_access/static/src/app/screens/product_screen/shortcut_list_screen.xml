@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="ShortcutListScreenTemplate" owl="1">
+        <div class="shortcut-screen">
+            <div class="header">
+                <h2>Shortcut Entries</h2>
+                <button class="btn btn-secondary" t-on-click="() => this.trigger('close-screen')">Back</button>
+            </div>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Value</th>
+                        <th>Key</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="shortcuts" t-as="sc" t-key="sc.key">
+                        <tr>
+                            <td><t t-esc="sc.type"/></td>
+                            <td><t t-esc="sc.value"/></td>
+                            <td><t t-esc="sc.key"/></td>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+        </div>
+    </t>
+</templates>

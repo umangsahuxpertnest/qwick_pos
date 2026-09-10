@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_restock_tree" model="ir.ui.view">
+        <field name="name">cr.product.restock.tree</field>
+        <field name="model">cr.product.restock</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+
+                <field name="cr_name"/>
+                <field name="cr_create_datetime"/>
+                <field name="cr_sequence"/>
+                <field name="cr_quantity"/>
+                <field name="cr_state"/>
+                <button name="action_mark_done" string="Mark as Done" type="object"/>
+            </list>
+        </field>
+    </record>
+    <record id="seq_product" model="ir.sequence">
+        <field name="name">Product Code</field>
+        <field name="code">cr.product.restock</field>
+        <field name="prefix">PR</field>
+        <field name="padding">4</field>
+        <field name="number_increment">1</field>
+    </record>
+    <record id="action_product_restock" model="ir.actions.act_window">
+        <field name="name">Product Restock</field>
+        <field name="res_model">cr.product.restock</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_product_restock" name="Product Restock" parent="point_of_sale.menu_point_root" sequence="300" action="action_product_restock"/>
+</odoo>

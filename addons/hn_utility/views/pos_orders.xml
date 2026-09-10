@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+ <record id="custom_view_pos_order_filter" model="ir.ui.view">
+        <field name="name">pos.order.list.inherit.select</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_filter"/>
+        <field name="arch" type="xml">
+            <field name="name" position="attributes">
+                <attribute name="filter_domain">['|', '|', '|', '|', ('amount_total', 'ilike', self), ('partner_id', 'ilike', self), ('pos_reference', 'ilike', self), ('cr_pos_order_number', 'ilike', self), ('employee_id', 'ilike', self)]</attribute>
+            </field>
+        </field>
+    </record>
+
+</odoo>

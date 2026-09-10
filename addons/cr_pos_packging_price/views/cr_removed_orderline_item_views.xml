@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- View cr.removed.orderline.item View List -->
+    <record id="view_cr_removed_orderline_item_list" model="ir.ui.view">
+        <field name="name">view.cr.removed.orderline.item.list</field>
+        <field name="model">cr.removed.orderline.item</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" editable='bottom' >
+                <field name="create_date" />
+                <field name="product_id"/>
+                <field name="employee_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Action cr.removed.orderline.item -->
+    <record id="action_cr_removed_orderline_item" model="ir.actions.act_window">
+        <field name="name">POS Voided Item</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">cr.removed.orderline.item</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+    <menuitem
+        id="cr_removed_orderline_item_menu"
+        name="Void Items"
+        action="action_cr_removed_orderline_item"
+        parent="point_of_sale.menu_point_rep"
+        sequence="10"/>
+
+</odoo>

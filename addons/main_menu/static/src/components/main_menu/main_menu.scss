@@ -1,0 +1,400 @@
+// Qwik POS - back-office home.
+//
+// Scoped entirely under `.o_qm_app` so nothing here leaks into the rest of the
+// backend, and so the legacy `.background` / `.module-icon` overrides sitting
+// in hn_utility/static/src/scss/custom_backend.scss no longer apply - those
+// rules targeted the old markup and are simply inert now.
+//
+// The neutral scale, radii and elevation ramp are deliberately identical to
+// the Product Master, Reports and Receipts pages so the whole back office
+// reads as one product. Only the accent differs: this palette is built from
+// the Qwik POS logo green (#28C397).
+
+.o_qm_app {
+    // Brand. `--qm-brand` is the logo green and is only ever used as a fill;
+    // at 2.2:1 on white it is far too light for text, so anything that has to
+    // be *read* uses `--qm-brand-ink` (4.9:1, passes AA).
+    --qm-brand: #28C397;
+    --qm-brand-hover: #1FB489;
+    --qm-brand-press: #16A57E;
+    --qm-brand-ink: #08805F;
+    --qm-brand-50: #EFFBF7;
+    --qm-brand-100: #D6F5EA;
+    --qm-brand-200: #A9EBD5;
+
+    --qm-bg: #F6F7F9;
+    --qm-surface: #FFFFFF;
+    --qm-border: #ECEEF2;
+    --qm-border-strong: #E1E4EA;
+    --qm-text: #0F1728;
+    --qm-muted: #667085;
+    --qm-subtle: #98A2B3;
+
+    --qm-shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+    --qm-shadow-md: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+    --qm-shadow-lg: 0 10px 28px rgba(16, 24, 40, .10), 0 2px 6px rgba(16, 24, 40, .05);
+
+    --qm-r-sm: 8px;
+    --qm-r-md: 12px;
+    --qm-r-lg: 16px;
+    --qm-r-pill: 999px;
+
+    position: relative;
+    height: 100%;
+    overflow: auto;
+    background: var(--qm-bg);
+    color: var(--qm-text);
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: -.006em;
+
+    // Every clickable tile on this page is a <button>, both so the global
+    // `a { color: … !important }` rule in custom_backend.scss cannot repaint
+    // the labels and so the tiles are keyboard-reachable for free.
+    button {
+        appearance: none;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .o_qm_glyph {
+        width: 20px;
+        height: 20px;
+        flex: none;
+    }
+
+    // -- Header -----------------------------------------------------------
+    .o_qm_header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 14px 28px;
+        background: var(--qm-surface);
+        border-bottom: 1px solid var(--qm-border);
+    }
+
+    .o_qm_logo {
+        height: 32px;
+        width: auto;
+        flex: none;
+    }
+
+    .o_qm_greet {
+        min-width: 0;
+        padding-left: 20px;
+        border-left: 1px solid var(--qm-border);
+
+        h1 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        p {
+            margin: 0;
+            font-size: 12.5px;
+            color: var(--qm-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    .o_qm_clock {
+        margin-left: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        flex: none;
+
+        .o_qm_time {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -.02em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .o_qm_date {
+            font-size: 12px;
+            color: var(--qm-subtle);
+        }
+    }
+
+    // -- Announcement -----------------------------------------------------
+    .o_qm_announce {
+        margin: 16px 28px 0;
+        padding: 10px 14px;
+        background: var(--qm-brand-50);
+        border: 1px solid var(--qm-brand-200);
+        border-radius: var(--qm-r-md);
+
+        .widget-announcement {
+            margin: 0;
+            gap: 8px;
+
+            textarea {
+                min-height: 38px;
+                border: 1px solid var(--qm-brand-200);
+                border-radius: var(--qm-r-sm);
+                background: var(--qm-surface);
+                font-size: 13px;
+                resize: vertical;
+            }
+
+            .text-container {
+                justify-content: flex-start;
+                color: var(--qm-brand-ink);
+                font-size: 13.5px;
+                font-weight: 600;
+
+                p { margin: 0; }
+            }
+        }
+    }
+
+    // -- Body -------------------------------------------------------------
+    .o_qm_body {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 22px 28px 40px;
+    }
+
+    // -- Register -----------------------------------------------------
+    .o_qm_hero {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        width: 100%;
+        padding: 20px 24px;
+        border-radius: var(--qm-r-lg);
+        background: linear-gradient(115deg, var(--qm-brand) 0%, var(--qm-brand-press) 100%);
+        color: #fff;
+        box-shadow: var(--qm-shadow-lg);
+        transition: transform .14s ease, box-shadow .14s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 34px rgba(8, 128, 95, .28);
+        }
+
+        &:active { transform: translateY(0); }
+    }
+
+    .o_qm_hero_icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        flex: none;
+        border-radius: var(--qm-r-md);
+        background: rgba(255, 255, 255, .18);
+
+        .o_qm_glyph { width: 26px; height: 26px; }
+    }
+
+    .o_qm_hero_text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .o_qm_hero_title {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -.02em;
+    }
+
+    .o_qm_hero_sub {
+        font-size: 13.5px;
+        color: rgba(255, 255, 255, .88);
+    }
+
+    .o_qm_hero_go {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+        padding: 8px 16px;
+        border-radius: var(--qm-r-pill);
+        background: rgba(255, 255, 255, .18);
+        font-size: 13px;
+        font-weight: 700;
+
+        .o_qm_glyph { width: 16px; height: 16px; }
+    }
+
+    // -- Search -----------------------------------------------------------
+    .o_qm_search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 420px;
+        height: 40px;
+        margin: 24px 0 4px;
+        padding: 0 12px;
+        background: var(--qm-surface);
+        border: 1px solid var(--qm-border-strong);
+        border-radius: var(--qm-r-pill);
+        box-shadow: var(--qm-shadow-sm);
+        color: var(--qm-subtle);
+
+        &:focus-within {
+            border-color: var(--qm-brand-200);
+            box-shadow: 0 0 0 4px var(--qm-brand-50);
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--qm-text);
+            font-size: 13.5px;
+        }
+
+        .o_qm_search_clear {
+            display: inline-flex;
+            color: var(--qm-subtle);
+
+            &:hover { color: var(--qm-text); }
+
+            .o_qm_glyph { width: 16px; height: 16px; }
+        }
+    }
+
+    // -- Sections ---------------------------------------------------------
+    .o_qm_section { margin-top: 26px; }
+
+    .o_qm_section_head {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 12px;
+
+        h2 {
+            margin: 0;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--qm-brand-ink);
+        }
+
+        span {
+            font-size: 12.5px;
+            color: var(--qm-subtle);
+        }
+    }
+
+    .o_qm_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+        gap: 14px;
+    }
+
+    .o_qm_card {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 15px;
+        background: var(--qm-surface);
+        border: 1px solid var(--qm-border);
+        border-radius: var(--qm-r-md);
+        box-shadow: var(--qm-shadow-sm);
+        transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            border-color: var(--qm-brand-200);
+            box-shadow: var(--qm-shadow-lg);
+
+            .o_qm_card_icon {
+                background: var(--qm-brand);
+                color: #fff;
+            }
+        }
+
+        &:active { transform: translateY(0); }
+    }
+
+    .o_qm_card_icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        flex: none;
+        border-radius: 10px;
+        background: var(--qm-brand-50);
+        color: var(--qm-brand-ink);
+        transition: background .14s ease, color .14s ease;
+
+        .o_qm_glyph { width: 21px; height: 21px; }
+    }
+
+    // Apps with no rule of their own keep their native Odoo icon, which is a
+    // full-colour bitmap - it must not be tinted by the hover state above.
+    .o_qm_card_img {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+    }
+
+    .o_qm_card_text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding-top: 1px;
+    }
+
+    .o_qm_card_name {
+        font-size: 14.5px;
+        font-weight: 650;
+        letter-spacing: -.015em;
+    }
+
+    .o_qm_card_blurb {
+        font-size: 12.5px;
+        line-height: 1.35;
+        color: var(--qm-muted);
+    }
+
+    .o_qm_empty {
+        margin-top: 40px;
+        text-align: center;
+        color: var(--qm-subtle);
+        font-size: 13.5px;
+    }
+
+    // -- Narrow screens ---------------------------------------------------
+    @media (max-width: 900px) {
+        .o_qm_header { padding: 12px 18px; gap: 14px; }
+        .o_qm_greet { padding-left: 14px; }
+        .o_qm_body { padding: 18px 18px 32px; }
+        .o_qm_announce { margin: 14px 18px 0; }
+        .o_qm_hero_go { display: none; }
+    }
+
+    @media (max-width: 640px) {
+        .o_qm_greet { display: none; }
+        .o_qm_clock .o_qm_date { display: none; }
+        .o_qm_search { max-width: none; }
+        .o_qm_grid { grid-template-columns: 1fr; }
+        .o_qm_hero { padding: 16px; gap: 14px; }
+        .o_qm_hero_title { font-size: 17px; }
+    }
+}

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="bi_pos_bank_charges" inherit_id="point_of_sale.template" xml:space="preserve">
+	<!-- <t t-name="bi_pos_bank_charges.PaymentScreen" t-inherit="point_of_sale.PaymentScreenMethods"
+	   t-inherit-mode="extension" owl="1">
+		<xpath expr="//t[@t-foreach='payment_methods_from_config']" position="replace">
+			<t t-foreach="payment_methods_from_config" t-as="paymentMethod"
+			   t-key="paymentMethod.id">
+				<div class="button paymentmethod btn btn-light rounded-0 border-bottom"
+					t-on-click="() => this.addNewPaymentLine(paymentMethod)">
+					<div class="payment-method-display d-flex align-items-center flex-grow-1">
+						<div>
+							<img class="payment-method-icon" t-att-src="paymentMethodImage(paymentMethod.id)" />
+						</div>
+						<t t-if="paymentMethod.is_bank_charge">
+							<t t-if="paymentMethod.cahrges_type == 'percentage'">
+								<span class="payment-name" t-esc="paymentMethod.name" /> <t t-esc="paymentMethod.cahrges_amount" />%
+							</t>
+							<t t-else="">
+								<span class="payment-name" t-esc="paymentMethod.name" /> <t t-esc="paymentMethod.cahrges_amount" />
+							</t>
+						</t>
+						<t t-else="">
+							<span class="payment-name" t-esc="paymentMethod.name" />
+						</t>
+					</div>
+				</div>
+			</t>
+		</xpath>
+	</t>
+
+	<t t-name="PayBnkChargeUpdate" t-inherit="point_of_sale.PaymentScreenBack" t-inherit-mode="extension" owl="1">
+		<xpath expr="//button[hasclass('back')]" position="replace">
+
+			<button class="button back back-button validation btn btn-light btn-lg w-50 py-3 lh-lg "
+                t-on-click="click_back">
+                <span class="back_text">Back</span>
+            </button>
+			
+		</xpath>
+	</t>
+
+	<t t-name="OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension" owl="1">
+		<xpath expr="//div[hasclass('pos-receipt-amount')]" position="replace">
+			<t t-if="props.data.total_bank_charge > 0">
+				<div class="pos-receipt-amount">
+					TOTAL
+					<span t-esc="env.utils.formatCurrency(props.data.total_paid)" class="pos-receipt-right-align"/>
+				</div>
+			</t>
+			<t t-else="">
+				<div class="pos-receipt-amount">
+					TOTAL
+					<span t-esc="props.formatCurrency(props.data.amount_total)" class="pos-receipt-right-align"/>
+				</div>
+			</t>
+		</xpath>
+	</t>
+
+	<t t-name="PaymentScreenPaymentLines" t-inherit="point_of_sale.PaymentScreenPaymentLines" t-inherit-mode="extension" owl="1">
+		<xpath expr="//div[hasclass('payment-amount')]" position="before">
+			<t t-if="line.payment_method_id.is_bank_charge">
+				<t t-if="line.currency_amount > 0">
+					<div class="payment-amount">
+						(<t t-esc="(line.currency_amount)" />)
+					</div>
+				</t>
+			</t>
+
+		</xpath>
+
+		<xpath expr="//t[@t-else='']//div[hasclass('payment-amount')]" position="before">
+			<t t-if="line.payment_method_id.is_bank_charge">
+				<t t-if="line.currency_amount > 0">
+					<div class="payment-amount">
+						(<t t-esc="(line.currency_amount)" />)
+					</div>
+				</t>
+			</t>
+		</xpath>
+	</t> -->
+
+	<!-- <t t-name="OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension" owl="1">
+		<xpath expr="//div[hasclass('paymentlines')]" position="replace">
+			<t t-foreach="props.data.paymentlines" t-as="line" t-key="line.id">
+				<div>
+					<t t-esc="line.name" />
+					<span class="pos-receipt-right-align">
+					<t t-esc="props.formatCurrency(line.amount, false)"/>
+						<t t-if="line.currency_amount">
+						 (<t t-esc="(line.currency_amount)"/>)
+						</t>
+					</span>
+				</div>
+			</t>
+		</xpath>
+	</t> -KEEP COMMENTED- -->
+
+	<t t-name="PaymentScreenDue" t-inherit="point_of_sale.PaymentScreenDue" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('total')]" position="replace">
+            <div class="total text-center py-2 py-lg-4 text-success">
+                <t t-esc="this.env.utils.formatCurrency(currentOrder.displayTotalDue())" />
+            </div>
+        </xpath>
+    </t>
+
+	<t t-name="PaymentScreenStatus" t-inherit="point_of_sale.PaymentScreenStatus" t-inherit-mode="extension" owl="1">
+		<!-- <xpath expr="//div[hasclass('payment-status-container')]" position="inside">
+			<t t-foreach="props.order.payment_ids" t-as="line" t-key="line.id">
+				<t t-if="line.payment_method_id.is_bank_charge">
+					<div class="payment-status-total-due">
+						<span class="label">Total Bank Charges</span>
+						<span>
+							<t t-esc="totalBankCharge" />
+						</span>
+					</div>
+				</t>
+			</t>
+		</xpath> -->
+
+		<!-- The node being replaced is the one that carries `t-else` in core.
+		     Dropping that attribute here unpaired it from the `t-if` on the
+		     Remaining block above, so BOTH rendered at once and the screen
+		     showed "Remaining 0.00" next to "Change 0.00" on every order.
+		     Keep `t-else` on the replacement. -->
+		<xpath expr="//div[hasclass('payment-status-change')]" position="replace">
+			<div t-else="" class="payment-status-change d-flex justify-content-between flex-grow-1">
+				<span class="label pe-2">Change</span>
+				<span class="amount align-self-end pe-5" t-att-class="{ 'highlight text-success fw-bolder': props.order.get_change() > 0 }">
+					<t t-esc="changeText" />
+				</span>
+			</div>
+		</xpath>
+	</t>
+</templates>
+	

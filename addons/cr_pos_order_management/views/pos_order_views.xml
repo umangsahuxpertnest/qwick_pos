@@ -1,0 +1,33 @@
+<odoo>
+    <record id="view_pos_order_tree_inherit" model="ir.ui.view">
+        <field name="name">pos.order.list.inherit</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="cr_inactive_order" nolabel="1"  invisible="1" />
+                <field name="cr_pos_order_number" />
+                <button name="action_inactive_order" type="object" invisible="cr_inactive_order" string="Inactive Order" groups="base.group_system" class="oe_highlight"/>
+                <button name="action_active_order" type="object" invisible="not cr_inactive_order" string="active Order" groups="base.group_system" class="oe_highlight"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_inactive" model="ir.actions.act_window">
+        <field name="name">InActive Orders</field>
+        <field name="res_model">pos.order</field>
+        <field name="path">pos-inactive-orders</field>
+        <field name="view_mode">list,form,kanban,pivot</field>
+        <field name="view_id" eval="False"/>
+        <field name="domain">[('cr_inactive_order','=',True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                No orders found
+            </p><p>
+                To record new orders, start a new session.
+            </p>
+        </field>
+    </record>
+    <menuitem id="menu_point_of_sale_order" name="InActive Orders" parent="point_of_sale.menu_point_of_sale" action="action_inactive" sequence="2" groups="base.group_system"/>
+
+</odoo>

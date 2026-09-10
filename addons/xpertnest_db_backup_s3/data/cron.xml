@@ -1,0 +1,12 @@
+<odoo>
+    <record id="ir_cron_local_db_backup" model="ir.cron">
+        <field name="name">Local DB Backup to S3</field>
+        <field name="model_id" ref="model_local_db_backup"/>
+        <field name="state">code</field>
+        <field name="code">model.run_backup()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active">True</field>
+    </record>
+</odoo>

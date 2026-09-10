@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+
+    <t t-name="bi_pos_theme.ControlButtons_qwik" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+    <xpath expr="//t[@t-if='props.showRemainingButtons']/div/OrderlineNoteButton" position="after">
+        <button t-on-click="() => this.onClickQwikProductList()" t-att-class="buttonClass">
+            Qwik Item
+        </button>
+    </xpath>
+</t>
+
+    <!--
+        The picker the button above opens.
+
+        SelectCreateDialog embeds the *backend* product.product list view in a
+        modal. Styling that directly would hit every other SelectCreateDialog
+        in the app (partners, invoices...), so this is a *primary* inherit: it
+        produces a separate template, used only by QwikItemsDialog in
+        qwik_items_button.js, and leaves web.SelectCreateDialog untouched.
+
+        It lives in this file rather than its own because a NEW asset file
+        added to the manifest is silently dropped from the POS bundle until
+        the server is restarted, whereas edits to an already-declared file
+        only need an asset flush - see the module README / project notes.
+
+        The .modal-content gets `qwik-items-dialog`, the hook every rule in the
+        "Qwik Items picker" section of scss/qwikpos_theme.scss is scoped under,
+        and the modal opens at xl instead of lg so a counter screen shows more
+        rows at once.
+    -->
+    <t t-name="bi_pos_theme.QwikItemsDialog" t-inherit="web.SelectCreateDialog" t-inherit-mode="primary">
+
+        <xpath expr="//Dialog" position="attributes">
+            <attribute name="contentClass">'qwik-items-dialog'</attribute>
+            <attribute name="size">'xl'</attribute>
+        </xpath>
+
+        <!--
+            Auto add switch + running feedback, in a strip between the title
+            and the list.
+
+            The switch is what decides whether ticking a row is a *selection*
+            (core behaviour: nothing happens until the footer button) or an
+            *action* (the line is created on the spot and the picker stays
+            open). Default is on, because adding one item at a time is what
+            the button is used for at the counter; turning it off gives back
+            the exact core flow for the occasional bulk pick.
+        -->
+        <xpath expr="//View" position="before">
+            <div class="qwik-items-dialog__bar" t-if="canQuickAdd">
+                <!--
+                    A button rather than a checkbox input: `checked` is a DOM
+                    property, so a t-att-driven <input> only tracks the state
+                    on first render. This stays in sync with ui.autoAdd by
+                    construction, and gives the knob something to animate.
+                -->
+                <button type="button"
+                        class="qwik-items-dialog__switch"
+                        role="switch"
+                        t-att-aria-checked="ui.autoAdd ? 'true' : 'false'"
+                        t-att-class="{ 'qwik-items-dialog__switch--on': ui.autoAdd }"
+                        t-on-click="() => this.toggleAutoAdd()">
+                    <span class="qwik-items-dialog__track"><span class="qwik-items-dialog__knob"/></span>
+                    <span class="qwik-items-dialog__switch-label">Auto add on tap</span>
+                </button>
+
+                <div class="qwik-items-dialog__status">
+                    <span t-if="ui.feedback" class="qwik-items-dialog__feedback">
+                        <i class="fa fa-check-circle me-1" role="img" aria-hidden="true"/>
+                        <t t-esc="ui.feedback"/>
+                    </span>
+                    <span t-if="ui.addedCount" class="qwik-items-dialog__total">
+                        <t t-esc="ui.addedCount"/> on order
+                    </span>
+                </div>
+            </div>
+        </xpath>
+
+        <!--
+            t-key remounts the embedded view after "New Item" saves, so the
+            product that was just created appears in the list it was created
+            from instead of only on the receipt.
+        -->
+        <xpath expr="//View" position="attributes">
+            <attribute name="t-key">ui.reloadKey</attribute>
+        </xpath>
+
+        <!--
+            "Select" reads as a backend word and gives no feedback on how many
+            lines are about to be created. Same handler, same hotkey, clearer
+            label plus a live count of the ticked rows - and in auto-add mode
+            the lines already exist, so it becomes a plain "Done".
+        -->
+        <xpath expr="//button[hasclass('o_select_button')]" position="replace">
+            <button class="btn btn-primary o_select_button qwik-items-dialog__add"
+                    t-att-disabled="primaryDisabled"
+                    data-hotkey="v"
+                    t-on-click="() => this.onPrimaryClick()">
+                <i class="fa fa-plus me-2" role="img" aria-hidden="true" t-if="!ui.autoAdd"/>
+                <span t-esc="primaryLabel"/>
+                <span t-if="!ui.autoAdd and state.resIds.length"
+                      class="qwik-items-dialog__count"
+                      t-esc="state.resIds.length"/>
+            </button>
+        </xpath>
+
+        <!--
+            Core's "New" opens a bare product.product form and closes the
+            picker on the way. QwikItemsDialog.createEditRecord overrides both:
+            the trimmed product.template form from views/qwik_items_views.xml,
+            and the picker stays open.
+        -->
+        <xpath expr="//button[hasclass('o_create_button')]" position="replace">
+            <button class="btn o_create_button qwik-items-dialog__new"
+                    data-hotkey="c"
+                    t-on-click="createEditRecord">
+                <i class="fa fa-plus-circle me-2" role="img" aria-hidden="true"/>
+                <span>New Item</span>
+            </button>
+        </xpath>
+
+    </t>
+
+</templates>

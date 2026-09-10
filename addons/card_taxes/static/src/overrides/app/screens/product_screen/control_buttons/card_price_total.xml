@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- ====================================================== -->
+    <!-- Card Total in OrderWidget                              -->
+    <!-- Only visible when allow_the_card_price is enabled in   -->
+    <!-- res.config.settings AND there is a card total > 0.     -->
+    <!-- ====================================================== -->
+    <t t-name="cr_pos_packging_price.OrderWidget" t-inherit="point_of_sale.OrderWidget" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('order-summary')]" position="inside">
+            <t t-if="env.services?.pos?.config?.allow_the_card_price and this.card_total_raw &gt; 0">
+                <div class="d-flex justify-content-between w-100 fs-2">
+                    Card Total <span t-esc="this.card_total" class="total"/>
+                </div>
+            </t>
+        </xpath>
+    </t>
+
+    <!-- ====================================================== -->
+    <!-- Orderline Card Price                                   -->
+    <!-- - The "Card Price: $X.XX" line under the product name  -->
+    <!--   only renders when the card feature is enabled.       -->
+    <!-- - The product-price column logic:                      -->
+    <!--     * Card feature ON  + Card payment   -> card_price  -->
+    <!--     * Card feature ON  + other payment  -> respects    -->
+    <!--                                  without_tax_price flag-->
+    <!--     * Card feature OFF                  -> ALWAYS show -->
+    <!--                                  price WITHOUT tax     -->
+    <!-- ====================================================== -->
+    <t t-inherit="point_of_sale.Orderline" t-inherit-mode="extension">
+
+        <xpath expr="//div[contains(@class,'product-name')]" position="after">
+            <t t-if="env.services?.pos?.config?.allow_the_card_price and line.card_price &gt; 0">
+                <div class="d-flex justify-content-between w-50 fs-2 no-print"
+                     t-if="env.services?.pos?.mainScreen?.component?.name !== 'ReceiptScreen'">
+                    <span style="font-size:0.9rem; color:#000000; font-weight:500;">
+                        Card Price:
+                        $<t t-esc="line.card_price.toFixed(2)"/>
+                    </span>
+                </div>
+            </t>
+        </xpath>
+
+        <xpath expr="//div[contains(@class, 'product-price')]" position="replace">
+            <t t-if="env.services.pos.config.allow_the_card_price">
+                <!-- Card feature ON: keep original behaviour -->
+                <t t-if="props.line.payment_method_id == 'Card'">
+                    $<div t-esc="line.card_price ? line.card_price.toFixed(2) : '0.00'"
+                          class="product-price price fw-bolder"/>
+                </t>
+                <t t-else="">
+                    <t t-if="env.services.pos.config.without_tax_price">
+                        $<div t-esc="line.priceWithOutTax.toFixed(2)"
+                              class="product-price price fw-bolder"/>
+                    </t>
+                    <t t-else="">
+                        $<div t-esc="line.priceWithTax.toFixed(2)"
+                              class="product-price price fw-bolder"/>
+                    </t>
+                </t>
+            </t>
+            <t t-else="">
+                <!-- Card feature OFF: always show price WITHOUT tax -->
+                $<div t-esc="line.priceWithOutTax.toFixed(2)"
+                      class="product-price price fw-bolder"/>
+            </t>
+        </xpath>
+
+        <xpath expr="//li[contains(@class, 'price-per-unit')]" position="replace">
+        </xpath>
+
+    </t>
+
+</templates>

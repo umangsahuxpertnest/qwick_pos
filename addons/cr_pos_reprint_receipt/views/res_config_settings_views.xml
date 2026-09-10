@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_reprint_receipt" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.cr.pos.reprint.receipt</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_interface_section']" position="inside">
+                <setting id="pos_reprint_receipt_setting"
+                         string="Reprint Receipt"
+                         help="Show a dedicated 'Reprint Receipt' button so cashiers can print a duplicate copy of a previous order's receipt.">
+                    <field name="pos_enable_reprint_receipt"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

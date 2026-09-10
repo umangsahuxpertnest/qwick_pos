@@ -1,0 +1,53 @@
+<odoo>
+    <record id="l4l_top_report_view_form" model="ir.ui.view">
+        <field name="name">l4l.top.report.view.form</field>
+        <field name="model">leap.top.report.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="start_date"/>
+                            <field name="product_limit"/>
+                        </group>
+                        <group>
+                            <field name="end_date"/>
+                            <field name="report_type"/>
+                            <field name="company_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Print" type="action" name="%(l4l_top_report.leap_top_report_action)d"
+                            class="oe_highlight"/>
+                    <button string="Print Excel" type="object" name="get_excel_report" class="oe_highlight"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="l4l_top_report_action" model="ir.actions.act_window">
+        <field name="name">Top Report</field>
+        <field name="res_model">leap.top.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="l4l_top_report.l4l_top_report_view_form"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="l4l_top_report_analysis_sales_menu"
+              name="Sales"
+              parent="sale.menu_sale_report"
+              sequence="10"
+              action="sale.action_order_report_all"/>
+    <menuitem id="l4l_top_report_sale_menu"
+              name="Top Report"
+              parent="sale.menu_sale_report"
+              sequence="100"
+              action="l4l_top_report_action"/>
+    <menuitem id="l4l_top_report_purchase_menu"
+              name="Top Report"
+              parent="purchase.purchase_report_main"
+              sequence="100"
+              action="l4l_top_report_action"/>
+</odoo>

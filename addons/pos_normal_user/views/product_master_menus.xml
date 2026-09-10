@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- "Product Master" application, visible only to the Normal User role. -->
+    <menuitem id="menu_product_master_root"
+              name="Product Master"
+              web_icon="pos_normal_user,static/description/icon.png"
+              sequence="49"
+              groups="pos_normal_user.group_pos_normal_user"/>
+
+    <menuitem id="menu_product_master_products"
+              name="Products"
+              parent="menu_product_master_root"
+              action="action_product_master_products"
+              sequence="10"/>
+
+    <menuitem id="menu_product_master_variants"
+              name="Variants"
+              parent="menu_product_master_root"
+              action="product.product_normal_action"
+              groups="product.group_product_variant"
+              sequence="20"/>
+
+    <menuitem id="menu_product_master_categories"
+              name="Categories"
+              parent="menu_product_master_root"
+              action="product.product_category_action_form"
+              sequence="30"/>
+
+    <!--
+        Sessions menu for Normal Users.
+        The standard POS "Sessions" menu (point_of_sale.menu_pos_session_all) is
+        restricted to POS Managers, so we expose the same action to the Normal
+        User role under Point of Sale > Orders. POS Users have read/write/create
+        access on pos.session, so this is fully functional (no manager rights).
+    -->
+    <menuitem id="menu_pos_session_normal_user"
+              name="Sessions"
+              parent="point_of_sale.menu_point_of_sale"
+              action="point_of_sale.action_pos_session"
+              groups="pos_normal_user.group_pos_normal_user"
+              sequence="3"/>
+
+</odoo>

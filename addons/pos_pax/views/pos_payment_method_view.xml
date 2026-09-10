@@ -1,0 +1,18 @@
+<odoo>
+    <record id="pos_payment_method_view_form_inherit_pos" model="ir.ui.view">
+        <field name="name">pos.payment.method.form.inherit.pax_pos</field>
+        <field name="model">pos.payment.method</field>
+        <field name="inherit_id" ref="point_of_sale.pos_payment_method_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='use_payment_terminal']" position="after">
+                <field name="module_pos_pax_id" invisible="use_payment_terminal != 'pax'" required="use_payment_terminal =='pax'" />
+
+                <!-- <field name="pax_terminal_device_code" invisible="use_payment_terminal != 'pax'" readonly="use_payment_terminal == 'pax'"/> -->
+                <!-- <field name="pax_terminal_master_pwd_mock" password="True" invisible="use_payment_terminal != 'pax'" /> -->
+                <!-- <field name="pax_terminal_manager_group_selection" invisible="use_payment_terminal != 'pax'" required="use_payment_terminal == 'pax'"/> -->
+                <!-- <field name="pax_device_type" invisible="use_payment_terminal != 'pax'" required="use_payment_terminal == 'pax'"/> -->
+                <!-- <field name="pax_is_mobile" invisible="use_payment_terminal != 'pax'"/> -->
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!--
+        OWL templates for Valor-specific POS UI components.
+        Add custom popups, status indicators, or terminal selector here
+        if you need to extend the default PaymentScreen.
+    -->
+
+</templates>

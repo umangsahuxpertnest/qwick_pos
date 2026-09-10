@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Standalone form, deliberately NOT an inherit of
+        product.product_product_view_form_normalized: that view is shared with
+        website_sale's own "New Product" dialog (that is where the Website
+        Category field in the old POS dialog came from), so stripping fields
+        there would change the website flow too.
+    -->
+    <record id="product_product_view_form_pos_quick" model="ir.ui.view">
+        <field name="name">product.product.form.pos.quick</field>
+        <field name="model">product.product</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form class="o_pqp_form">
+                <sheet>
+                    <!--
+                        Technical fields the visible ones read. `barcode` stays
+                        in the view (hidden) on purpose: it carries
+                        default_barcode from the scan-to-create prompt, and
+                        create() below mirrors the first Barcodes row into it.
+                    -->
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="cost_currency_id" invisible="1"/>
+                    <field name="type" invisible="1"/>
+                    <field name="barcode" invisible="1"/>
+                    <field name="description" invisible="1"/>
+                    <field name="weight" invisible="1"/>
+                    <field name="categ_id" invisible="1"/>
+
+                    <div class="row g-0 o_pqp_body">
+                        <div class="col-12 col-lg-6 o_pqp_col">
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <field name="image_1920" widget="image" nolabel="1"
+                                       class="o_pqp_image m-0"
+                                       options="{'convert_to_webp': True, 'preview_image': 'image_128', 'size': [96, 96]}"/>
+                                <div class="flex-grow-1">
+                                    <label for="name" string="Product Name" class="o_pqp_name_label"/>
+                                    <h2 class="mb-0">
+                                        <field name="name" placeholder="e.g. Cheese Burger"/>
+                                    </h2>
+                                </div>
+                            </div>
+                            <group>
+                                <field name="list_price" string="Sale Price" widget="monetary"
+                                       options="{'currency_field': 'currency_id', 'field_digits': True}"/>
+                                <label for="taxes_id" string="Sales Taxes"/>
+                                <div name="tax_info" class="o_row">
+                                    <field name="taxes_id" widget="many2many_tags"
+                                           context="{'search_default_sale': 1}"
+                                           options="{'create': false, 'create_edit': false}"/>
+                                    <field name="tax_string"/>
+                                </div>
+                                <field name="pos_categ_ids" string="POS Category"
+                                       widget="many2many_tags" placeholder="Unsaleable"/>
+                                <!--
+                                    Qwik Item: a shortcut for the POS Category
+                                    field above, not a field of its own - it
+                                    adds (or drops) the Qwik POS category, which
+                                    is what the Qwik Items picker on the product
+                                    screen lists by. Hidden where no POS category
+                                    is flagged as a Qwik one, since there would
+                                    be nothing for it to set.
+                                -->
+                                <field name="pqp_qwik_available" invisible="1"/>
+                                <label for="pqp_is_qwik_item" string="Qwik Item"
+                                       invisible="not pqp_qwik_available"/>
+                                <div class="o_row" invisible="not pqp_qwik_available">
+                                    <field name="pqp_is_qwik_item" widget="boolean_toggle" nolabel="1"/>
+                                </div>
+                                <label for="is_storable" string="Track Inventory"
+                                       invisible="type != 'consu'"/>
+                                <div class="o_row" invisible="type != 'consu'">
+                                    <field name="is_storable"/>
+                                    <field name="tracking" invisible="not is_storable"
+                                           groups="stock.group_production_lot"/>
+                                </div>
+                            </group>
+                        </div>
+
+                        <div class="col-12 col-lg-6 o_pqp_col">
+                            <div class="o_pqp_card">
+                                <div class="o_pqp_card_title">Barcodes</div>
+                                <!--
+                                    product_barcode is product.template's
+                                    one2many, reached through the _inherits
+                                    delegation - the same rows the Product
+                                    Master Barcodes card edits. packaging_id /
+                                    model_ids are left out: on a product that
+                                    does not exist yet their domains cannot
+                                    resolve, so they are set on the product page.
+                                -->
+                                <field name="product_barcode" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="barcode" string="Barcode"
+                                               placeholder="Scan or type a barcode"/>
+                                    </list>
+                                </field>
+                            </div>
+                            <div class="o_pqp_card">
+                                <div class="o_pqp_card_title">Pack Sizes</div>
+                                <!--
+                                    cr_show_in_pos defaults to True: a pack
+                                    created at the till is meant to be sellable
+                                    at the till.
+                                -->
+                                <field name="packaging_ids" nolabel="1"
+                                       context="{'default_cr_show_in_pos': True, 'default_sales': True, 'default_purchase': True}">
+                                    <list editable="bottom">
+                                        <field name="name" string="Pack" placeholder="e.g. 2 for 19.99"/>
+                                        <field name="qty" string="Pack Size"/>
+                                        <field name="list_price" string="Pack Price"/>
+                                        <field name="cr_show_in_pos" string="In POS" widget="boolean_toggle"/>
+                                        <field name="barcode" string="Pack Barcode" optional="hide"/>
+                                        <field name="cr_is_case" string="Case" widget="boolean_toggle" optional="hide"/>
+                                    </list>
+                                </field>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Burger menu > Create Product -->
+    <record id="point_of_sale.product_product_action_add_pos" model="ir.actions.act_window">
+        <field name="view_id" ref="product_product_view_form_pos_quick"/>
+        <field name="context" eval="{
+            'default_available_in_pos': True,
+            'create_variant_never': 'no_variant',
+            'dialog_size': 'extra-large',
+            'can_be_sold': True,
+            'default_is_storable': True,
+            'pos_quick_product': True,
+        }"/>
+    </record>
+
+    <!-- Product info popup > Edit -->
+    <record id="point_of_sale.product_product_action_edit_pos" model="ir.actions.act_window">
+        <field name="view_id" ref="product_product_view_form_pos_quick"/>
+        <field name="context" eval="{
+            'dialog_size': 'extra-large',
+            'pos_quick_product': True,
+        }"/>
+    </record>
+
+</odoo>

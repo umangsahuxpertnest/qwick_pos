@@ -1,0 +1,740 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<!-- ==================================================================== -->
+<!-- Icons                                                                -->
+<!-- ==================================================================== -->
+<t t-name="pos_product_master.Icon">
+    <svg class="o_pm_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <t t-if="name === 'box'">
+            <path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>
+        </t>
+        <t t-elif="name === 'dollar'">
+            <path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </t>
+        <t t-elif="name === 'chart'">
+            <path d="M3 3v18h18"/><path d="m7 15 3-4 3 2 4-6"/>
+        </t>
+        <t t-elif="name === 'alert'">
+            <path d="M12 9v4"/><path d="M12 17h.01"/>
+            <path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+        </t>
+        <t t-elif="name === 'calendar'">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>
+            <path d="M8 2v4"/><path d="M16 2v4"/>
+        </t>
+        <t t-elif="name === 'info'">
+            <circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+        </t>
+        <t t-elif="name === 'pencil'">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+        </t>
+        <t t-elif="name === 'barcode'">
+            <path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/>
+        </t>
+        <t t-elif="name === 'truck'">
+            <path d="M10 17h4V5H2v12h3"/><path d="M20 17h1V9.5L18 6h-4v11h1"/>
+            <circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>
+        </t>
+        <t t-elif="name === 'package'">
+            <path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+        </t>
+        <t t-elif="name === 'history'">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>
+        </t>
+        <t t-elif="name === 'shield'">
+            <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>
+        </t>
+        <t t-elif="name === 'search'">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </t>
+        <t t-elif="name === 'back'">
+            <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+        </t>
+        <t t-elif="name === 'plus'">
+            <path d="M12 5v14M5 12h14"/>
+        </t>
+        <t t-elif="name === 'trash'">
+            <path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            <path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/>
+        </t>
+        <t t-elif="name === 'close'">
+            <path d="M18 6 6 18M6 6l12 12"/>
+        </t>
+        <t t-elif="name === 'external'">
+            <path d="M15 3h6v6"/><path d="M10 14 21 3"/>
+            <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>
+        </t>
+    </svg>
+</t>
+
+<!-- ==================================================================== -->
+<!-- Client action shell                                                  -->
+<!-- ==================================================================== -->
+<t t-name="pos_product_master.Action">
+    <div class="o_pm_app" t-ref="root">
+        <t t-if="state.spec">
+            <ProductMasterRecord t-if="state.resId"
+                                 t-key="state.resId"
+                                 spec="state.spec"
+                                 resId="state.resId"
+                                 onBack.bind="back"/>
+            <!-- Mounted only while creating: its model has to start from a
+                 fresh onchange every time, and dropping it is what throws away
+                 a cancelled draft. -->
+            <ProductCreator t-elif="state.creating"
+                            spec="createSpec"
+                            onCreated.bind="createdProduct"
+                            onCancel.bind="cancelCreate"/>
+            <ProductPicker t-else=""
+                           spec="state.spec"
+                           onSelect.bind="select"
+                           onCreate.bind="startCreate"/>
+        </t>
+        <div t-else="" class="o_pm_loading">Loading product master…</div>
+    </div>
+</t>
+
+<!-- ==================================================================== -->
+<!-- Product picker                                                       -->
+<!-- ==================================================================== -->
+<t t-name="pos_product_master.Picker">
+    <div class="o_pm_picker">
+        <header class="o_pm_topbar">
+            <div class="o_pm_crumb"><span class="cur">Products</span></div>
+            <div class="o_pm_search">
+                <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'search'"/></t>
+                <input type="text" placeholder="Search by name, internal reference or barcode…"
+                       t-att-value="state.query" t-on-input="onInput"/>
+            </div>
+            <div class="o_pm_topright">
+                <button class="o_pm_btn primary" t-on-click="() => props.onCreate()">
+                    <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'plus'"/></t>
+                    New product
+                </button>
+            </div>
+        </header>
+
+        <div class="o_pm_content">
+            <div class="o_pm_card wide">
+                <div class="o_pm_tbl_wrap">
+                    <table class="o_pm_tbl">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Internal Reference</th>
+                                <th>Barcode</th>
+                                <th>Category</th>
+                                <th class="r">Sale Price</th>
+                                <th class="r">On Hand</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-if="state.loading"><td colspan="6" class="muted">Loading…</td></tr>
+                            <tr t-elif="!state.products.length">
+                                <td colspan="6" class="muted">No product matches this search.</td>
+                            </tr>
+                            <t t-else="">
+                                <tr t-foreach="state.products" t-as="product" t-key="product.id"
+                                    class="o_pm_row_click" t-on-click="() => props.onSelect(product.id)">
+                                    <td><b t-esc="product.name"/></td>
+                                    <td class="num" t-esc="product.default_code or '—'"/>
+                                    <td class="num" t-esc="product.barcode or '—'"/>
+                                    <td t-esc="product.categ_id and product.categ_id[1] or '—'"/>
+                                    <td class="r num" t-esc="product.list_price"/>
+                                    <td class="r num" t-esc="product.qty_available"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</t>
+
+<!-- ==================================================================== -->
+<!-- New product page                                                     -->
+<!-- ==================================================================== -->
+<t t-name="pos_product_master.Create">
+    <div class="o_pm_page o_pm_create">
+
+        <!-- Topbar: same shape as the record page, so creating and editing a
+             product read as the same screen. -->
+        <header class="o_pm_topbar">
+            <button class="o_pm_iconbtn" title="Back to products" t-on-click="close">
+                <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'back'"/></t>
+            </button>
+            <div class="o_pm_crumb">
+                <a t-on-click="close">Products</a>
+                <span class="sep">/</span>
+                <span class="cur" t-esc="title"/>
+            </div>
+            <div class="o_pm_topright">
+                <button class="o_pm_btn ghost sm" t-att-disabled="ui.saving" t-on-click="close">
+                    Cancel
+                </button>
+                <button class="o_pm_btn primary sm" t-att-disabled="ui.saving" t-on-click="create">
+                    <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'plus'"/></t>
+                    <t t-esc="ui.saving ? 'Creating…' : 'Create product'"/>
+                </button>
+            </div>
+        </header>
+
+        <div class="o_pm_content">
+
+            <!-- Product header. The name and meta follow what is typed below,
+                 so the page fills in as the record does. -->
+            <section class="o_pm_head">
+                <div class="o_pm_img">
+                    <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'plus'"/></t>
+                </div>
+                <div class="o_pm_core">
+                    <div class="o_pm_titlerow">
+                        <span class="o_pm_name" t-esc="productName"/>
+                        <span class="o_pm_badge info">Draft</span>
+                    </div>
+                    <p class="o_pm_sub" t-esc="subtitle"/>
+                    <div class="o_pm_meta">
+                        <!-- The gap has to be a non-breaking space: OWL drops a
+                             whitespace-only text node between two elements. -->
+                        <span t-foreach="metaBits" t-as="bit" t-key="bit.label" class="m">
+                            <t t-esc="bit.label"/>&#160;<b t-esc="bit.value"/>
+                        </span>
+                    </div>
+                </div>
+                <div class="o_pm_headnote">
+                    <div class="o_pm_callout">
+                        <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'info'"/></t>
+                        <p t-esc="note"/>
+                    </div>
+                </div>
+            </section>
+
+            <div class="o_pm_section">Product management</div>
+            <div class="o_pm_cards">
+                <div t-foreach="sections" t-as="section" t-key="section.key"
+                     class="o_pm_card" t-att-class="section.wide ? 'wide' : ''">
+                    <div class="card_head">
+                        <div class="card_ic">
+                            <t t-call="pos_product_master.Icon">
+                                <t t-set="name" t-value="section.icon"/>
+                            </t>
+                        </div>
+                        <div class="card_titles">
+                            <h3 t-esc="section.title"/>
+                            <p t-esc="section.subtitle"/>
+                        </div>
+                    </div>
+                    <div class="o_pm_form">
+                        <div t-foreach="section.fields" t-as="entry" t-key="entry.name"
+                             class="form_row" t-att-class="entry.full ? 'full' : ''">
+                            <label class="fl" t-esc="entry.label"/>
+                            <Field t-props="fieldProps(record, entry)"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Repeated at the bottom: the cards are long enough that the
+                 topbar buttons are off screen by the time the form is filled. -->
+            <div class="o_pm_pagefoot">
+                <span class="foot_note">
+                    Packaging and extra barcodes are added on the product page this opens next.
+                </span>
+                <button class="o_pm_btn ghost" t-att-disabled="ui.saving" t-on-click="close">Cancel</button>
+                <button class="o_pm_btn primary" t-att-disabled="ui.saving" t-on-click="create">
+                    <t t-esc="ui.saving ? 'Creating…' : 'Create product'"/>
+                </button>
+            </div>
+        </div>
+    </div>
+</t>
+
+<!-- ==================================================================== -->
+<!-- Product detail page                                                  -->
+<!-- ==================================================================== -->
+<t t-name="pos_product_master.Record">
+    <div class="o_pm_page">
+
+        <!-- Topbar -->
+        <header class="o_pm_topbar">
+            <button class="o_pm_iconbtn" title="Back to products" t-on-click="() => props.onBack()">
+                <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'back'"/></t>
+            </button>
+            <div class="o_pm_crumb">
+                <a t-on-click="() => props.onBack()">Products</a>
+                <span class="sep">/</span>
+                <span class="cur" t-esc="productName"/>
+            </div>
+            <div class="o_pm_topright">
+                <button class="o_pm_btn ghost sm" t-on-click="openFullForm">
+                    <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'external'"/></t>
+                    Full form
+                </button>
+            </div>
+        </header>
+
+        <div class="o_pm_content">
+
+            <!-- Product header -->
+            <section class="o_pm_head">
+                <div class="o_pm_img">
+                    <img t-att-src="imageUrl" alt=""/>
+                </div>
+                <div class="o_pm_core">
+                    <div class="o_pm_titlerow">
+                        <span class="o_pm_name" t-esc="productName"/>
+                        <span t-foreach="badges" t-as="badge" t-key="badge_index"
+                              class="o_pm_badge" t-att-class="badge.cls">
+                            <span t-if="badge.dot" class="d"/>
+                            <t t-esc="badge.label"/>
+                        </span>
+                    </div>
+                    <div class="o_pm_meta">
+                        <span t-if="has('default_code')" class="m">
+                            Ref <b t-esc="record.data.default_code or '—'"/>
+                        </span>
+                        <span t-if="has('barcode')" class="m">
+                            Barcode <b class="num" t-esc="record.data.barcode or '—'"/>
+                        </span>
+                        <span t-if="has('categ_id')" class="m">
+                            Category <b t-esc="record.data.categ_id and record.data.categ_id[1] or '—'"/>
+                        </span>
+                        <span t-if="has('uom_id')" class="m">
+                            UoM <b t-esc="record.data.uom_id and record.data.uom_id[1] or '—'"/>
+                        </span>
+                    </div>
+                </div>
+                <div class="o_pm_headstats">
+                    <div t-foreach="headerStats" t-as="stat" t-key="stat_index" class="pstat">
+                        <div class="k" t-esc="stat.key"/>
+                        <div class="v num" t-att-class="stat.tone">
+                            <span t-att-style="stat.small ? 'font-size:14px' : ''" t-esc="stat.value"/>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KPI strip -->
+            <div class="o_pm_kpis">
+                <div t-foreach="kpis" t-as="kpi" t-key="kpi_index" class="o_pm_kpi">
+                    <div class="kpi_ic" t-att-class="kpi.tone">
+                        <t t-call="pos_product_master.Icon"><t t-set="name" t-value="kpi.icon"/></t>
+                    </div>
+                    <div>
+                        <div class="k" t-esc="kpi.key"/>
+                        <div class="v num">
+                            <t t-esc="kpi.value"/>
+                            <small t-if="kpi.note" t-att-class="kpi.noteTone" t-esc="kpi.note"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="o_pm_section">Product management</div>
+            <div class="o_pm_cards">
+
+                <!-- General -->
+                <div class="o_pm_card" t-if="layout.cards.general.length">
+                    <div class="card_head">
+                        <div class="card_ic">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'info'"/></t>
+                        </div>
+                        <div class="card_titles">
+                            <h3>General information</h3>
+                            <p>Product identity &amp; attributes</p>
+                        </div>
+                    </div>
+                    <div class="fields">
+                        <div t-foreach="layout.cards.general" t-as="entry" t-key="entry.name" class="field">
+                            <div class="fk" t-esc="entry.label"/>
+                            <div class="fv">
+                                <Field t-props="fieldProps(record, entry, {readonly: true})"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card_foot">
+                        <span class="foot_note">Identity used across POS and purchasing</span>
+                        <button class="o_pm_btn ghost sm" t-on-click="() => this.openDrawer('general')">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'pencil'"/></t>
+                            Edit details
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pricing -->
+                <div class="o_pm_card" t-if="layout.cards.pricing.length">
+                    <div class="card_head">
+                        <div class="card_ic">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'dollar'"/></t>
+                        </div>
+                        <div class="card_titles">
+                            <h3>Pricing</h3>
+                            <p>Cost, markup &amp; sale price</p>
+                        </div>
+                        <span t-if="has('sale_markup_percentage')" class="o_pm_badge ok">
+                            <span class="d"/>
+                            <t t-esc="percent(record.data.sale_markup_percentage)"/> margin
+                        </span>
+                    </div>
+                    <div class="fields">
+                        <div t-foreach="layout.cards.pricing" t-as="entry" t-key="entry.name" class="field">
+                            <div class="fk" t-esc="entry.label"/>
+                            <div class="fv" t-att-class="entry.tone">
+                                <Field t-props="fieldProps(record, entry, {readonly: true})"/>
+                                <span t-if="entry.suffix" class="suffix" t-esc="entry.suffix"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card_foot">
+                        <span class="foot_note">Pack prices are set per line in Packaging</span>
+                        <button class="o_pm_btn primary sm" t-on-click="() => this.openDrawer('pricing')">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'dollar'"/></t>
+                            Update pricing
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Inventory -->
+                <div class="o_pm_card" t-if="layout.cards.inventory.length">
+                    <div class="card_head">
+                        <div class="card_ic">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'box'"/></t>
+                        </div>
+                        <div class="card_titles">
+                            <h3>Inventory</h3>
+                            <p>Stock levels across locations</p>
+                        </div>
+                    </div>
+                    <div class="fields">
+                        <div t-foreach="layout.cards.inventory" t-as="entry" t-key="entry.name" class="field">
+                            <div class="fk" t-esc="entry.label"/>
+                            <div class="fv" t-att-class="entry.tone">
+                                <Field t-props="fieldProps(record, entry, {readonly: true})"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card_foot">
+                        <span class="foot_note">Adjustments open Odoo's stock editor</span>
+                        <button class="o_pm_btn primary sm" t-on-click="adjustStock">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'plus'"/></t>
+                            Adjust stock
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Availability -->
+                <div class="o_pm_card" t-if="layout.cards.availability.length">
+                    <div class="card_head">
+                        <div class="card_ic">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'shield'"/></t>
+                        </div>
+                        <div class="card_titles">
+                            <h3>Availability</h3>
+                            <p>Where this product can be sold</p>
+                        </div>
+                    </div>
+                    <div class="fields">
+                        <div t-foreach="layout.cards.availability" t-as="entry" t-key="entry.name" class="field">
+                            <div class="fk" t-esc="entry.label"/>
+                            <div class="fv">
+                                <Field t-props="fieldProps(record, entry, {readonly: true})"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card_foot">
+                        <span class="foot_note">Controls POS and purchase visibility</span>
+                        <button class="o_pm_btn ghost sm" t-on-click="() => this.openDrawer('availability')">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'pencil'"/></t>
+                            Edit availability
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Packaging (wide) -->
+                <div class="o_pm_card wide" t-if="layout.packagingColumns.length">
+                    <div class="card_head">
+                        <div class="card_ic">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'package'"/></t>
+                        </div>
+                        <div class="card_titles">
+                            <h3>Packaging</h3>
+                            <p>Pack sizes for purchase &amp; sale — a pack is priced by
+                               <b>units per pack</b></p>
+                        </div>
+                        <span class="o_pm_badge ok"><span class="d"/>
+                            <t t-esc="packagingCount"/> packagings
+                        </span>
+                    </div>
+                    <div class="o_pm_tbl_wrap">
+                        <table class="o_pm_tbl">
+                            <thead>
+                                <tr>
+                                    <th t-foreach="layout.packagingColumns" t-as="col" t-key="col.name"
+                                        t-att-class="col.align" t-esc="col.label"/>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-if="!packagingCount">
+                                    <td t-att-colspan="layout.packagingColumns.length" class="muted">
+                                        No packaging defined yet.
+                                    </td>
+                                </tr>
+                                <tr t-foreach="list('packaging_ids').records" t-as="line" t-key="line.id">
+                                    <td t-foreach="layout.packagingColumns" t-as="col" t-key="col.name"
+                                        t-att-class="col.align">
+                                        <span t-att-class="col.tone">
+                                            <Field t-props="fieldProps(line, col, {readonly: true})"/>
+                                        </span>
+                                        <span t-if="col.suffix" class="suffix" t-esc="col.suffix"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card_foot">
+                        <span t-if="singleVariant" class="foot_note">
+                            Units per pack is what a pack costs and sells by
+                        </span>
+                        <span t-else="" class="foot_note">
+                            Packaging is managed per variant on multi-variant products.
+                        </span>
+                        <button t-if="singleVariant" class="o_pm_btn primary sm"
+                                t-on-click="() => this.openDrawer('packaging')">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'pencil'"/></t>
+                            Manage packaging
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barcodes (wide) -->
+                <div class="o_pm_card wide" t-if="layout.barcodeColumns.length">
+                    <div class="card_head">
+                        <div class="card_ic">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'barcode'"/></t>
+                        </div>
+                        <div class="card_titles">
+                            <h3>Barcodes</h3>
+                            <p>One barcode per packaging so any pack scans at the register</p>
+                        </div>
+                        <span class="o_pm_badge ok"><span class="d"/>
+                            <t t-esc="barcodeCount"/> codes
+                        </span>
+                    </div>
+                    <div class="o_pm_tbl_wrap">
+                        <table class="o_pm_tbl">
+                            <thead>
+                                <tr>
+                                    <th t-foreach="layout.barcodeColumns" t-as="col" t-key="col.name"
+                                        t-att-class="col.align" t-esc="col.label"/>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-if="!barcodeCount">
+                                    <td t-att-colspan="layout.barcodeColumns.length" class="muted">
+                                        No additional barcode recorded.
+                                    </td>
+                                </tr>
+                                <tr t-foreach="list('product_barcode').records" t-as="line" t-key="line.id">
+                                    <td t-foreach="layout.barcodeColumns" t-as="col" t-key="col.name"
+                                        t-att-class="col.align">
+                                        <Field t-props="fieldProps(line, col, {readonly: true})"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card_foot">
+                        <span t-if="singleVariant" class="foot_note">
+                            Scanning any code pulls the right pack &amp; price
+                        </span>
+                        <span t-else="" class="foot_note">
+                            Barcodes are managed per variant on multi-variant products.
+                        </span>
+                        <button t-if="singleVariant" class="o_pm_btn primary sm"
+                                t-on-click="() => this.openDrawer('barcodes')">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'barcode'"/></t>
+                            Manage barcodes
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Drawer -->
+        <div class="o_pm_backdrop" t-att-class="ui.drawer ? 'open' : ''" t-on-click="closeDrawer"/>
+        <aside class="o_pm_drawer" t-att-class="ui.drawer ? 'open' : ''" role="dialog" aria-modal="true">
+            <t t-if="ui.drawer">
+                <div class="drawer_head">
+                    <div class="d_ic">
+                        <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'pencil'"/></t>
+                    </div>
+                    <div>
+                        <h2 t-esc="drawerTitle"/>
+                        <p t-esc="drawerSubtitle"/>
+                    </div>
+                    <button class="drawer_close" t-on-click="closeDrawer" aria-label="Close">
+                        <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'close'"/></t>
+                    </button>
+                </div>
+
+                <div class="drawer_body" t-ref="drawerBody">
+                    <!-- Simple field drawers -->
+                    <t t-if="openDrawerSpec">
+                        <div t-if="openDrawerSpec.note" class="o_pm_callout">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'info'"/></t>
+                            <p t-esc="openDrawerSpec.note"/>
+                        </div>
+                        <div class="o_pm_form">
+                            <div t-foreach="openDrawerSpec.fields" t-as="entry" t-key="entry.name"
+                                 class="form_row" t-att-class="entry.full ? 'full' : ''">
+                                <label class="fl" t-esc="entry.label"/>
+                                <Field t-props="fieldProps(record, entry)"/>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Packaging -->
+                    <t t-elif="ui.drawer === 'packaging'">
+                        <div class="o_pm_callout">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'package'"/></t>
+                            <p>A pack is one number: <b>how many units are in it</b>. Pick a size below and
+                               the name, package type, cost and sale price are filled in for you - then
+                               change anything that is not right.</p>
+                        </div>
+
+                        <div class="o_pm_quick" t-if="layout.packagingQuick">
+                            <label class="fl">Add a pack</label>
+                            <div class="quick_row">
+                                <button t-foreach="quickPackSizes" t-as="size" t-key="size"
+                                        class="quick_chip" t-att-class="{ used: packSizes.has(size) }"
+                                        t-att-disabled="packSizes.has(size) or ui.packAdding"
+                                        t-att-title="packSizes.has(size) ? 'Already on this product' : 'Add a pack of ' + size"
+                                        t-on-click="() => this.quickAddPack(size)">
+                                    <t t-esc="size"/>
+                                </button>
+                                <span class="quick_custom">
+                                    <span class="quick_or">or</span>
+                                    <input type="number" min="2" step="1" class="quick_input"
+                                           placeholder="units" t-model="ui.quickQty"
+                                           t-on-keydown="onQuickKeydown"/>
+                                    <button class="quick_go" t-att-disabled="ui.packAdding"
+                                            t-on-click="() => this.quickAddPack(ui.quickQty)">
+                                        <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'plus'"/></t>
+                                        Add
+                                    </button>
+                                </span>
+                            </div>
+                            <p class="quick_note">Sale price starts at the single-unit price × the number of
+                               units. Sizes already on this product are greyed out.</p>
+                        </div>
+
+                        <label class="fl">Packaging lines</label>
+                        <div class="o_pm_lines">
+                            <div t-foreach="list('packaging_ids').records" t-as="line" t-key="line.id"
+                                 class="o_pm_line_card">
+                                <button class="line_del" title="Remove line"
+                                        t-on-click="() => this.removeLine('packaging_ids', line)">
+                                    <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'trash'"/></t>
+                                </button>
+                                <div t-foreach="layout.packagingEditor.full" t-as="entry" t-key="entry.name"
+                                     class="form_row full">
+                                    <label class="fl" t-esc="entry.label"/>
+                                    <Field t-props="fieldProps(line, entry)"/>
+                                </div>
+                                <div t-foreach="layout.packagingEditor.pairs" t-as="pair" t-key="pair_index"
+                                     class="form_row split">
+                                    <div t-foreach="pair" t-as="entry" t-key="entry.name">
+                                        <label class="fl" t-esc="entry.label"/>
+                                        <Field t-props="fieldProps(line, entry)"/>
+                                    </div>
+                                </div>
+                                <t t-set="alert" t-value="packAlert(line)"/>
+                                <div class="o_pm_line_alert" t-if="alert">
+                                    <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'alert'"/></t>
+                                    <p>This line is named <b t-esc="alert.units"/> but holds
+                                       <b>1 unit</b>, so it costs and rings up as a single item.</p>
+                                    <button t-on-click="() => this.applyPackUnits(line, alert.units)">
+                                        Set to <t t-esc="alert.units"/>
+                                    </button>
+                                </div>
+                                <div class="ck_row">
+                                    <label t-foreach="layout.packagingEditor.flags" t-as="entry"
+                                           t-key="entry.name" class="ck">
+                                        <Field t-props="fieldProps(line, entry)"/>
+                                        <span t-esc="entry.label"/>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="o_pm_add" t-on-click="() => this.addLine('packaging_ids')">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'plus'"/></t>
+                            Add a blank line to fill in myself
+                        </button>
+                    </t>
+
+                    <!-- Barcodes -->
+                    <t t-elif="ui.drawer === 'barcodes'">
+                        <div class="o_pm_callout">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'barcode'"/></t>
+                            <p>Give every packaging its own barcode so a single unit, a 6-pack or a case
+                               each scan to the right pack and price.</p>
+                        </div>
+                        <label class="fl">Barcodes</label>
+                        <div class="o_pm_lines">
+                            <div t-foreach="list('product_barcode').records" t-as="line" t-key="line.id"
+                                 class="o_pm_rep_row">
+                                <div t-foreach="layout.barcodeEditor" t-as="col" t-key="col.name"
+                                     class="rep_cell" t-att-class="col.grow ? 'grow' : ''">
+                                    <label class="fl" t-esc="col.label"/>
+                                    <Field t-props="fieldProps(line, col)"/>
+                                </div>
+                                <button class="rep_del" title="Remove"
+                                        t-on-click="() => this.removeLine('product_barcode', line)">
+                                    <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'trash'"/></t>
+                                </button>
+                            </div>
+                        </div>
+                        <button class="o_pm_add" t-on-click="() => this.addLine('product_barcode')">
+                            <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'plus'"/></t>
+                            Add a barcode
+                        </button>
+                    </t>
+                </div>
+
+                <div class="drawer_foot">
+                    <button class="o_pm_btn ghost" t-on-click="closeDrawer">Cancel</button>
+                    <button class="o_pm_btn primary" t-att-disabled="ui.saving"
+                            t-on-click="() => this.saveDrawer(this.drawerSavedMessage)">
+                        <t t-esc="ui.saving ? 'Saving…' : 'Save changes'"/>
+                    </button>
+                </div>
+            </t>
+        </aside>
+
+    </div>
+</t>
+
+<!-- See ProductCreatorDialog in product_master.js for why there is no Dialog
+     header or footer, and why the content is wrapped in .o_pm_app. -->
+<t t-name="pos_product_master.CreateDialog">
+    <Dialog size="'xl'"
+            header="false"
+            footer="false"
+            withBodyPadding="false"
+            contentClass="'o_pm_creator_dialog'">
+        <div class="o_pm_app">
+            <ProductCreator spec="props.spec"
+                            context="props.context"
+                            onCreated="(resId) => this.onCreated(resId)"
+                            onCancel="() => this.props.close()"/>
+        </div>
+    </Dialog>
+</t>
+
+</templates>

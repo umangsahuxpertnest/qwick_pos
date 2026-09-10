@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_valor_terminal_user,valor.terminal user,model_valor_terminal,point_of_sale.group_pos_user,1,0,0,0
+access_valor_terminal_manager,valor.terminal manager,model_valor_terminal,point_of_sale.group_pos_manager,1,1,1,1
+access_valor_transaction_user,valor.transaction user,model_valor_transaction,point_of_sale.group_pos_user,1,1,1,0
+access_valor_transaction_manager,valor.transaction manager,model_valor_transaction,point_of_sale.group_pos_manager,1,1,1,1

@@ -1,0 +1,1835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{margin:0;padding:0}</style>
+</head>
+<body>
+<title>QwikPOS — Checkout</title>
+
+<style>
+/* ============================================================
+   TOKENS
+   Light palette lives on bare :root (covers the un-stamped
+   "system" state). Dark redefines ONLY tokens, twice, so both
+   prefers-color-scheme and an explicit toggle resolve.
+   ============================================================ */
+:root{
+  --ground:#F2F5F3;
+  --surface:#FFFFFF;
+  --surface-2:#F8FAF9;
+  --surface-3:#EDF2EF;
+  --line:#E3E9E6;
+  --line-strong:#D2DBD7;
+  --ink:#0E1A16;
+  --ink-2:#46554F;
+  --ink-3:#78877F;
+
+  --emerald:#0E9F6E;
+  --emerald-deep:#07734F;
+  --emerald-wash:#E4F5EE;
+  --blue:#2563EB;
+  --blue-wash:#E6EEFE;
+  --amber:#B45309;
+  --amber-fill:#F59E0B;
+  --amber-wash:#FCF0DC;
+  --red:#DC2626;
+  --red-wash:#FCE9E9;
+  --purple:#7C3AED;
+  --purple-wash:#EFE8FD;
+
+  --c1:#2563EB; --c2:#0E9F6E; --c3:#7C3AED;
+
+  --shadow-1:0 1px 2px rgba(14,26,22,.05), 0 1px 3px rgba(14,26,22,.04);
+  --shadow-2:0 2px 4px rgba(14,26,22,.05), 0 8px 20px rgba(14,26,22,.07);
+  --shadow-3:0 8px 16px rgba(14,26,22,.08), 0 24px 56px rgba(14,26,22,.14);
+
+  --r-sm:8px; --r:12px; --r-lg:16px;
+  --cart-w:468px; --act-w:272px; --pay-w:236px;
+  --ui:"Inter","Inter var",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1310;
+    --surface:#131C18;
+    --surface-2:#18231E;
+    --surface-3:#1E2B25;
+    --line:#25332C;
+    --line-strong:#334439;
+    --ink:#E8EFEB;
+    --ink-2:#A2B3AB;
+    --ink-3:#7E9089;
+
+    --emerald:#2FBF8F;
+    --emerald-deep:#8FE7C6;
+    --emerald-wash:#12312635;
+    --blue:#63A0FF;
+    --blue-wash:#15243d;
+    --amber:#E9A83E;
+    --amber-fill:#E9A83E;
+    --amber-wash:#33240f;
+    --red:#F4736F;
+    --red-wash:#3a1a1a;
+    --purple:#AE90FF;
+    --purple-wash:#241a3d;
+
+    --c1:#3B82F6; --c2:#12A87A; --c3:#8B5CF6;
+
+    --shadow-1:0 1px 2px rgba(0,0,0,.4);
+    --shadow-2:0 2px 4px rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.4);
+    --shadow-3:0 8px 16px rgba(0,0,0,.45), 0 24px 56px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1310;
+  --surface:#131C18;
+  --surface-2:#18231E;
+  --surface-3:#1E2B25;
+  --line:#25332C;
+  --line-strong:#334439;
+  --ink:#E8EFEB;
+  --ink-2:#A2B3AB;
+  --ink-3:#7E9089;
+
+  --emerald:#2FBF8F;
+  --emerald-deep:#8FE7C6;
+  --emerald-wash:#12312635;
+  --blue:#63A0FF;
+  --blue-wash:#15243d;
+  --amber:#E9A83E;
+  --amber-fill:#E9A83E;
+  --amber-wash:#33240f;
+  --red:#F4736F;
+  --red-wash:#3a1a1a;
+  --purple:#AE90FF;
+  --purple-wash:#241a3d;
+
+  --c1:#3B82F6; --c2:#12A87A; --c3:#8B5CF6;
+
+  --shadow-1:0 1px 2px rgba(0,0,0,.4);
+  --shadow-2:0 2px 4px rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.4);
+  --shadow-3:0 8px 16px rgba(0,0,0,.45), 0 24px 56px rgba(0,0,0,.6);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:var(--ui);
+  background:var(--ground);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  font-size:14px;
+  line-height:1.4;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px;border-radius:4px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lbl{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+
+/* ============================================================ SHELL */
+.shell{
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  height:100dvh;
+  min-height:660px;
+  min-width:0;
+  background:var(--ground);
+}
+
+/* ============================================================ TOPBAR */
+.topbar{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+  box-shadow:var(--shadow-1);
+  position:relative;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:9px;padding-right:12px;border-right:1px solid var(--line);flex:0 0 auto}
+.brand-mark{
+  width:36px;height:36px;border-radius:10px;flex:0 0 auto;
+  background:linear-gradient(150deg,var(--emerald),#0B7F58);
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 2px 8px rgba(14,159,110,.35);
+}
+.brand-name{font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.brand-sub{font-size:10px;font-weight:600;color:var(--ink-3);letter-spacing:.05em;text-transform:uppercase}
+
+.store-pick{
+  display:flex;align-items:center;gap:8px;height:44px;padding:0 10px 0 12px;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);
+  min-width:0;flex:0 0 auto;
+}
+.store-pick select{
+  appearance:none;background:none;border:none;font-size:13px;font-weight:650;
+  padding:0 4px 0 0;max-width:206px;cursor:pointer;
+}
+.store-pick .lbl{display:block;margin-bottom:-2px}
+
+.searchwrap{flex:1 1 auto;min-width:180px;position:relative}
+.searchbox{
+  display:flex;align-items:center;gap:10px;height:44px;padding:0 8px 0 14px;
+  background:var(--surface-2);border:1.5px solid var(--line);border-radius:var(--r);
+  transition:border-color .14s, background .14s, box-shadow .14s;
+}
+.searchbox:focus-within{border-color:var(--emerald);background:var(--surface);box-shadow:0 0 0 4px var(--emerald-wash)}
+.searchbox input{flex:1;background:none;border:none;outline:none;font-size:14.5px;min-width:0}
+.searchbox input::placeholder{color:var(--ink-3)}
+.kbd{
+  font-size:10px;font-weight:700;padding:3px 6px;border-radius:5px;
+  background:var(--surface-3);color:var(--ink-3);border:1px solid var(--line);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.scan-btn{
+  display:flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:8px;
+  background:var(--blue);color:#fff;font-size:12.5px;font-weight:700;flex:0 0 auto;
+}
+.scan-btn:hover{filter:brightness(1.08)}
+.recent{
+  position:absolute;top:52px;left:0;right:0;z-index:60;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow-3);padding:8px;display:none;
+}
+.recent.open{display:block}
+.recent-row{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:9px 10px;border-radius:8px;font-size:13.5px;color:var(--ink-2);
+}
+.recent-row:hover{background:var(--surface-2);color:var(--ink)}
+.recent-row .tail{margin-left:auto;font-size:11px;color:var(--ink-3)}
+
+.util{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.icon-btn{
+  width:44px;height:44px;border-radius:10px;display:grid;place-items:center;
+  color:var(--ink-2);position:relative;transition:background .13s,color .13s;
+}
+.icon-btn:hover{background:var(--surface-3);color:var(--ink)}
+.icon-btn[aria-pressed="true"]{background:var(--emerald-wash);color:var(--emerald-deep)}
+.dot{
+  position:absolute;top:7px;right:7px;min-width:16px;height:16px;padding:0 4px;
+  border-radius:99px;background:var(--red);color:#fff;font-size:9.5px;font-weight:800;
+  display:grid;place-items:center;border:2px solid var(--surface);
+}
+.clockbox{
+  text-align:right;padding:0 12px;border-left:1px solid var(--line);border-right:1px solid var(--line);
+  flex:0 0 auto;
+}
+.clockbox .t{font-size:15px;font-weight:750;letter-spacing:-.02em}
+.clockbox .d{font-size:10.5px;color:var(--ink-3);font-weight:600}
+.shiftpill{
+  display:flex;align-items:center;gap:9px;height:44px;padding:0 13px;flex:0 0 auto;
+  border-radius:var(--r);background:var(--emerald-wash);border:1px solid transparent;
+}
+.pulse{width:8px;height:8px;border-radius:99px;background:var(--emerald);box-shadow:0 0 0 0 rgba(14,159,110,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(14,159,110,0)}100%{box-shadow:0 0 0 0 rgba(14,159,110,0)}}
+.shiftpill .a{font-size:12.5px;font-weight:750;color:var(--emerald-deep);line-height:1.15}
+.shiftpill .b{font-size:10px;font-weight:650;color:var(--emerald-deep);opacity:.75}
+.cashier{display:flex;align-items:center;gap:9px;padding-left:10px;flex:0 0 auto}
+.avatar{
+  width:36px;height:36px;border-radius:10px;background:var(--purple-wash);color:var(--purple);
+  display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto;
+}
+.cashier .n{font-size:13px;font-weight:700;line-height:1.15}
+.cashier .r{font-size:10.5px;color:var(--ink-3);font-weight:600}
+.panel-toggle{display:none}
+
+/* ============================================================ STAGE */
+.stage{
+  display:grid;
+  grid-template-columns:var(--cart-w) minmax(0,1fr) var(--act-w);
+  gap:12px;padding:12px;min-height:0;
+}
+.col{min-height:0;display:flex;flex-direction:column;gap:10px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-1);
+}
+.card-head{
+  display:flex;align-items:center;gap:9px;padding:11px 14px;border-bottom:1px solid var(--line);
+  flex:0 0 auto;
+}
+.card-head h2{margin:0;font-size:13.5px;font-weight:750;letter-spacing:-.01em}
+.count-chip{
+  margin-left:auto;font-size:11px;font-weight:750;padding:3px 9px;border-radius:99px;
+  background:var(--surface-3);color:var(--ink-2);
+}
+
+/* ============================================================ CART */
+.cart{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.cart-scroll{flex:1 1 auto;min-height:110px;overflow-y:auto;overflow-x:hidden;padding:8px;display:flex;flex-direction:column;gap:6px}
+.line{
+  flex:0 0 auto;
+  display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;
+  padding:9px 10px;border-radius:var(--r);border:1px solid transparent;
+  background:var(--surface-2);transition:border-color .14s,background .14s,box-shadow .14s;
+  position:relative;
+}
+.line:hover{border-color:var(--line-strong)}
+.line.is-active{background:var(--surface);border-color:var(--emerald);box-shadow:0 0 0 3px var(--emerald-wash)}
+.line.flash{animation:flash .55s ease-out}
+@keyframes flash{0%{background:var(--emerald-wash);transform:translateY(-3px)}100%{background:var(--surface-2);transform:none}}
+.line .bottle{align-self:start}
+.line-top{display:flex;align-items:flex-start;gap:8px}
+.line-name{
+  font-size:13.5px;font-weight:700;letter-spacing:-.01em;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;
+}
+.line-total{font-size:14.5px;font-weight:800;letter-spacing:-.025em;flex:0 0 auto}
+.line-meta-row{display:flex;align-items:center;gap:6px;margin-top:2px}
+.line-meta{
+  flex:1;min-width:0;font-size:10.5px;color:var(--ink-3);font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.line-meta b{color:var(--ink-2);font-weight:700}
+.line-badges{display:flex;gap:3px;flex:0 0 auto}
+.line-bot{display:flex;align-items:center;gap:6px;margin-top:6px}
+.stepper{display:flex;align-items:center;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;flex:0 0 auto}
+.stepper button{width:28px;height:30px;display:grid;place-items:center;color:var(--ink-2);font-size:15px;font-weight:700}
+.stepper button:hover{background:var(--surface-3);color:var(--ink)}
+.stepper input{
+  width:34px;height:30px;text-align:center;border:none;border-left:1px solid var(--line);
+  border-right:1px solid var(--line);background:none;font-size:13px;font-weight:750;
+  font-variant-numeric:tabular-nums;outline:none;
+}
+.unit{font-size:11.5px;color:var(--ink-3);font-weight:650;white-space:nowrap}
+.badge{
+  font-size:9px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+  padding:2.5px 6px;border-radius:5px;white-space:nowrap;line-height:1.25;
+}
+.b-tax{background:var(--blue-wash);color:var(--blue)}
+.b-disc{background:var(--purple-wash);color:var(--purple)}
+.b-dep{background:var(--amber-wash);color:var(--amber)}
+.b-age{background:var(--red-wash);color:var(--red)}
+.line-acts{display:flex;gap:1px;margin-left:auto}
+.mini{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--ink-3);flex:0 0 auto}
+.mini:hover{background:var(--surface-3);color:var(--ink)}
+.mini.on{color:var(--purple)}
+.mini.has-note{color:var(--blue)}
+.mini.del:hover{background:var(--red-wash);color:var(--red)}
+.note-text{
+  grid-column:2;margin-top:7px;font-size:11.5px;color:var(--blue);
+  background:var(--blue-wash);padding:6px 9px;border-radius:7px;font-weight:600;
+}
+
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.empty h3{margin:0;font-size:15px;font-weight:750}
+.empty p{margin:0;font-size:12.5px;color:var(--ink-3);max-width:230px;line-height:1.5}
+
+/* totals */
+.totals{flex:0 0 auto;border-top:1px solid var(--line);background:var(--surface);padding:8px 14px 11px}
+.tcount{
+  display:flex;gap:8px;align-items:center;margin-bottom:7px;padding:5px 9px;
+  background:var(--surface-2);border-radius:8px;
+}
+.tcount .v{font-size:13px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tcount .sep{width:1px;height:14px;background:var(--line-strong)}
+.trow{display:flex;justify-content:space-between;align-items:center;padding:2px 0;font-size:12.5px}
+.trow span:first-child{color:var(--ink-2);font-weight:600}
+.trow span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.trow.neg span:last-child{color:var(--purple)}
+.trow.dep span:last-child{color:var(--amber)}
+.grand{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-top:7px;padding-top:9px;border-top:2px solid var(--ink);
+}
+.grand .k{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.grand .v{font-size:31px;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1}
+
+/* ============================================================ NUMPAD */
+.numpad{flex:0 0 auto;padding:8px;display:grid;gap:5px}
+.np-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.np-mode{
+  height:34px;border-radius:8px;background:var(--surface-2);border:1.5px solid var(--line);
+  font-size:11.5px;font-weight:750;color:var(--ink-2);
+}
+.np-mode:hover{border-color:var(--line-strong)}
+.np-mode[aria-pressed="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+.np-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:46px;gap:5px}
+.numpad.collapsed .np-modes,.numpad.collapsed .np-grid{display:none}
+.np-collapse{
+  width:26px;height:26px;border-radius:6px;display:grid;place-items:center;
+  color:inherit;opacity:.65;margin-left:8px;flex:0 0 auto;
+}
+.np-collapse:hover{opacity:1;background:rgba(255,255,255,.14)}
+.np-collapse svg{transition:transform .18s}
+.numpad.collapsed .np-collapse svg{transform:rotate(180deg)}
+.np{
+  border-radius:10px;background:var(--surface-2);border:1.5px solid var(--line);
+  font-size:18px;font-weight:700;display:grid;place-items:center;transition:transform .06s,background .12s;
+}
+.np:hover{background:var(--surface-3)}
+.np:active{transform:scale(.95)}
+.np.util{font-size:12.5px;font-weight:750;color:var(--ink-2)}
+.np.warn{color:var(--amber);border-color:var(--amber-wash);background:var(--amber-wash)}
+.np.enter{grid-row:span 2;background:var(--emerald);border-color:var(--emerald);color:#fff;font-size:13px;font-weight:800}
+.np.enter:hover{filter:brightness(1.07);background:var(--emerald)}
+.np.wide{grid-column:span 2;font-size:12px;font-weight:750;color:var(--blue)}
+.np-buffer{
+  grid-column:1/-1;height:36px;border-radius:8px;background:var(--ink);color:var(--surface);
+  display:flex;align-items:center;gap:8px;padding:0 8px 0 12px;
+}
+.np-buffer .v{margin-left:auto}
+.np-buffer .m{font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;opacity:.6}
+.np-buffer .v{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* ============================================================ CATALOG */
+.catalog{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.filters{flex:0 0 auto;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:9px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tab{
+  height:34px;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:700;
+  color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);
+}
+.tab:hover{border-color:var(--line-strong)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:1;min-width:0;scrollbar-width:thin}
+.chip{
+  height:32px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);
+  display:flex;align-items:center;gap:7px;flex:0 0 auto;
+}
+.chip:hover{border-color:var(--line-strong)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.swatch{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+/* Scrollable chip rails fade at the trailing edge, so a cut-off chip
+   reads as "more to the right" rather than as a clipping bug. */
+.chips,.meta-chips{
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);
+  mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);
+}
+.sel{
+  height:32px;padding:0 30px 0 11px;border-radius:8px;font-size:12px;font-weight:700;
+  background:var(--surface-2) no-repeat right 10px center;border:1px solid var(--line);
+  appearance:none;color:var(--ink-2);cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-size:5px 5px,5px 5px;background-position:right 14px center,right 9px center;
+  background-repeat:no-repeat;
+}
+.grid-wrap{flex:1 1 auto;overflow-y:auto;padding:12px;min-height:0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pcard{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:8px;text-align:left;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;gap:6px;min-height:154px;
+  transition:transform .12s, box-shadow .14s, border-color .14s;
+}
+.pcard::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--cat)}
+.pcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-2);border-color:var(--line-strong)}
+.pcard:active{transform:translateY(0) scale(.985)}
+.pcard.added{animation:added .5s ease-out}
+@keyframes added{0%{box-shadow:0 0 0 0 var(--emerald)}45%{box-shadow:0 0 0 3px var(--emerald)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+.pcard-top{display:flex;justify-content:center;position:relative;padding-top:2px}
+.fav{position:absolute;top:-4px;right:-4px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--ink-3)}
+.fav:hover{background:var(--surface-3)}
+.fav.on{color:var(--purple)}
+.hot{
+  position:absolute;top:-2px;left:-4px;font-size:9px;font-weight:800;letter-spacing:.04em;
+  padding:3px 6px;border-radius:6px;background:var(--amber-wash);color:var(--amber);text-transform:uppercase;
+}
+.pname{font-size:12px;font-weight:750;line-height:1.3;letter-spacing:-.01em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pmeta{font-size:10.5px;color:var(--ink-3);font-weight:650;margin-top:-4px}
+.pfoot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
+.pprice{font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--purple)}
+.stock{font-size:10px;font-weight:750;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.stock i{width:7px;height:7px;border-radius:2px;flex:0 0 auto}
+.s-ok{color:var(--emerald-deep)} .s-ok i{background:var(--emerald)}
+.s-low{color:var(--amber)} .s-low i{background:var(--amber-fill);border-radius:99px}
+.s-out{color:var(--red)} .s-out i{background:var(--red);transform:rotate(45deg)}
+.pcard.oos{opacity:.55}
+.skel{background:var(--surface-2);border-radius:var(--r);min-height:186px;
+  background-image:linear-gradient(100deg,transparent 20%,var(--surface-3) 50%,transparent 80%);
+  background-size:220% 100%;animation:sweep 1.15s infinite linear}
+@keyframes sweep{from{background-position:180% 0}to{background-position:-80% 0}}
+.noresult{grid-column:1/-1;text-align:center;padding:56px 20px;color:var(--ink-3)}
+.noresult h3{margin:12px 0 4px;font-size:15px;color:var(--ink);font-weight:750}
+
+/* ============================================================ ACTION PANEL */
+.actions{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.act-scroll{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:12px}
+.act-group .lbl{padding:0 2px 6px}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.act{
+  min-height:66px;border-radius:10px;padding:8px 5px 7px;
+  background:var(--surface-2);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  position:relative;transition:background .13s,border-color .13s,transform .08s;
+}
+.act:hover{background:var(--tint,var(--surface-3));border-color:currentColor;transform:translateY(-1px)}
+.act:active{transform:none}
+.act .ic{color:var(--accent,var(--ink-2));display:grid;place-items:center}
+.act .tx{font-size:10.5px;font-weight:700;line-height:1.2;text-align:center;color:var(--ink-2);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.act:hover .tx{color:var(--accent,var(--ink))}
+
+/* ============================================================ PAY BAR */
+.paybar{
+  display:grid;grid-template-columns:var(--cart-w) minmax(0,1fr) var(--pay-w);gap:12px;
+  padding:10px 12px 12px;background:var(--surface);border-top:1px solid var(--line);
+  box-shadow:0 -2px 12px rgba(14,26,22,.05);position:relative;z-index:30;
+}
+.cust{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);
+  padding:9px 11px;display:flex;flex-direction:column;gap:7px;min-width:0;
+}
+.cust-top{display:flex;align-items:center;gap:9px;min-width:0}
+.cust-av{width:34px;height:34px;border-radius:9px;background:var(--purple);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12.5px;flex:0 0 auto}
+.cust-nm{font-size:13px;font-weight:750;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cust-ph{font-size:10.5px;color:var(--ink-3);font-weight:650;font-variant-numeric:tabular-nums}
+.cust-swap{margin-left:auto;font-size:11px;font-weight:750;color:var(--blue);padding:5px 9px;border-radius:7px;flex:0 0 auto}
+.cust-swap:hover{background:var(--blue-wash)}
+.cust-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cust-stats div{background:var(--surface);border-radius:7px;padding:4px 7px;min-width:0}
+.cust-stats .lbl{display:block;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cust-stats .v{font-size:13px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cust-stats .v.p{color:var(--purple)}
+.cust-badges{display:flex;gap:4px;flex-wrap:wrap}
+
+.paymid{display:flex;flex-direction:column;gap:8px;min-width:0}
+.payrow{display:flex;gap:8px;align-items:center;min-width:0}
+.pm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;flex:1;min-width:0}
+.pm{
+  height:50px;border-radius:10px;background:var(--surface-2);border:1.5px solid var(--line);
+  display:flex;align-items:center;justify-content:center;gap:7px;padding:0 8px;
+  font-size:12px;font-weight:750;color:var(--ink-2);position:relative;transition:.13s;
+}
+.pm:hover{border-color:var(--emerald);background:var(--emerald-wash);color:var(--emerald-deep)}
+.pm[aria-pressed="true"]{border-color:var(--emerald);background:var(--emerald-wash);color:var(--emerald-deep);box-shadow:0 0 0 3px var(--emerald-wash)}
+/* Two short lines beat a truncated one: the button height is fixed,
+   so "Credit Card" wrapping is free, but "Credit …" loses meaning. */
+.pm span{white-space:normal;text-align:center;line-height:1.15}
+/* One row at every width: the receipt fields scroll rather than wrap,
+   so the footer's height is constant and no field is silently dropped. */
+.metastrip{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;min-width:0}
+.meta-chips{display:flex;gap:5px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+.meta-chips::-webkit-scrollbar{height:0}
+.meta{
+  display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:8px;flex:0 0 auto;
+  background:var(--surface-2);border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--ink-2);
+  white-space:nowrap;
+}
+.meta k{font-weight:800;color:var(--ink-3);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase}
+.meta v{font-variant-numeric:tabular-nums}
+.deliver{display:flex;gap:4px;flex:0 0 auto;align-self:center}
+.dl{height:30px;padding:0 11px;border-radius:8px;font-size:11px;font-weight:750;color:var(--ink-2);
+  background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;gap:6px}
+.dl:hover{border-color:var(--line-strong)}
+.dl[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.payend{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-width:0}
+.btn{
+  height:40px;border-radius:10px;font-size:12.5px;font-weight:750;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink-2);transition:.13s;
+}
+.btn:hover{border-color:var(--line-strong);background:var(--surface-3)}
+.complete{
+  flex:1;min-height:64px;border-radius:var(--r);border:none;
+  background:linear-gradient(165deg,#12B67F,var(--emerald-deep));color:#fff;
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:10px;
+  box-shadow:0 3px 10px rgba(11,115,79,.3);transition:.14s;
+}
+.complete:hover{filter:brightness(1.06);box-shadow:0 5px 18px rgba(11,115,79,.42)}
+.complete:active{transform:translateY(1px)}
+.complete:disabled{background:var(--surface-3);color:var(--ink-3);box-shadow:none;cursor:not-allowed;filter:none}
+.complete .l{display:block;text-align:left;min-width:0}
+.complete .l .a{display:block;font-size:13px;font-weight:800;letter-spacing:.01em;line-height:1.15}
+.complete .l .b{display:block;font-size:10.5px;font-weight:700;opacity:.92;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.complete .amt{font-size:22px;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+
+/* ============================================================ DRAWER */
+.scrim{position:fixed;inset:0;background:rgba(9,20,16,.42);z-index:70;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);z-index:80;
+  background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-3);
+  transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.drawer-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.02em}
+.drawer-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.widget{border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);overflow:hidden}
+.w-head{display:flex;align-items:center;gap:9px;width:100%;padding:11px 12px;text-align:left}
+.w-head h3{margin:0;font-size:12.5px;font-weight:750;flex:1}
+.w-head .n{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--surface-3);color:var(--ink-2)}
+.w-head .chev{transition:transform .18s;color:var(--ink-3)}
+.widget[open] .chev{transform:rotate(180deg)}
+.w-body{padding:0 12px 12px;display:flex;flex-direction:column;gap:9px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.kpi{background:var(--surface);border-radius:9px;padding:8px 9px}
+.kpi .v{font-size:17px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mixbar{display:flex;gap:2px;height:12px;border-radius:99px;overflow:hidden}
+.mixbar span{display:block;border-radius:2px}
+.mixlegend{display:flex;gap:12px;flex-wrap:wrap}
+.mixlegend div{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:650;color:var(--ink-2)}
+.mixlegend i{width:9px;height:9px;border-radius:3px}
+.mixlegend b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:750}
+.wrow{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border-radius:9px;padding:9px 10px}
+.wrow .bar{width:3px;align-self:stretch;border-radius:99px;flex:0 0 auto}
+.wrow .t{font-size:12px;font-weight:700;line-height:1.35}
+.wrow .s{font-size:10.5px;color:var(--ink-3);font-weight:650;margin-top:2px}
+.wrow .tail{margin-left:auto;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qnote{width:100%;min-height:70px;resize:vertical;border-radius:9px;border:1px solid var(--line);
+  background:var(--surface);padding:9px 10px;font-size:12px;outline:none}
+.qnote:focus{border-color:var(--blue)}
+
+/* ============================================================ MODAL + TOAST */
+.modal{
+  position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;
+  background:rgba(9,20,16,.5);
+}
+.modal.open{display:flex}
+.sheet{
+  width:min(420px,100%);background:var(--surface);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-3);padding:20px;display:flex;flex-direction:column;gap:14px;
+  animation:rise .18s cubic-bezier(.4,0,.2,1);
+}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.sheet-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.sheet h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.sheet p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.5}
+.sheet input,.sheet textarea{
+  width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;
+  background:var(--surface-2);outline:none;font-size:14px;
+}
+.sheet input:focus,.sheet textarea:focus{border-color:var(--blue);background:var(--surface)}
+.sheet-acts{display:flex;gap:8px;justify-content:flex-end}
+.sheet-acts .btn{height:44px;padding:0 18px;flex:0 0 auto}
+.btn-solid{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn-solid:hover{background:var(--ink);border-color:var(--ink);filter:brightness(1.2)}
+.btn-danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn-danger:hover{background:var(--red);border-color:var(--red);color:#fff;filter:brightness(1.07)}
+
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{
+  display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:11px;
+  background:var(--ink);color:var(--surface);font-size:13px;font-weight:700;
+  box-shadow:var(--shadow-3);animation:toastIn .22s cubic-bezier(.4,0,.2,1);
+}
+.toast.good{background:var(--emerald-deep);color:#fff}
+.toast.warn{background:var(--amber);color:#fff}
+.toast.bad{background:var(--red);color:#fff}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}}
+
+/* ============================================================ RESPONSIVE */
+/* Above ~2200px the cards would multiply rather than breathe; widen the
+   fixed rails and the cards instead of adding a seventh column. */
+@media (min-width:2200px){
+  :root{--cart-w:520px;--act-w:308px;--pay-w:262px}
+  .pgrid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .pcard{min-height:178px}
+}
+@media (max-width:1919px){:root{--cart-w:444px;--act-w:258px}}
+@media (max-width:1599px){
+  :root{--cart-w:424px;--act-w:244px;--pay-w:224px}
+  .pgrid{grid-template-columns:repeat(auto-fill,minmax(152px,1fr))}
+}
+@media (max-width:1439px){
+  :root{--cart-w:404px;--act-w:232px;--pay-w:216px}
+  .pgrid{grid-template-columns:repeat(auto-fill,minmax(154px,1fr))}
+  .clockbox{display:none}
+  .pm{height:46px}
+  /* Reclaim vertical room for cart lines on shorter panels. */
+  .grand .v{font-size:27px}
+  .trow{font-size:12px;padding:1.5px 0}
+  .totals{padding:7px 12px 9px}
+}
+@media (max-width:1365px){
+  :root{--cart-w:376px;--act-w:214px;--pay-w:206px}
+  .pgrid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+  .brand-text{display:none}
+  .store-pick select{max-width:110px}
+  .act{min-height:62px}
+  .act .tx{font-size:9.5px}
+  .grand .v{font-size:30px}
+}
+@media (max-width:1279px){
+  :root{--cart-w:352px;--pay-w:196px}
+  .stage{grid-template-columns:var(--cart-w) minmax(0,1fr)}
+  .paybar{grid-template-columns:var(--cart-w) minmax(0,1fr) var(--pay-w)}
+  .panel-toggle{display:grid}
+  /* The bar must never dictate the page's minimum width, so the
+     lowest-value controls step aside before anything can overflow. */
+  .searchwrap{min-width:132px}
+  .store-pick{padding:0 8px}
+  .store-pick select{max-width:96px;font-size:12px}
+  #printerBtn,#settingsBtn{display:none}
+  .shiftpill{padding:0 10px}
+  .shiftpill .b{display:none}
+  .icon-btn{width:40px}
+  /* Pay bar: hold the customer zone to one row of badges so the
+     footer can't grow and starve the stage. */
+  .cust-badges{flex-wrap:nowrap;overflow:hidden}
+  .cust-stats .v{font-size:12px}
+  .pm{height:44px;font-size:11.5px}
+  /* Too narrow for payment methods and receipt delivery to share a row —
+     delivery drops down beside the receipt chips instead of starving the grid. */
+  .paymid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-content:start}
+  .payrow,.metastrip{display:contents}
+  .pm-grid{grid-column:1/-1;grid-row:1}
+  .meta-chips{grid-column:1;grid-row:2}
+  .deliver{grid-column:2;grid-row:2}
+  .actions{
+    position:fixed;top:0;right:0;bottom:0;width:min(320px,90vw);z-index:80;
+    border-radius:0;border-left:1px solid var(--line);box-shadow:var(--shadow-3);
+    transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);
+  }
+  .actions.open{transform:none}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .cashier .txt{display:none}
+  .pgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .pcard{min-height:146px}
+}
+@media (max-width:1023px){
+  :root{--cart-w:320px;--pay-w:184px}
+  .brand{padding-right:8px}
+  .store-pick{display:none}
+  .shiftpill .a{font-size:11.5px}
+  .pgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+  .np-grid{grid-auto-rows:44px}
+  .cust-stats{grid-template-columns:repeat(2,1fr)}
+  .cust-stats div:nth-child(3){display:none}
+}
+@media (max-width:899px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .cart-col{display:none}
+  .paybar{grid-template-columns:minmax(0,1fr)}
+  .cust,.payend{grid-column:1}
+}
+</style>
+
+<div class="shell">
+
+  <!-- ============================== TOP NAVIGATION ============================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 2h4v4l2.5 4v11a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V10L10 6V2z"/><path d="M7.5 13h9"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">QwikPOS</div>
+        <div class="brand-sub">Checkout</div>
+      </div>
+    </div>
+
+    <div class="store-pick">
+      <div>
+        <span class="lbl">Store / Register</span>
+        <select aria-label="Store and register">
+          <option>Ave Liquor — Main St · REG-01</option>
+          <option>Ave Liquor — Main St · REG-02</option>
+          <option>Ave Liquor — Northgate · REG-01</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="searchwrap">
+      <div class="searchbox">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-3);flex:0 0 auto">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>
+        </svg>
+        <input id="search" type="search" placeholder="Search product, brand, SKU or scan UPC…" aria-label="Search products" autocomplete="off">
+        <button class="scan-btn" id="scanBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5v14M7.5 5v14M11 5v10M14.5 5v14M18 5v10M21 5v14"/></svg>
+          Scan
+        </button>
+      </div>
+      <div class="recent" id="recent" role="listbox" aria-label="Recent searches"></div>
+    </div>
+
+    <div class="util">
+      <button class="icon-btn" id="notifBtn" aria-label="Notifications (3 unread)" title="Notifications">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.2 20.5a2.2 2.2 0 0 0 3.6 0"/></svg>
+        <span class="dot">3</span>
+      </button>
+      <button class="icon-btn" id="printerBtn" aria-label="Printer status — Star TSP143 ready" title="Printer: ready">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><path d="M7 19H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 15h10v6H7z"/></svg>
+      </button>
+      <button class="icon-btn" id="fsBtn" aria-label="Toggle full screen" title="Full screen">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+      </button>
+      <button class="icon-btn" id="drawerBtn" aria-label="Open store insights panel" aria-pressed="false" title="Store insights">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M9.3 20V4M14.7 20v-6M20 20V8"/></svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M22 12h-3M5 12H2M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1M18.4 18.4l-2.1-2.1M7.7 7.7L5.6 5.6"/></svg>
+      </button>
+      <button class="icon-btn panel-toggle" id="actToggle" aria-label="Open quick actions" aria-pressed="false" title="Quick actions">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <div class="clockbox">
+      <div class="t num" id="clock">—</div>
+      <div class="d" id="date">—</div>
+    </div>
+
+    <div class="shiftpill">
+      <span class="pulse" aria-hidden="true"></span>
+      <div>
+        <div class="a">Shift Open</div>
+        <div class="b num">Since 08:02 AM · 6h 14m</div>
+      </div>
+    </div>
+
+    <div class="cashier">
+      <div class="avatar" aria-hidden="true">MR</div>
+      <div class="txt">
+        <div class="n">Maria Reyes</div>
+        <div class="r">Cashier · #4417</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================== STAGE ============================== -->
+  <div class="stage">
+
+    <!-- ---------- LEFT: CART + NUMPAD ---------- -->
+    <div class="col cart-col">
+      <section class="card cart" aria-label="Shopping cart">
+        <div class="card-head">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--emerald)"><path d="M3 4h2.2l2.2 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 7H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
+          <h2>Current Sale</h2>
+          <span class="count-chip num" id="cartChip">0 items</span>
+          <button class="mini del" id="clearCart" aria-label="Void entire transaction" title="Void transaction (Ctrl+Del)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
+          </button>
+        </div>
+        <div class="cart-scroll" id="cartList"></div>
+
+        <div class="totals">
+          <div class="tcount">
+            <span class="lbl">Items</span><span class="v" id="tItems">0</span>
+            <span class="sep"></span>
+            <span class="lbl">Total Qty</span><span class="v" id="tQty">0</span>
+          </div>
+          <div class="trow"><span>Subtotal</span><span id="tSub">$0.00</span></div>
+          <div class="trow neg"><span>Discount</span><span id="tDisc">−$0.00</span></div>
+          <div class="trow"><span>Sales Tax <span style="opacity:.6">8.875%</span></span><span id="tTax">$0.00</span></div>
+          <div class="trow dep"><span>Bottle Deposit</span><span id="tDep">$0.00</span></div>
+          <div class="grand">
+            <span class="k">Grand Total</span>
+            <span class="v" id="tGrand">$0.00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- NUMERIC KEYPAD -->
+      <section class="card numpad" id="numpad" aria-label="Numeric keypad">
+        <div class="np-buffer">
+          <span class="m" id="npMode">Quantity</span>
+          <span class="v" id="npVal">0</span>
+          <button class="np-collapse" id="npToggle" aria-expanded="true" aria-controls="npKeys" aria-label="Collapse keypad" title="Collapse keypad">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
+          </button>
+        </div>
+        <div class="np-modes" role="group" aria-label="Keypad mode">
+          <button class="np-mode" data-mode="qty" aria-pressed="true">Qty</button>
+          <button class="np-mode" data-mode="price" aria-pressed="false">Price</button>
+          <button class="np-mode" data-mode="disc" aria-pressed="false">Disc %</button>
+          <button class="np-mode" data-mode="weight" aria-pressed="false">Weight</button>
+        </div>
+        <div class="np-grid" id="npKeys">
+          <button class="np" data-k="7">7</button>
+          <button class="np" data-k="8">8</button>
+          <button class="np" data-k="9">9</button>
+          <button class="np util" data-k="bksp" aria-label="Backspace">⌫</button>
+
+          <button class="np" data-k="4">4</button>
+          <button class="np" data-k="5">5</button>
+          <button class="np" data-k="6">6</button>
+          <button class="np util warn" data-k="clear">Clear</button>
+
+          <button class="np" data-k="1">1</button>
+          <button class="np" data-k="2">2</button>
+          <button class="np" data-k="3">3</button>
+          <button class="np enter" data-k="enter">Enter</button>
+
+          <button class="np" data-k="0">0</button>
+          <button class="np" data-k=".">.</button>
+          <button class="np wide" data-k="barcode">Manual Barcode</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ---------- CENTER: PRODUCT CATALOG ---------- -->
+    <div class="col">
+      <section class="card catalog" aria-label="Product catalog">
+        <div class="filters">
+          <div class="tabs" role="tablist" aria-label="Catalog view">
+            <button class="tab" role="tab" aria-selected="true" data-view="all">All Products</button>
+            <button class="tab" role="tab" aria-selected="false" data-view="recent">Recently Purchased</button>
+            <button class="tab" role="tab" aria-selected="false" data-view="best">Best Sellers</button>
+            <button class="tab" role="tab" aria-selected="false" data-view="quick">Quick Products</button>
+            <button class="tab" role="tab" aria-selected="false" data-view="fav">Favorites</button>
+          </div>
+          <div class="filter-row">
+            <div class="chips" id="catChips" role="group" aria-label="Category filter"></div>
+            <select class="sel" id="brandSel" aria-label="Filter by brand"><option value="">All Brands</option></select>
+            <select class="sel" id="sizeSel" aria-label="Filter by size"><option value="">All Sizes</option></select>
+          </div>
+        </div>
+        <div class="grid-wrap">
+          <div class="pgrid" id="pgrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ---------- RIGHT: QUICK ACTION PANEL ---------- -->
+    <aside class="card actions" id="actPanel" aria-label="Quick actions">
+      <div class="card-head">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--blue)"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg>
+        <h2>Quick Actions</h2>
+        <button class="mini" id="actClose" aria-label="Close quick actions" style="display:none">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="act-scroll" id="actScroll"></div>
+    </aside>
+  </div>
+
+  <!-- ============================== PAY BAR ============================== -->
+  <footer class="paybar">
+
+    <!-- Customer -->
+    <div class="cust">
+      <div class="cust-top">
+        <div class="cust-av" aria-hidden="true">DK</div>
+        <div style="min-width:0">
+          <div class="cust-nm">Daniel Kowalski</div>
+          <div class="cust-ph">(212) 555‑0148 · Last visit Aug 2</div>
+        </div>
+        <button class="cust-swap">Change</button>
+      </div>
+      <div class="cust-stats">
+        <div><span class="lbl">Points</span><div class="v p num">2,480</div></div>
+        <div><span class="lbl">eWallet</span><div class="v num">$15.00</div></div>
+        <div><span class="lbl">Coupons</span><div class="v num">3</div></div>
+      </div>
+      <div class="cust-badges">
+        <span class="badge b-disc">Gold Tier</span>
+        <span class="badge b-tax">Tax Exempt</span>
+        <span class="badge" style="background:var(--emerald-wash);color:var(--emerald-deep)">Age Verified · 34</span>
+      </div>
+    </div>
+
+    <!-- Payment methods + receipt meta -->
+    <div class="paymid">
+      <div class="payrow">
+        <div class="pm-grid" id="pmGrid" role="group" aria-label="Payment method"></div>
+        <div class="deliver" role="group" aria-label="Receipt delivery">
+          <button class="dl" aria-pressed="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 19H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 15h10v6H7z"/></svg>Print
+          </button>
+          <button class="dl" aria-pressed="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Email
+          </button>
+          <button class="dl" aria-pressed="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-6.5A8 8 0 1 1 21 12z"/></svg>SMS
+          </button>
+        </div>
+      </div>
+      <div class="metastrip">
+        <div class="meta-chips">
+          <span class="meta"><k>Receipt</k><v>#00042‑0817</v></span>
+          <span class="meta"><k>Cashier</k><v>M. Reyes</v></span>
+          <span class="meta"><k>Terminal</k><v>TRM‑02</v></span>
+          <span class="meta"><k>Register</k><v>REG‑01</v></span>
+          <span class="meta"><k>Shift</k><v>POS/00318</v></span>
+          <span class="meta"><k>Time</k><v id="txTime">2:18 PM</v></span>
+          <span class="meta" style="color:var(--emerald-deep);background:var(--emerald-wash);border-color:transparent"><k style="color:inherit;opacity:.7">Status</k><v>In Progress</v></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terminal actions -->
+    <div class="payend">
+      <button class="complete" id="completeBtn" disabled>
+        <span class="l">
+          <span class="a">Payment</span>
+          <span class="b" id="payVia">Cash</span>
+        </span>
+        <span class="amt" id="payAmt">$0.00</span>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================== COLLAPSIBLE RIGHT SIDEBAR ============================== -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Store insights" aria-hidden="true">
+  <div class="drawer-head">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--emerald)"><path d="M4 20V11M9.3 20V4M14.7 20v-6M20 20V8"/></svg>
+    <h2>Store Insights</h2>
+    <button class="icon-btn" id="drawerClose" aria-label="Close panel" style="width:36px;height:36px;margin-left:auto">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+
+    <details class="widget" open>
+      <summary class="w-head"><h3>Today's Sales</h3><span class="n num">184 orders</span><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="w-body">
+        <div class="kpis">
+          <div class="kpi"><span class="lbl">Net Sales</span><div class="v">$9,412</div></div>
+          <div class="kpi"><span class="lbl">Avg Ticket</span><div class="v">$51.15</div></div>
+          <div class="kpi"><span class="lbl">Voids</span><div class="v">3</div></div>
+        </div>
+        <div>
+          <div class="lbl" style="margin-bottom:6px">Payment mix</div>
+          <div class="mixbar" role="img" aria-label="Payment mix: Card 62 percent, Cash 27 percent, Gift and store credit 11 percent">
+            <span style="background:var(--c1);width:62%"></span>
+            <span style="background:var(--c2);width:27%"></span>
+            <span style="background:var(--c3);width:11%"></span>
+          </div>
+          <div class="mixlegend" style="margin-top:8px">
+            <div><i style="background:var(--c1)"></i>Card <b>62%</b></div>
+            <div><i style="background:var(--c2)"></i>Cash <b>27%</b></div>
+            <div><i style="background:var(--c3)"></i>Gift / Credit <b>11%</b></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="widget">
+      <summary class="w-head"><h3>Current Promotions</h3><span class="n">4</span><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="w-body">
+        <div class="wrow"><span class="bar" style="background:var(--purple)"></span><div><div class="t">2 for $19.99 — Josh Cellars 750ml</div><div class="s">Auto-applies at qty 2 · ends Aug 31</div></div></div>
+        <div class="wrow"><span class="bar" style="background:var(--purple)"></span><div><div class="t">10% off 12‑packs, Mon–Wed</div><div class="s">Craft beer category · active today</div></div></div>
+        <div class="wrow"><span class="bar" style="background:var(--purple)"></span><div><div class="t">$5 off $50 — Gold tier</div><div class="s">Loyalty pricelist · stacks with coupons</div></div></div>
+        <div class="wrow"><span class="bar" style="background:var(--purple)"></span><div><div class="t">Case discount — 12 × 750ml</div><div class="s">"At Case" pricing on wine</div></div></div>
+      </div>
+    </details>
+
+    <details class="widget">
+      <summary class="w-head"><h3>Manager Messages</h3><span class="n" style="background:var(--red-wash);color:var(--red)">2 new</span><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="w-body">
+        <div class="wrow"><span class="bar" style="background:var(--red)"></span><div><div class="t">ID check every customer under 40 tonight</div><div class="s">Dana Whitfield · 1:20 PM</div></div></div>
+        <div class="wrow"><span class="bar" style="background:var(--blue)"></span><div><div class="t">Drop cash to safe at $800 in drawer</div><div class="s">Dana Whitfield · 11:05 AM</div></div></div>
+      </div>
+    </details>
+
+    <details class="widget">
+      <summary class="w-head"><h3>Inventory Alerts</h3><span class="n" style="background:var(--amber-wash);color:var(--amber)">6</span><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="w-body">
+        <div class="wrow"><span class="bar" style="background:var(--red)"></span><div><div class="t">Hennessy VS 750ml</div><div class="s">Out of stock · PO‑2291 due Aug 9</div></div><span class="tail" style="color:var(--red)">0</span></div>
+        <div class="wrow"><span class="bar" style="background:var(--amber-fill)"></span><div><div class="t">Tito's Handmade Vodka 1.75L</div><div class="s">Below reorder point of 12</div></div><span class="tail" style="color:var(--amber)">4</span></div>
+        <div class="wrow"><span class="bar" style="background:var(--amber-fill)"></span><div><div class="t">White Claw Variety 12pk</div><div class="s">Below reorder point of 20</div></div><span class="tail" style="color:var(--amber)">7</span></div>
+      </div>
+    </details>
+
+    <details class="widget">
+      <summary class="w-head"><h3>Pending Orders</h3><span class="n">5</span><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="w-body">
+        <div class="wrow"><span class="bar" style="background:var(--blue)"></span><div><div class="t">POS/00311 — R. Alvarez</div><div class="s">Suspended · 2 items · 12:41 PM</div></div><span class="tail">$78.40</span></div>
+        <div class="wrow"><span class="bar" style="background:var(--blue)"></span><div><div class="t">POS/00307 — Walk‑in</div><div class="s">Quotation · 6 items · 11:58 AM</div></div><span class="tail">$212.65</span></div>
+      </div>
+    </details>
+
+    <details class="widget">
+      <summary class="w-head"><h3>Reserved Orders</h3><span class="n">3</span><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="w-body">
+        <div class="wrow"><span class="bar" style="background:var(--emerald)"></span><div><div class="t">Wedding order — 24 × Josh Cabernet</div><div class="s">Pickup Aug 9 · deposit paid</div></div><span class="tail">$479.76</span></div>
+        <div class="wrow"><span class="bar" style="background:var(--emerald)"></span><div><div class="t">M. Chen — 6 × Macallan 12</div><div class="s">Reserved from stock · hold 48h</div></div><span class="tail">$539.94</span></div>
+      </div>
+    </details>
+
+    <details class="widget">
+      <summary class="w-head"><h3>Quick Notes</h3><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="w-body">
+        <textarea class="qnote" placeholder="Shift note — visible to the next cashier…">Card reader on TRM‑02 needs a reboot if it times out twice.</textarea>
+      </div>
+    </details>
+
+    <details class="widget">
+      <summary class="w-head"><h3>Recent Transactions</h3><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="w-body">
+        <div class="wrow"><span class="bar" style="background:var(--c2)"></span><div><div class="t">#00041‑0817 · Cash</div><div class="s">2:14 PM · 3 items</div></div><span class="tail">$44.18</span></div>
+        <div class="wrow"><span class="bar" style="background:var(--c1)"></span><div><div class="t">#00040‑0817 · Credit</div><div class="s">2:09 PM · 7 items</div></div><span class="tail">$131.02</span></div>
+        <div class="wrow"><span class="bar" style="background:var(--c3)"></span><div><div class="t">#00039‑0817 · Gift Card</div><div class="s">2:01 PM · 1 item</div></div><span class="tail">$25.00</span></div>
+      </div>
+    </details>
+
+  </div>
+</aside>
+
+<!-- ============================== MODAL + TOASTS ============================== -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   DATA — shapes mirror the fields the POS already carries:
+   product name / brand / size / SKU / UPC / list price /
+   POS category (+colour) / on-hand qty / bottle-deposit flag.
+   ============================================================ */
+const CATS = [
+  {id:"whiskey", name:"Whiskey",  color:"#B45309", shape:"spirit"},
+  {id:"vodka",   name:"Vodka",    color:"#2563EB", shape:"spirit"},
+  {id:"tequila", name:"Tequila",  color:"#0E9F6E", shape:"spirit"},
+  {id:"rum",     name:"Rum",      color:"#9A3412", shape:"spirit"},
+  {id:"wine",    name:"Wine",     color:"#9D174D", shape:"wine"},
+  {id:"beer",    name:"Beer",     color:"#A16207", shape:"beer"},
+  {id:"seltzer", name:"Seltzer",  color:"#0E7490", shape:"can"},
+  {id:"mixers",  name:"Mixers",   color:"#7C3AED", shape:"can"},
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+
+const PRODUCTS = [
+  {id:1,  n:"Jack Daniel's Old No. 7",    b:"Jack Daniel's", sz:"750 ml",  p:29.99, c:"whiskey", stk:42, sku:"WHK-JD75",   upc:"082184090473", hot:1, quick:1},
+  {id:2,  n:"Jameson Irish Whiskey",      b:"Jameson",       sz:"750 ml",  p:32.49, c:"whiskey", stk:28, sku:"WHK-JM75",   upc:"080432400241", hot:1},
+  {id:3,  n:"Macallan 12 Double Cask",    b:"Macallan",      sz:"750 ml",  p:89.99, c:"whiskey", stk:9,  sku:"WHK-MC12",   upc:"812066020140"},
+  {id:4,  n:"Bulleit Bourbon Frontier",   b:"Bulleit",       sz:"1.75 L",  p:54.99, c:"whiskey", stk:16, sku:"WHK-BL175",  upc:"082000774129"},
+  {id:5,  n:"Crown Royal Deluxe",         b:"Crown Royal",   sz:"750 ml",  p:27.99, c:"whiskey", stk:34, sku:"WHK-CR75",   upc:"082000727187", quick:1},
+  {id:6,  n:"Tito's Handmade Vodka",      b:"Tito's",        sz:"1.75 L",  p:34.99, c:"vodka",   stk:4,  sku:"VDK-TT175",  upc:"619947000020", hot:1, quick:1},
+  {id:7,  n:"Grey Goose Vodka",           b:"Grey Goose",    sz:"750 ml",  p:31.99, c:"vodka",   stk:23, sku:"VDK-GG75",   upc:"080480280024"},
+  {id:8,  n:"Smirnoff No. 21 Vodka",      b:"Smirnoff",      sz:"1.75 L",  p:21.99, c:"vodka",   stk:47, sku:"VDK-SM175",  upc:"082000725060", quick:1},
+  {id:9,  n:"Ketel One Vodka",            b:"Ketel One",     sz:"750 ml",  p:26.49, c:"vodka",   stk:19, sku:"VDK-K175",   upc:"085156140107"},
+  {id:10, n:"Patrón Silver Tequila",      b:"Patrón",        sz:"750 ml",  p:52.99, c:"tequila", stk:14, sku:"TQL-PS75",   upc:"721733000104", hot:1},
+  {id:11, n:"Don Julio Blanco",           b:"Don Julio",     sz:"750 ml",  p:54.99, c:"tequila", stk:11, sku:"TQL-DJ75",   upc:"674545000031"},
+  {id:12, n:"Espolòn Blanco Tequila",     b:"Espolòn",       sz:"750 ml",  p:24.99, c:"tequila", stk:31, sku:"TQL-EB75",   upc:"083664872107", quick:1},
+  {id:13, n:"Bacardí Superior Rum",       b:"Bacardí",       sz:"750 ml",  p:16.99, c:"rum",     stk:38, sku:"RUM-BS75",   upc:"080480000271", quick:1},
+  {id:14, n:"Captain Morgan Spiced",      b:"Captain Morgan",sz:"1.75 L",  p:29.99, c:"rum",     stk:22, sku:"RUM-CM175",  upc:"087000007505"},
+  {id:15, n:"Malibu Coconut Rum",         b:"Malibu",        sz:"750 ml",  p:17.49, c:"rum",     stk:26, sku:"RUM-ML75",   upc:"088004017231"},
+  {id:16, n:"Josh Cellars Cabernet",      b:"Josh Cellars",  sz:"750 ml",  p:12.99, c:"wine",    stk:64, sku:"WIN-JC75",   upc:"083085907204", hot:1, quick:1},
+  {id:17, n:"Kim Crawford Sauv Blanc",    b:"Kim Crawford",  sz:"750 ml",  p:15.99, c:"wine",    stk:41, sku:"WIN-KC75",   upc:"089819000241"},
+  {id:18, n:"La Marca Prosecco",          b:"La Marca",      sz:"750 ml",  p:16.99, c:"wine",    stk:37, sku:"WIN-LM75",   upc:"850002094015", hot:1},
+  {id:19, n:"Barefoot Pinot Grigio",      b:"Barefoot",      sz:"1.5 L",   p:11.49, c:"wine",    stk:52, sku:"WIN-BF15",   upc:"018341800075", quick:1},
+  {id:20, n:"Meiomi Pinot Noir",          b:"Meiomi",        sz:"750 ml",  p:22.99, c:"wine",    stk:18, sku:"WIN-MP75",   upc:"085000027370"},
+  {id:21, n:"Modelo Especial 12‑Pack",    b:"Modelo",        sz:"12 × 12oz",p:17.99, c:"beer",   stk:58, sku:"BER-MD12",   upc:"480900000129", dep:.05, hot:1, quick:1},
+  {id:22, n:"Corona Extra 12‑Pack",       b:"Corona",        sz:"12 × 12oz",p:18.49, c:"beer",   stk:46, sku:"BER-CR12",   upc:"480900000075", dep:.05, quick:1},
+  {id:23, n:"Bud Light 18‑Pack Cans",     b:"Bud Light",     sz:"18 × 12oz",p:19.99, c:"beer",   stk:33, sku:"BER-BL18",   upc:"018200001215", dep:.05},
+  {id:24, n:"Guinness Draught 6‑Pack",    b:"Guinness",      sz:"6 × 11.2oz",p:11.99,c:"beer",   stk:27, sku:"BER-GD06",   upc:"083144200028", dep:.05},
+  {id:25, n:"Sierra Nevada Pale Ale 6pk", b:"Sierra Nevada", sz:"6 × 12oz",p:10.99, c:"beer",    stk:0,  sku:"BER-SN06",   upc:"083783375004", dep:.05},
+  {id:26, n:"White Claw Variety 12‑Pack", b:"White Claw",    sz:"12 × 12oz",p:19.99, c:"seltzer",stk:7,  sku:"SLZ-WC12",   upc:"635985353128", dep:.05, hot:1, quick:1},
+  {id:27, n:"High Noon Sun Sips 8‑Pack",  b:"High Noon",     sz:"8 × 12oz",p:21.99, c:"seltzer", stk:24, sku:"SLZ-HN08",   upc:"860003543214", dep:.05, hot:1},
+  {id:28, n:"Truly Berry Mix 12‑Pack",    b:"Truly",         sz:"12 × 12oz",p:18.49, c:"seltzer",stk:15, sku:"SLZ-TB12",   upc:"613008739034", dep:.05},
+  {id:29, n:"Fever‑Tree Tonic 4‑Pack",    b:"Fever‑Tree",    sz:"4 × 6.8oz",p:6.99,  c:"mixers", stk:44, sku:"MIX-FT04",   upc:"898195001010", dep:.05, quick:1},
+  {id:30, n:"Q Mixers Ginger Beer 4pk",   b:"Q Mixers",      sz:"4 × 7.5oz",p:7.49,  c:"mixers", stk:29, sku:"MIX-QG04",   upc:"852498002042", dep:.05},
+  {id:31, n:"Rose's Lime Juice",          b:"Rose's",        sz:"12 oz",   p:3.99,  c:"mixers",  stk:36, sku:"MIX-RL12",   upc:"041000000133"},
+  {id:32, n:"Angostura Aromatic Bitters", b:"Angostura",     sz:"4 oz",    p:9.49,  c:"mixers",  stk:21, sku:"MIX-AB04",   upc:"076827000012"},
+];
+
+const RECENT_SEARCHES = [
+  {q:"tito's 1.75", n:"3 results"},
+  {q:"082184090473", n:"Jack Daniel's Old No. 7"},
+  {q:"prosecco", n:"2 results"},
+  {q:"12 pack", n:"6 results"},
+  {q:"macallan", n:"1 result"},
+];
+
+const RECENT_IDS = [21, 16, 6, 26, 1, 22, 19, 12];
+const BEST_IDS   = [1, 21, 16, 6, 26, 2, 22, 13, 27, 18];
+
+/* ---- Quick action panel: every entry maps to a control that
+        already exists in the POS control-bar / navbar. ---- */
+const I = {
+  refresh:"M20.5 11a8.5 8.5 0 1 0-2.4 6M20.5 5.5V11h-5.5",
+  printer:"M7 9V3h10v6M7 19H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 15h10v6H7z",
+  chart:"M4 20V10.5M10 20V4M16 20v-7M22 20H2",
+  pause:"M9.5 5v14M14.5 5v14",
+  play:"M8 4.5l11 7.5-11 7.5v-15z",
+  list:"M8.5 6H21M8.5 12H21M8.5 18H21M3.5 6h.01M3.5 12h.01M3.5 18h.01",
+  doc:"M6 3h8.5L20 8.5V21H6zM14 3v6h6M9.5 13.5h7M9.5 17h4",
+  ret:"M3.5 10.5h11a5 5 0 0 1 0 10H9M3.5 10.5l5-5M3.5 10.5l5 5",
+  minus:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12h8",
+  xc:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6",
+  lock:"M6 11h12v9.5H6zM9 11V8.2a3 3 0 0 1 6 0V11",
+  unlock:"M6 11h12v9.5H6zM9 11V8.2a3 3 0 0 1 5.6-1.5",
+  gift:"M3.5 11h17v9.5h-17zM3.5 7h17v4h-17zM12 7v13.5M12 7S9.2 3 7.3 4.4 9.2 7 12 7zM12 7s2.8-4 4.7-2.6S14.8 7 12 7z",
+  usearch:"M10.5 13.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3.5 20.5a7 7 0 0 1 11.6-5.2M16.5 16.5l4.5 4.5",
+  search:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
+  tag:"M20.5 12.5l-8 8-9-9V3.5h8l9 9zM7.5 7.5h.01",
+  price:"M4 4h16v16H4zM8 9h8M8 13h8M8 17h4",
+  star:"M12 3.2l2.6 5.5 6 .9-4.3 4.2 1 6-5.3-2.8L6.7 19.8l1-6L3.4 9.6l6-.9L12 3.2z",
+  ticket:"M3 9V6h18v3a3 3 0 0 0 0 6v3H3v-3a3 3 0 0 0 0-6zM12 6.5v11",
+  box:"M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8",
+  id:"M3 5h18v14H3zM7.5 12l3 3 5.5-6",
+  shield:"M12 3l8 3v6c0 5-3.5 8.2-8 9.2C7.5 20.2 4 17 4 12V6l8-3zM9 12l2 2 4-4",
+  pct:"M19 5L5 19M7.5 9.2a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2zM16.5 20a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2z",
+  taxdoc:"M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9.5 8.5h5M9.5 12.5h5",
+  drawer:"M3 10h18v8.5H3zM3 10l2-5.5h14L21 10M10 14h4",
+  clock:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5.2l3.2 2",
+  cashin:"M3.5 15v4.5h17V15M12 13.5V3.5M12 3.5L8 7.5M12 3.5l4 4",
+  cashout:"M3.5 15v4.5h17V15M12 3.5v10M12 13.5l-4-4M12 13.5l4-4",
+  gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2.2v2.6M12 19.2v2.6M21.8 12h-2.6M4.8 12H2.2M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8M18.9 18.9l-1.8-1.8M6.9 6.9L5.1 5.1",
+  help:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.8-.9 1.4v.4M12 17h.01",
+  book:"M6 3h12v18l-6-4-6 4V3z",
+  note:"M6 3h8.5L20 8.5V21H6zM14 3v6h6M9.5 14h6M9.5 17.5h3.5",
+  trash:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
+  home:"M3.5 10.5L12 3.5l8.5 7M5.5 9v11h13V9M10 20v-6h4v6",
+  split:"M12 3v18M6.5 8L3 12l3.5 4M17.5 8L21 12l-3.5 4",
+  terminal:"M6 2.5h12v19H6zM9 6h6M8.5 10h2M13.5 10h2M8.5 13.5h2M13.5 13.5h2M8.5 17h7",
+  keyboard:"M2.5 6.5h19v11h-19zM6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9",
+  grid:"M3.5 3.5h7v7h-7zM13.5 3.5h7v7h-7zM3.5 13.5h7v7h-7zM13.5 13.5h7v7h-7z",
+};
+
+/* Every button below exists in this database today. Label text is the
+   module's own wording; `src` names the addon that owns the handler.
+   Nothing here is invented — the panel adds no behaviour of its own. */
+const ACTIONS = [
+  {g:"Order", items:[
+    {t:"Refresh",              i:"refresh", c:"blue",    src:"xp_pos_order_reservation"},
+    {t:"Product List",         i:"list",    c:"blue",    src:"bi_pos_theme"},
+    {t:"Qwik Item",            i:"grid",    c:"blue",    src:"bi_pos_theme"},
+    {t:"Order",                i:"doc",     c:"blue",    src:"pos_sale"},
+    {t:"On Account",           i:"note",    c:"blue",    src:"pos_on_account"},
+    {t:"In House",             i:"home",    c:"blue",    src:"cr_pos_in_house_order"},
+    {t:"Split new",            i:"split",   c:"amber",   src:"cr_pos_packging_price"},
+    {t:"Refund",               i:"ret",     c:"amber",   src:"point_of_sale"},
+    {t:"Void Item",            i:"minus",   c:"red",     src:"cr_pos_packging_price"},
+    {t:"Void Sales",           i:"xc",      c:"red",     src:"cr_pos_packging_price"},
+    {t:"Clear All",            i:"trash",   c:"red",     src:"pos_delete_orderline"},
+  ]},
+  {g:"Pricing & Customer", items:[
+    {t:"Customer",             i:"usearch", c:"blue",    src:"point_of_sale"},
+    {t:"Discount",             i:"pct",     c:"purple",  src:"pos_discount"},
+    {t:"Price List",           i:"price",   c:"purple",  src:"point_of_sale"},
+    {t:"Tax",                  i:"taxdoc",  c:"purple",  src:"point_of_sale"},
+    {t:"At Case",              i:"box",     c:"purple",  src:"cr_pos_product_package"},
+    {t:"Coupon",               i:"ticket",  c:"purple",  src:"pos_coupon_list"},
+    {t:"Reward",               i:"star",    c:"purple",  src:"loyalty"},
+    {t:"Check Age",            i:"id",      c:"red",     src:"sdpl_customer_age_calculate"},
+  ]},
+  {g:"Reserve", items:[
+    {t:"Reserve Order",        i:"book",    c:"emerald", src:"xp_pos_order_reservation"},
+    {t:"Reserve Product",      i:"lock",    c:"emerald", src:"product_reserve_unreserve_pos"},
+    {t:"Unreserved Product",   i:"unlock",  c:"amber",   src:"product_reserve_unreserve_pos"},
+  ]},
+  {g:"Cash & Session", items:[
+    {t:"Open Cash Drawer",     i:"drawer",  c:"amber",   src:"em_pos_open_cash_drawer"},
+    {t:"Put Money In",         i:"cashin",  c:"emerald", src:"pos_cash_in_out_odoo"},
+    {t:"Take Money Out",       i:"cashout", c:"amber",   src:"pos_cash_in_out_odoo"},
+    {t:"Cash In-Out Statement",i:"list",    c:"blue",    src:"pos_cash_in_out_odoo"},
+    {t:"Daily Sales Report",   i:"chart",   c:"blue",    src:"pos_daily_sales_report_button"},
+    {t:"Shift Report",         i:"clock",   c:"blue",    src:"bi_pos_closed_session_reports"},
+    {t:"Posted Session Report",i:"doc",     c:"blue",    src:"bi_pos_closed_session_reports"},
+    {t:"Reprint Receipt",      i:"printer", c:"blue",    src:"cr_pos_reprint_receipt"},
+    {t:"Valor Terminal",       i:"terminal",c:"blue",    src:"pos_valor_paytech"},
+    {t:"Shortcuts",            i:"keyboard",c:"blue",    src:"bi_pos_keyboard_shortcut_access"},
+  ]},
+];
+
+/* Tender types the installed payment modules actually define:
+   Cash (core), Credit / Debit / EBT Food / EBT Cash / Gift Card
+   (pos_valor_paytech + pos_pax), On Account, eWallet. */
+const PAYMENTS = [
+  {t:"Cash",      d:"M2.5 6.5h19v11h-19zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM5.5 6.5v11M18.5 6.5v11"},
+  {t:"Credit",    d:"M2.5 5.5h19v13h-19zM2.5 10h19M6 14.5h4"},
+  {t:"Debit",     d:"M2.5 5.5h19v13h-19zM2.5 10h19M15.5 14.5h3"},
+  {t:"EBT Food",  d:"M2.5 5.5h19v13h-19zM2.5 10h19M6 14.5h5M16 14.5h2"},
+  {t:"EBT Cash",  d:"M2.5 5.5h19v13h-19zM2.5 10h19M6 14.5h3M13 14.5h5"},
+  {t:"Gift Card", d:"M2.5 6.5h19v11h-19zM12 6.5v11M12 6.5S9.4 3 7.6 4.3 9.4 6.5 12 6.5zM12 6.5s2.6-3.5 4.4-2.2S14.6 6.5 12 6.5z"},
+  {t:"On Account",d:"M6 3h8.5L20 8.5V21H6zM14 3v6h6M9.5 13.5h7M9.5 17h4"},
+  {t:"eWallet",   d:"M3 6.5h15a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H3zM3 6.5v11M17 12h.01"},
+];
+
+const ACCENT = {blue:"--blue", emerald:"--emerald", amber:"--amber", red:"--red", purple:"--purple"};
+const TINT   = {blue:"--blue-wash", emerald:"--emerald-wash", amber:"--amber-wash", red:"--red-wash", purple:"--purple-wash"};
+
+/* ============================================================ STATE */
+const TAX_RATE = 0.08875;
+const state = {
+  cart:[],            // {pid, qty, disc}
+  selected:null,      // pid of the focused cart line
+  favs:new Set([1,16,21]),
+  notes:{},
+  view:"all",
+  cat:"",
+  brand:"",
+  size:"",
+  q:"",
+  npMode:"qty",
+  npBuf:"",
+  payment:"Cash",
+  loading:true,
+};
+
+/* ============================================================ HELPERS */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const money = n => "$" + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const prod = id => PRODUCTS.find(p => p.id === id);
+const svg = (d, sz=20, sw=1.75) =>
+  `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+
+/* Bottle silhouette drawn from the category's shape + colour —
+   stands in for the product image field. */
+function bottle(catId, w = 40){
+  const c = CAT[catId] || CATS[0];
+  const h = Math.round(w * 1.28);
+  const S = {
+    spirit:{neck:[16,4,8,15],  body:[6,17,28,38], r:7,  band:[9,26,22,13]},
+    wine:  {neck:[17,2,6,17],  body:[7,17,26,38], r:5,  band:[10,28,20,13]},
+    beer:  {neck:[16,6,8,10],  body:[7,14,26,41], r:9,  band:[10,26,20,15]},
+    can:   {neck:null,         body:[7,7,26,48],  r:10, band:[7,22,26,17]},
+  }[c.shape];
+  const [bx,by,bw,bh] = S.body, [lx,ly,lw,lh] = S.band;
+  return `<svg class="bottle" width="${w}" height="${h}" viewBox="0 0 40 58" aria-hidden="true">
+    ${S.neck ? `<rect x="${S.neck[0]}" y="${S.neck[1]}" width="${S.neck[2]}" height="${S.neck[3]}" rx="2" fill="${c.color}" opacity=".55"/>` : ""}
+    <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${S.r}" fill="${c.color}" opacity=".9"/>
+    <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="2.5" fill="#fff" opacity=".82"/>
+    <rect x="${lx+3}" y="${ly+4}" width="${lw-10}" height="2" rx="1" fill="${c.color}" opacity=".55"/>
+    <rect x="${lx+3}" y="${ly+8}" width="${lw-14}" height="2" rx="1" fill="${c.color}" opacity=".35"/>
+  </svg>`;
+}
+
+function toast(msg, kind = ""){
+  const el = document.createElement("div");
+  el.className = "toast " + kind;
+  el.textContent = msg;
+  $("#toasts").append(el);
+  setTimeout(() => { el.style.transition="opacity .2s"; el.style.opacity="0"; setTimeout(()=>el.remove(), 220); }, 2200);
+}
+
+/* ============================================================ TOTALS */
+function totals(){
+  let sub = 0, disc = 0, dep = 0, qty = 0;
+  for (const l of state.cart){
+    const p = prod(l.pid);
+    const gross = p.p * l.qty;
+    const d = gross * (l.disc / 100);
+    sub += gross; disc += d; qty += l.qty;
+    if (p.dep) dep += p.dep * l.qty;
+  }
+  const taxable = sub - disc;
+  const tax = taxable * TAX_RATE;
+  return {sub, disc, tax, dep, qty, items: state.cart.length, grand: taxable + tax + dep};
+}
+
+/* ============================================================ RENDER: CART */
+function renderCart(){
+  const wrap = $("#cartList");
+  if (!state.cart.length){
+    wrap.innerHTML = `
+      <div class="empty">
+        <svg width="104" height="104" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <rect x="18" y="40" width="84" height="62" rx="12" fill="var(--surface-3)"/>
+          <path d="M38 40V30a22 22 0 0 1 44 0v10" stroke="var(--line-strong)" stroke-width="5" stroke-linecap="round"/>
+          <g opacity=".85">
+            <rect x="44" y="56" width="10" height="30" rx="4" fill="var(--emerald)" opacity=".35"/>
+            <rect x="58" y="50" width="10" height="36" rx="4" fill="var(--emerald)" opacity=".55"/>
+            <rect x="72" y="60" width="10" height="26" rx="4" fill="var(--emerald)" opacity=".3"/>
+          </g>
+        </svg>
+        <div>
+          <h3>Cart is empty</h3>
+          <p>Scan a UPC, search by name, or tap a product to start the sale.</p>
+        </div>
+      </div>`;
+  } else {
+    wrap.innerHTML = state.cart.map(l => {
+      const p = prod(l.pid);
+      const gross = p.p * l.qty;
+      const net = gross * (1 - l.disc / 100);
+      const note = state.notes[l.pid];
+      return `
+      <div class="line ${state.selected === l.pid ? "is-active" : ""}" data-pid="${l.pid}" tabindex="0" role="group" aria-label="${p.n}">
+        ${bottle(p.c, 40)}
+        <div style="min-width:0">
+          <div class="line-top">
+            <span class="line-name">${p.n}</span>
+            <span class="line-total num">${money(net)}</span>
+          </div>
+          <div class="line-meta-row">
+            <span class="line-meta"><b>${p.b}</b> · ${p.sz} · ${p.sku} · ${p.upc}</span>
+            <span class="line-badges">
+              ${l.disc ? `<span class="badge b-disc">−${l.disc}%</span>` : ""}
+              <span class="badge b-tax" title="Sales tax 8.875%">Tax</span>
+              ${p.dep ? `<span class="badge b-dep" title="Bottle deposit">Dep ${money(p.dep * l.qty)}</span>` : ""}
+            </span>
+          </div>
+          <div class="line-bot">
+            <div class="stepper">
+              <button data-act="dec" aria-label="Decrease quantity of ${p.n}">−</button>
+              <input type="text" inputmode="numeric" value="${l.qty}" data-act="qty" aria-label="Quantity of ${p.n}">
+              <button data-act="inc" aria-label="Increase quantity of ${p.n}">+</button>
+            </div>
+            <span class="unit num">@ ${money(p.p)}</span>
+            <div class="line-acts">
+              <button class="mini ${state.favs.has(p.id) ? "on" : ""}" data-act="fav" aria-label="Favorite ${p.n}" aria-pressed="${state.favs.has(p.id)}">${svg(I.star,15,1.8)}</button>
+              <button class="mini ${note ? "has-note" : ""}" data-act="note" aria-label="Add note to ${p.n}">${svg(I.note,15,1.8)}</button>
+              <button class="mini del" data-act="del" aria-label="Remove ${p.n}">${svg("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",15,1.8)}</button>
+            </div>
+          </div>
+        </div>
+        ${note ? `<div class="note-text">${note}</div>` : ""}
+      </div>`;
+    }).join("");
+  }
+
+  const t = totals();
+  $("#cartChip").textContent = `${t.items} item${t.items === 1 ? "" : "s"}`;
+  $("#tItems").textContent = t.items;
+  $("#tQty").textContent   = t.qty;
+  $("#tSub").textContent   = money(t.sub);
+  $("#tDisc").textContent  = "−" + money(t.disc);
+  $("#tTax").textContent   = money(t.tax);
+  $("#tDep").textContent   = money(t.dep);
+  $("#tGrand").textContent = money(t.grand);
+  $("#payAmt").textContent = money(t.grand);
+  $("#completeBtn").disabled = !state.cart.length;
+}
+
+/* ============================================================ RENDER: CATALOG */
+function visibleProducts(){
+  let list = PRODUCTS.slice();
+  if (state.view === "recent") list = RECENT_IDS.map(prod);
+  if (state.view === "best")   list = BEST_IDS.map(prod);
+  if (state.view === "quick")  list = list.filter(p => p.quick);
+  if (state.view === "fav")    list = list.filter(p => state.favs.has(p.id));
+  if (state.cat)   list = list.filter(p => p.c === state.cat);
+  if (state.brand) list = list.filter(p => p.b === state.brand);
+  if (state.size)  list = list.filter(p => p.sz === state.size);
+  if (state.q){
+    const q = state.q.toLowerCase().trim();
+    list = list.filter(p =>
+      p.n.toLowerCase().includes(q) || p.b.toLowerCase().includes(q) ||
+      p.sku.toLowerCase().includes(q) || p.upc.includes(q) || p.sz.toLowerCase().includes(q));
+  }
+  return list;
+}
+
+function renderGrid(){
+  const grid = $("#pgrid");
+  if (state.loading){
+    grid.innerHTML = Array.from({length:12}, () => `<div class="skel"></div>`).join("");
+    return;
+  }
+  const list = visibleProducts();
+  if (!list.length){
+    grid.innerHTML = `<div class="noresult">
+      ${svg(I.search, 34, 1.6)}
+      <h3>No products match</h3>
+      <p style="margin:0;font-size:12.5px">Clear a filter or try the UPC instead.</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => {
+    const c = CAT[p.c];
+    const st = p.stk === 0 ? ["s-out","Out of stock"] : p.stk <= 8 ? ["s-low",`Low · ${p.stk}`] : ["s-ok",`In stock · ${p.stk}`];
+    const isRecent = RECENT_IDS.includes(p.id);
+    return `
+    <div class="pcard ${p.stk === 0 ? "oos" : ""}" data-pid="${p.id}" style="--cat:${c.color}"
+         role="button" tabindex="0" aria-disabled="${p.stk === 0}"
+         aria-label="${p.n}, ${p.b}, ${p.sz}, ${money(p.p)}, ${st[1]}">
+      <div class="pcard-top">
+        ${p.hot ? `<span class="hot">Top seller</span>` : isRecent ? `<span class="hot" style="background:var(--blue-wash);color:var(--blue)">Recent</span>` : ""}
+        ${bottle(p.c, 38)}
+        <button class="fav ${state.favs.has(p.id) ? "on" : ""}" data-fav="${p.id}"
+                aria-label="Favorite ${p.n}" aria-pressed="${state.favs.has(p.id)}">${svg(I.star, 15, 1.8)}</button>
+      </div>
+      <div class="pname">${p.n}</div>
+      <div class="pmeta">${p.b} · ${p.sz}</div>
+      <div class="pfoot">
+        <span class="pprice num">${money(p.p)}</span>
+        <span class="stock ${st[0]}"><i></i>${st[1]}</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ============================================================ RENDER: STATIC PANELS */
+function renderChips(){
+  $("#catChips").innerHTML =
+    `<button class="chip" data-cat="" aria-pressed="true">All Categories</button>` +
+    CATS.map(c => `<button class="chip" data-cat="${c.id}" aria-pressed="false"><i class="swatch" style="background:${c.color}"></i>${c.name}</button>`).join("");
+
+  const brands = [...new Set(PRODUCTS.map(p => p.b))].sort();
+  $("#brandSel").insertAdjacentHTML("beforeend", brands.map(b => `<option>${b}</option>`).join(""));
+  const sizes = [...new Set(PRODUCTS.map(p => p.sz))];
+  $("#sizeSel").insertAdjacentHTML("beforeend", sizes.map(s => `<option>${s}</option>`).join(""));
+}
+
+function renderActions(){
+  $("#actScroll").innerHTML = ACTIONS.map(g => `
+    <div class="act-group">
+      <div class="lbl">${g.g}</div>
+      <div class="act-grid">
+        ${g.items.map(a => `
+          <button class="act" data-action="${a.t}"
+                  style="--accent:var(${ACCENT[a.c]});--tint:var(${TINT[a.c]})"
+                  title="${a.t} · ${a.src}">
+            <span class="ic">${svg(I[a.i], 21, 1.8)}</span>
+            <span class="tx">${a.t}</span>
+          </button>`).join("")}
+      </div>
+    </div>`).join("");
+}
+
+function renderPayments(){
+  $("#pmGrid").innerHTML = PAYMENTS.map(p => `
+    <button class="pm" data-pay="${p.t}" aria-pressed="${state.payment === p.t}" title="${p.t}">
+      ${svg(p.d, 17, 1.7)}<span>${p.t}</span>
+    </button>`).join("");
+}
+
+function renderRecent(){
+  $("#recent").innerHTML =
+    `<div class="lbl" style="padding:6px 10px 4px">Recent searches</div>` +
+    RECENT_SEARCHES.map(r => `
+      <button class="recent-row" data-q="${r.q}">
+        ${svg(I.clock, 15, 1.8)}<span>${r.q}</span><span class="tail">${r.n}</span>
+      </button>`).join("");
+}
+
+/* ============================================================ CART OPERATIONS */
+function addToCart(pid){
+  const p = prod(pid);
+  if (p.stk === 0) return;
+  const line = state.cart.find(l => l.pid === pid);
+  if (line) line.qty++;
+  else state.cart.unshift({pid, qty:1, disc:0});
+  state.selected = pid;
+  renderCart();
+  const el = $(`.line[data-pid="${pid}"]`);
+  if (el){ el.classList.add("flash"); el.scrollIntoView({block:"nearest"}); }
+  const card = $(`.pcard[data-pid="${pid}"]`);
+  if (card){ card.classList.remove("added"); void card.offsetWidth; card.classList.add("added"); }
+}
+
+function setQty(pid, qty){
+  const line = state.cart.find(l => l.pid === pid);
+  if (!line) return;
+  if (qty <= 0){ removeLine(pid, true); return; }
+  line.qty = Math.min(qty, 999);
+  renderCart();
+}
+
+function removeLine(pid, silent){
+  const p = prod(pid);
+  state.cart = state.cart.filter(l => l.pid !== pid);
+  if (state.selected === pid) state.selected = state.cart[0]?.pid ?? null;
+  renderCart();
+  if (!silent) toast(`Removed ${p.n}`, "warn");
+}
+
+/* ============================================================ MODAL */
+let modalCloser = null;
+function openModal(html, onMount){
+  $("#sheet").innerHTML = html;
+  $("#modal").classList.add("open");
+  modalCloser = () => closeModal();
+  $$("#sheet [data-close]").forEach(b => b.addEventListener("click", closeModal));
+  onMount && onMount($("#sheet"));
+  const focusable = $("#sheet").querySelector("input,textarea,button");
+  focusable && focusable.focus();
+}
+function closeModal(){ $("#modal").classList.remove("open"); $("#sheet").innerHTML = ""; modalCloser = null; }
+
+function confirmDialog({title, body, confirmLabel, tone = "red", onConfirm}){
+  const wash = tone === "red" ? "var(--red-wash)" : "var(--amber-wash)";
+  const ink  = tone === "red" ? "var(--red)" : "var(--amber)";
+  openModal(`
+    <div class="sheet-ic" style="background:${wash};color:${ink}">${svg("M12 8.5v5M12 17h.01M10.3 3.9L2.5 17.4A2 2 0 0 0 4.2 20.5h15.6a2 2 0 0 0 1.7-3.1L13.7 3.9a2 2 0 0 0-3.4 0z", 22, 1.9)}</div>
+    <div>
+      <h3 id="mTitle">${title}</h3>
+      <p style="margin-top:6px">${body}</p>
+    </div>
+    <div class="sheet-acts">
+      <button class="btn" data-close>Keep working</button>
+      <button class="btn ${tone === "red" ? "btn-danger" : "btn-solid"}" id="okBtn">${confirmLabel}</button>
+    </div>`,
+    sheet => sheet.querySelector("#okBtn").addEventListener("click", () => { closeModal(); onConfirm(); })
+  );
+}
+
+/* ============================================================ NUMPAD */
+const NP_LABEL = {qty:"Quantity", price:"Unit Price", disc:"Discount %", weight:"Weight (lb)"};
+function npRender(){
+  $("#npMode").textContent = NP_LABEL[state.npMode];
+  $("#npVal").textContent  = state.npBuf || "0";
+}
+function npKey(k){
+  if (k === "clear"){ state.npBuf = ""; }
+  else if (k === "bksp"){ state.npBuf = state.npBuf.slice(0, -1); }
+  else if (k === "barcode"){ manualBarcode(); return; }
+  else if (k === "enter"){ npApply(); return; }
+  else if (k === "." && state.npBuf.includes(".")) { /* ignore */ }
+  else if (state.npBuf.length < 8) state.npBuf += k;
+  npRender();
+}
+function npApply(){
+  if (!state.selected){ toast("Select a cart line first", "warn"); return; }
+  const v = parseFloat(state.npBuf);
+  if (!state.npBuf || Number.isNaN(v)){ toast("Enter a value first", "warn"); return; }
+  const line = state.cart.find(l => l.pid === state.selected);
+  const p = prod(state.selected);
+  if (state.npMode === "qty"){ setQty(state.selected, Math.round(v)); toast(`${p.n} → qty ${Math.round(v)}`, "good"); }
+  else if (state.npMode === "price"){ p.p = v; renderCart(); renderGrid(); toast(`${p.n} → ${money(v)} unit price`, "good"); }
+  else if (state.npMode === "disc"){ line.disc = Math.min(v, 100); renderCart(); toast(`${p.n} → ${line.disc}% off`, "good"); }
+  else { toast(`Weight ${v} lb captured for ${p.n}`, "good"); }
+  state.npBuf = ""; npRender();
+}
+function manualBarcode(){
+  openModal(`
+    <div class="sheet-ic" style="background:var(--blue-wash);color:var(--blue)">${svg("M4 5v14M7.5 5v14M11 5v10M14.5 5v14M18 5v10M21 5v14", 22, 1.9)}</div>
+    <div><h3 id="mTitle">Enter barcode manually</h3><p style="margin-top:6px">Use this when the scanner can't read a damaged UPC.</p></div>
+    <input id="bcIn" inputmode="numeric" placeholder="e.g. 082184090473" aria-label="Barcode">
+    <div class="sheet-acts">
+      <button class="btn" data-close>Cancel</button>
+      <button class="btn btn-solid" id="bcGo">Look up</button>
+    </div>`, sheet => {
+    const go = () => {
+      const v = sheet.querySelector("#bcIn").value.trim();
+      const p = PRODUCTS.find(x => x.upc === v || x.sku.toLowerCase() === v.toLowerCase());
+      closeModal();
+      if (p){ addToCart(p.id); toast(`Added ${p.n}`, "good"); }
+      else toast(`No product matches ${v || "that code"}`, "bad");
+    };
+    sheet.querySelector("#bcGo").addEventListener("click", go);
+    sheet.querySelector("#bcIn").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  });
+}
+
+/* ============================================================ EVENT WIRING */
+function wire(){
+
+  /* ---- catalog: add to cart / favourite ---- */
+  $("#pgrid").addEventListener("click", e => {
+    const fav = e.target.closest("[data-fav]");
+    if (fav){
+      e.stopPropagation();
+      const id = +fav.dataset.fav;
+      state.favs.has(id) ? state.favs.delete(id) : state.favs.add(id);
+      renderGrid(); renderCart();
+      return;
+    }
+    const card = e.target.closest(".pcard");
+    if (card) addToCart(+card.dataset.pid);
+  });
+  $("#pgrid").addEventListener("keydown", e => {
+    const card = e.target.closest(".pcard");
+    if (card && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); addToCart(+card.dataset.pid); }
+  });
+
+  /* ---- cart line controls ---- */
+  $("#cartList").addEventListener("click", e => {
+    const line = e.target.closest(".line");
+    if (!line) return;
+    const pid = +line.dataset.pid;
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (!act){ state.selected = pid; renderCart(); return; }
+    const l = state.cart.find(x => x.pid === pid);
+    if (act === "inc") setQty(pid, l.qty + 1);
+    if (act === "dec") setQty(pid, l.qty - 1);
+    if (act === "del") removeLine(pid);
+    if (act === "fav"){ state.favs.has(pid) ? state.favs.delete(pid) : state.favs.add(pid); renderCart(); renderGrid(); }
+    if (act === "note") noteDialog(pid);
+  });
+  $("#cartList").addEventListener("change", e => {
+    if (e.target.dataset.act === "qty"){
+      const pid = +e.target.closest(".line").dataset.pid;
+      setQty(pid, parseInt(e.target.value, 10) || 0);
+    }
+  });
+
+  function noteDialog(pid){
+    const p = prod(pid);
+    openModal(`
+      <div class="sheet-ic" style="background:var(--blue-wash);color:var(--blue)">${svg(I.note, 22, 1.9)}</div>
+      <div><h3 id="mTitle">Note on ${p.n}</h3><p style="margin-top:6px">Prints on the receipt and stays on the order line.</p></div>
+      <textarea id="noteIn" rows="3" placeholder="e.g. Gift wrap, keep bag separate">${state.notes[pid] || ""}</textarea>
+      <div class="sheet-acts">
+        <button class="btn" data-close>Cancel</button>
+        <button class="btn btn-solid" id="noteGo">Save note</button>
+      </div>`, sheet => {
+      sheet.querySelector("#noteGo").addEventListener("click", () => {
+        const v = sheet.querySelector("#noteIn").value.trim();
+        v ? state.notes[pid] = v : delete state.notes[pid];
+        closeModal(); renderCart(); toast(v ? "Note saved" : "Note cleared", "good");
+      });
+    });
+  }
+
+  /* ---- filters ---- */
+  $("#catChips").addEventListener("click", e => {
+    const chip = e.target.closest(".chip"); if (!chip) return;
+    state.cat = chip.dataset.cat;
+    $$("#catChips .chip").forEach(c => c.setAttribute("aria-pressed", c === chip));
+    renderGrid();
+  });
+  $$(".tab").forEach(tab => tab.addEventListener("click", () => {
+    state.view = tab.dataset.view;
+    $$(".tab").forEach(t => t.setAttribute("aria-selected", t === tab));
+    renderGrid();
+  }));
+  $("#brandSel").addEventListener("change", e => { state.brand = e.target.value; renderGrid(); });
+  $("#sizeSel").addEventListener("change", e => { state.size = e.target.value; renderGrid(); });
+
+  /* ---- search + recent ---- */
+  const search = $("#search");
+  search.addEventListener("input", e => { state.q = e.target.value; renderGrid(); $("#recent").classList.remove("open"); });
+  search.addEventListener("focus", () => { if (!search.value) $("#recent").classList.add("open"); });
+  search.addEventListener("keydown", e => {
+    if (e.key === "Escape"){ search.value = ""; state.q = ""; renderGrid(); $("#recent").classList.remove("open"); }
+    if (e.key === "Enter"){
+      const list = visibleProducts();
+      if (list.length === 1){ addToCart(list[0].id); search.value = ""; state.q = ""; renderGrid(); }
+    }
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".searchwrap")) $("#recent").classList.remove("open");
+  });
+  $("#recent").addEventListener("click", e => {
+    const row = e.target.closest("[data-q]"); if (!row) return;
+    search.value = row.dataset.q; state.q = row.dataset.q;
+    $("#recent").classList.remove("open"); renderGrid();
+  });
+  $("#scanBtn").addEventListener("click", e => { e.stopPropagation(); manualBarcode(); });
+
+  /* ---- numpad ---- */
+  const setKeypad = open => {
+    $("#numpad").classList.toggle("collapsed", !open);
+    const t = $("#npToggle");
+    t.setAttribute("aria-expanded", String(open));
+    t.setAttribute("aria-label", open ? "Collapse keypad" : "Expand keypad");
+    t.title = open ? "Collapse keypad" : "Expand keypad";
+  };
+  $("#npToggle").addEventListener("click", () => setKeypad($("#numpad").classList.contains("collapsed")));
+  /* Short screens can't hold a full keypad, the cart, and the pay bar at once —
+     the keypad is the part a cashier only needs for overrides, so it yields. */
+  if (window.innerHeight < 900) setKeypad(false);
+
+  $$(".np").forEach(b => b.addEventListener("click", () => npKey(b.dataset.k)));
+  $$(".np-mode").forEach(b => b.addEventListener("click", () => {
+    state.npMode = b.dataset.mode; state.npBuf = "";
+    $$(".np-mode").forEach(x => x.setAttribute("aria-pressed", x === b));
+    npRender();
+  }));
+
+  /* ---- payment ---- */
+  $("#pmGrid").addEventListener("click", e => {
+    const b = e.target.closest(".pm"); if (!b) return;
+    state.payment = b.dataset.pay;
+    $$(".pm").forEach(x => x.setAttribute("aria-pressed", x === b));
+    $("#payVia").textContent = state.payment;
+  });
+  $$(".deliver .dl").forEach(b => b.addEventListener("click", () =>
+    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true")));
+
+  /* ---- terminal actions ---- */
+  $("#completeBtn").addEventListener("click", () => {
+    const t = totals();
+    toast(`Sale completed — ${money(t.grand)} by ${state.payment}`, "good");
+    state.cart = []; state.selected = null; state.notes = {};
+    renderCart();
+  });
+  /* "Void Sales" / "Clear All" both empty the order — same confirmation. */
+  const voidAll = (label = "Void Sales") => {
+    if (!state.cart.length) return toast("Cart is already empty", "warn");
+    confirmDialog({
+      title:`${label}?`,
+      body:`${state.cart.length} line${state.cart.length === 1 ? "" : "s"} worth ${money(totals().grand)} will be cleared. This is logged against your cashier ID.`,
+      confirmLabel:label,
+      onConfirm(){ state.cart = []; state.selected = null; state.notes = {}; renderCart(); toast("Order cleared", "bad"); }
+    });
+  };
+  $("#clearCart").addEventListener("click", () => voidAll("Void Sales"));
+
+  /* ---- quick actions ---- */
+  $("#actScroll").addEventListener("click", e => {
+    const b = e.target.closest(".act"); if (!b) return;
+    const name = b.dataset.action;
+    if (name === "Void Sales" || name === "Clear All") return voidAll(name);
+    if (name === "Void Item"){
+      if (!state.selected) return toast("Select a cart line first", "warn");
+      return removeLine(state.selected);
+    }
+    if (name === "Product List"){ $("#search").focus(); return; }
+    if (name === "Open Cash Drawer"){ return toast("Cash drawer opened at REG‑01", "good"); }
+    toast(`${name} opened`);
+  });
+
+  /* ---- panels ---- */
+  const openDrawer = on => {
+    $("#drawer").classList.toggle("open", on);
+    $("#drawer").setAttribute("aria-hidden", String(!on));
+    $("#scrim").classList.toggle("open", on);
+    $("#drawerBtn").setAttribute("aria-pressed", String(on));
+  };
+  $("#drawerBtn").addEventListener("click", () => openDrawer(!$("#drawer").classList.contains("open")));
+  $("#drawerClose").addEventListener("click", () => openDrawer(false));
+
+  const openActs = on => {
+    $("#actPanel").classList.toggle("open", on);
+    $("#scrim").classList.toggle("open", on);
+    $("#actToggle").setAttribute("aria-pressed", String(on));
+    $("#actClose").style.display = on ? "grid" : "none";
+  };
+  $("#actToggle").addEventListener("click", () => openActs(!$("#actPanel").classList.contains("open")));
+  $("#actClose").addEventListener("click", () => openActs(false));
+  $("#scrim").addEventListener("click", () => { openDrawer(false); openActs(false); });
+
+  $("#fsBtn").addEventListener("click", () => {
+    document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.();
+  });
+  $("#notifBtn").addEventListener("click", () => toast("3 alerts — 1 manager message, 2 low-stock"));
+  $("#printerBtn").addEventListener("click", () => toast("Star TSP143 · online · paper OK", "good"));
+  $("#settingsBtn").addEventListener("click", () => toast("Settings opened"));
+
+  /* ---- keyboard shortcuts ---- */
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape"){
+      if ($("#modal").classList.contains("open")) return closeModal();
+      openDrawer(false); openActs(false); return;
+    }
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+    if (typing) return;
+    /* Named shortcuts live in the pos.shortcut.screen table, so none are
+       hard-coded here; only the generic cart keys are bound. */
+    if (e.key === "Delete" && e.ctrlKey){ e.preventDefault(); voidAll("Void Sales"); }
+    else if (e.key === "Delete" && state.selected){ e.preventDefault(); removeLine(state.selected); }
+    if (/^[0-9.]$/.test(e.key)){ npKey(e.key); }
+    if (e.key === "Backspace"){ e.preventDefault(); npKey("bksp"); }
+    if (e.key === "Enter" && state.npBuf){ e.preventDefault(); npKey("enter"); }
+  });
+}
+
+/* ============================================================ CLOCK */
+function tick(){
+  const now = new Date();
+  $("#clock").textContent = now.toLocaleTimeString("en-US", {hour:"2-digit", minute:"2-digit", hour12:true});
+  $("#date").textContent  = now.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric", year:"numeric"});
+}
+
+/* ============================================================ BOOT */
+renderChips();
+renderActions();
+renderPayments();
+renderRecent();
+renderCart();
+renderGrid();
+npRender();
+wire();
+tick(); setInterval(tick, 1000);
+
+setTimeout(() => {
+  state.loading = false;
+  renderGrid();
+  [21, 16, 6].forEach(id => state.cart.push({pid:id, qty: id === 21 ? 2 : 1, disc: id === 16 ? 15 : 0}));
+  state.selected = 21;
+  state.notes[16] = "2 for $19.99 promo applied";
+  renderCart();
+}, 700);
+</script>
+
+</body>
+</html>

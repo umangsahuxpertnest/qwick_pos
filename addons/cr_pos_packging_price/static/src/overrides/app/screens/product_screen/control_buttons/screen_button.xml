@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" inherit_id="point_of_sale_template"
+           xml:space="preserve">
+    <!--
+        The remove-line icon (#clear_icon) used to be added here, on the shared
+        Orderline template, and its handler removed the *selected* line - so it
+        needed a first click to select and could delete a different line than
+        the one clicked.
+
+        It now lives with the rest of the line controls in
+        pos_delete_orderline (order_summary.xml + product_screen.js), where the
+        clicked orderline record is in scope. Styling (#clear_icon) is
+        unchanged, so bi_pos_theme still applies.
+    -->
+</templates>

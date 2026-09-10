@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+
+    <!-- <t t-name="point_of_sale.Navbar"> -->
+    <t t-name="TopBar" t-inherit="point_of_sale.Navbar" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[contains(@class, 'pos-topheader')]" position="before">
+            <div class="pos-topheader pos-top-navbar d-flex align-items-center px-2 py-1 m-0 bg-white border-bottom">
+                <!-- <OrderTabs orders="getOrderTabs()"/> -->
+                <div class="alcohol-cutoff-message text-center me-3 fw-bold text-danger">
+                    Alcohol cutoff:
+                    <t t-set="date_parts" t-value="pos.config.alcohol_cutoff_date.split('-')"/>
+                    <t t-esc="date_parts[2] + '/' + date_parts[1] + '/' + date_parts[0]"/>
+                </div>
+
+                <div class="tobacco-cutoff-message text-center fw-bold text-danger">
+                    Tobacco cutoff:
+                    <t t-set="date_parts" t-value="pos.config.tobacco_cutoff_date.split('-')"/>
+                    <t t-esc="date_parts[2] + '/' + date_parts[1] + '/' + date_parts[0]"/>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

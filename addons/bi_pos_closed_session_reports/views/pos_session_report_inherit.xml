@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="bi_pos_closed_session_report" inherit_id="point_of_sale.pos_session_sales_details">
+            <xpath expr="//div[@class='col-6 text-center']" position="after">
+                <div class="o_invoice_custom_field">
+                    <label>Custom Field:</label>
+<!--                    <span t-esc="o.custom_field"/>-->
+                </div>
+            </xpath>
+        </template>
+    </data>
+</odoo>

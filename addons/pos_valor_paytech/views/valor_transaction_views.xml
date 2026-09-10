@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_valor_transaction_list" model="ir.ui.view">
+        <field name="name">valor.transaction.list</field>
+        <field name="model">valor.transaction</field>
+        <field name="arch" type="xml">
+            <list string="Valor Transactions" create="false">
+                <field name="create_date" string="When"/>
+                <field name="terminal_id"/>
+                <field name="txn_type"/>
+                <field name="amount" sum="Total"/>
+                <field name="partial_amount" sum="Approved"/>
+                <field name="card_brand"/>
+                <field name="pan_masked"/>
+                <field name="approval_code"/>
+                <field name="rrn"/>
+                <field name="state" widget="badge"
+                       decoration-success="state in ('approved',)"
+                       decoration-warning="state in ('partial', 'sent')"
+                       decoration-danger="state in ('declined', 'error', 'timeout')"
+                       decoration-muted="state in ('cancelled', 'voided', 'refunded')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_valor_transaction_form" model="ir.ui.view">
+        <field name="name">valor.transaction.form</field>
+        <field name="model">valor.transaction</field>
+        <field name="arch" type="xml">
+            <form string="Valor Transaction" create="false">
+                <header>
+                    <button name="action_refund" type="object"
+                            string="Refund" class="btn-primary"
+                            invisible="state not in ('approved', 'partial')"
+                            confirm="Are you sure you want to refund this transaction?"/>
+                    <button name="action_void" type="object"
+                            string="Void"
+                            invisible="state not in ('approved', 'partial')"
+                            confirm="Void this transaction on the terminal? Only works before the batch is settled."/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="req_txn_id"/>
+                        <h1><field name="req_txn_id" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Transaction">
+                            <field name="terminal_id"/>
+                            <field name="txn_type"/>
+                            <field name="amount"/>
+                            <field name="is_partial_approve"/>
+                            <field name="partial_amount" invisible="not is_partial_approve"/>
+                            <field name="tip_amount"/>
+                            <field name="surcharge_amount"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                        </group>
+                        <group string="Card &amp; Approval">
+                            <field name="card_brand"/>
+                            <field name="pan_masked"/>
+                            <field name="card_holder_name"/>
+                            <field name="approval_code"/>
+                            <field name="rrn"/>
+                            <field name="txn_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="POS Link">
+                            <field name="pos_order_id"/>
+                            <field name="pos_payment_id"/>
+                        </group>
+                        <group string="Timing">
+                            <field name="sent_at"/>
+                            <field name="completed_at"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Error / Diagnostics"
+                              invisible="not error_message">
+                            <field name="error_message" readonly="1"/>
+                        </page>
+                        <page string="Raw Request" groups="base.group_no_one">
+                            <field name="request_payload" widget="text" readonly="1"/>
+                        </page>
+                        <page string="Raw Response" groups="base.group_no_one">
+                            <field name="response_payload" widget="text" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_valor_transaction_search" model="ir.ui.view">
+        <field name="name">valor.transaction.search</field>
+        <field name="model">valor.transaction</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="req_txn_id"/>
+                <field name="txn_id"/>
+                <field name="rrn"/>
+                <field name="approval_code"/>
+                <field name="pan_masked"/>
+                <field name="terminal_id"/>
+                <filter name="approved" string="Approved"
+                        domain="[('state', '=', 'approved')]"/>
+                <filter name="declined" string="Declined"
+                        domain="[('state', '=', 'declined')]"/>
+                <filter name="partial" string="Partial"
+                        domain="[('state', '=', 'partial')]"/>
+                <filter name="error" string="Error/Timeout"
+                        domain="[('state', 'in', ['error', 'timeout'])]"/>
+                <filter name="today" string="Today"
+                        domain="[('create_date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_terminal" string="Terminal"
+                            context="{'group_by': 'terminal_id'}"/>
+                    <filter name="group_date" string="Date"
+                            context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_valor_transaction" model="ir.actions.act_window">
+        <field name="name">Valor Transactions</field>
+        <field name="res_model">valor.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_valor_transaction_search"/>
+    </record>
+
+    <menuitem id="menu_valor_transaction"
+              name="Transactions"
+              parent="menu_valor_root"
+              action="action_valor_transaction"
+              sequence="20"/>
+
+</odoo>

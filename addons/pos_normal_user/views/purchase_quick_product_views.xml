@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Quick add product wizard form -->
+    <record id="purchase_quick_product_wizard_form" model="ir.ui.view">
+        <field name="name">purchase.quick.product.wizard.form</field>
+        <field name="model">purchase.quick.product.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Add New Product">
+                <sheet>
+                    <field name="order_id" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name" string="Product Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Whisky 750 ml"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Product">
+                            <field name="default_code" string="Internal Reference"/>
+                            <field name="barcode"/>
+                            <field name="categ_id"/>
+                            <field name="pos_categ_ids" widget="many2many_tags"/>
+                            <field name="uom_id" groups="uom.group_uom"/>
+                            <field name="is_storable"/>
+                        </group>
+                        <group string="Pricing &amp; Taxes">
+                            <field name="standard_price" string="Cost"/>
+                            <field name="list_price" string="Sales Price"/>
+                            <field name="taxes_id" widget="many2many_tags"/>
+                            <field name="supplier_taxes_id" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Add to this Purchase Order">
+                            <field name="product_qty"/>
+                            <field name="price_unit"/>
+                            <field name="add_vendor"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_add_product" type="object"
+                            string="Add Product" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_purchase_quick_product_wizard" model="ir.actions.act_window">
+        <field name="name">Add New Product</field>
+        <field name="res_model">purchase.quick.product.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Button on the Purchase Order, above the order lines -->
+    <record id="purchase_order_form_quick_product" model="ir.ui.view">
+        <field name="name">purchase.order.form.quick.product</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']" position="before">
+                <button name="%(action_purchase_quick_product_wizard)d"
+                        type="action"
+                        string="Add New Product"
+                        class="btn-primary"
+                        icon="fa-plus"
+                        invisible="not id"
+                        context="{'default_order_id': id}"
+                        groups="pos_normal_user.group_pos_normal_user"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

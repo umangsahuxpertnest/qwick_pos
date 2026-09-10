@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pos_shortcut_screen,pos.shortcut.screen,bi_pos_keyboard_shortcut_access.model_pos_shortcut_screen,base.group_user,1,1,1,1
+access_pos_payment_method_shortcut_screen,pos.payment.method.shortcut.screen,bi_pos_keyboard_shortcut_access.model_pos_payment_method_shortcut_screen,base.group_user,1,1,1,1
+access_shortcut_value,shortcut.value,bi_pos_keyboard_shortcut_access.model_shortcut_value,base.group_user,1,1,1,1

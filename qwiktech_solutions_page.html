@@ -1,0 +1,1585 @@
+<title>QwikTech Enterprise Platforms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style id="css">
+:root{
+  --ground:#F2F4F3; --surface:#FFFFFF; --sunk:#E7EBE9; --plate:#FBFCFC;
+  --ink:#10201B; --ink-2:#4B5A55; --ink-3:#75837E;
+  --rule:#CFD8D4; --rule-soft:#E1E7E4;
+  --signal:#08805F; --signal-deep:#05563F; --signal-wash:#EAF7F2;
+  --brass:#8A5E12; --brass-wash:#F6EFE1;
+  --shadow:0 1px 0 rgba(16,32,27,.05), 0 12px 32px -18px rgba(16,32,27,.22);
+  --shadow-lift:0 1px 0 rgba(16,32,27,.06), 0 20px 44px -20px rgba(16,32,27,.3);
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;
+  --display:"Archivo","IBM Plex Sans",ui-sans-serif,system-ui,Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --gut:clamp(20px,5vw,64px); --max:1180px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D1512; --surface:#141F1B; --sunk:#101A17; --plate:#16221E;
+    --ink:#E6EDEA; --ink-2:#A2B1AB; --ink-3:#7C8B85;
+    --rule:#28352F; --rule-soft:#1E2A25;
+    --signal:#3FD3A4; --signal-deep:#8BE9C6; --signal-wash:#10261F;
+    --brass:#D9A441; --brass-wash:#241C0D;
+    --shadow:0 1px 0 rgba(0,0,0,.4), 0 12px 32px -18px rgba(0,0,0,.8);
+    --shadow-lift:0 1px 0 rgba(0,0,0,.5), 0 20px 44px -20px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D1512; --surface:#141F1B; --sunk:#101A17; --plate:#16221E;
+  --ink:#E6EDEA; --ink-2:#A2B1AB; --ink-3:#7C8B85;
+  --rule:#28352F; --rule-soft:#1E2A25;
+  --signal:#3FD3A4; --signal-deep:#8BE9C6; --signal-wash:#10261F;
+  --brass:#D9A441; --brass-wash:#241C0D;
+  --shadow:0 1px 0 rgba(0,0,0,.4), 0 12px 32px -18px rgba(0,0,0,.8);
+  --shadow-lift:0 1px 0 rgba(0,0,0,.5), 0 20px 44px -20px rgba(0,0,0,.9);
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+     font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased;
+     overflow-anchor:none;}
+img{max-width:100%;display:block;}
+a{color:var(--signal);text-decoration:none;}
+a:focus-visible,button:focus-visible,label:focus-within{outline:2px solid var(--signal);outline-offset:3px;border-radius:2px;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+
+.wrap{max-width:var(--max);margin:0 auto;padding-inline:var(--gut);}
+.eyebrow{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.16em;
+         text-transform:uppercase;color:var(--ink-3);margin:0;}
+h1,h2,h3{font-family:var(--display);font-variation-settings:"wdth" 112;text-wrap:balance;
+         margin:0;letter-spacing:-.014em;}
+h1{font-size:clamp(34px,5.2vw,58px);line-height:1.04;font-weight:700;}
+h2{font-size:clamp(24px,2.9vw,34px);line-height:1.1;font-weight:700;}
+h3{font-size:clamp(19px,1.9vw,23px);line-height:1.18;font-weight:600;}
+h4{font-family:var(--display);font-variation-settings:"wdth" 104;font-size:15.5px;
+   line-height:1.3;font-weight:600;margin:0;letter-spacing:-.005em;}
+p{margin:0;}
+.lede{font-size:clamp(16px,1.5vw,18.5px);line-height:1.6;color:var(--ink-2);max-width:60ch;}
+
+/* ---------------- top bar ---------------- */
+.topbar{position:sticky;top:0;z-index:60;
+  background:color-mix(in srgb,var(--ground) 88%,transparent);
+  backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--rule-soft);}
+.topbar-in{display:flex;align-items:center;gap:20px;height:60px;}
+.brand{display:flex;align-items:baseline;gap:9px;font-family:var(--display);
+  font-variation-settings:"wdth" 118;font-weight:700;font-size:19px;
+  letter-spacing:-.01em;color:var(--ink);}
+.brand .mark{width:11px;height:11px;border-radius:2px;background:var(--signal);
+  align-self:center;box-shadow:0 0 0 3px var(--signal-wash);}
+.navlinks{display:flex;gap:20px;margin-left:auto;}
+.navlinks a{font-size:13.5px;font-weight:500;color:var(--ink-2);padding-block:4px;
+  border-bottom:1.5px solid transparent;}
+.navlinks a:hover,.navlinks a.on{color:var(--ink);border-bottom-color:var(--signal);}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--sans);font-size:14px;font-weight:600;padding:11px 20px;
+  border-radius:3px;border:1px solid transparent;cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;}
+.btn-primary{background:var(--signal);color:var(--ground);}
+.btn-primary:hover{background:var(--signal-deep);}
+.btn-ghost{border-color:var(--rule);color:var(--ink);background:transparent;}
+.btn-ghost:hover{border-color:var(--signal);color:var(--signal);}
+.btn-sm{padding:8px 14px;font-size:13px;}
+.btn-tiny{padding:6px 11px;font-size:12px;border-radius:3px;}
+
+/* edit-mode switch */
+.editswitch{display:flex;align-items:center;gap:8px;font-family:var(--mono);
+  font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
+  cursor:pointer;user-select:none;}
+.editswitch input{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
+.editswitch .track{width:30px;height:17px;border-radius:9px;background:var(--rule);
+  position:relative;transition:background .18s ease;flex:0 0 auto;}
+.editswitch .track::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;
+  border-radius:50%;background:var(--surface);transition:transform .18s ease;
+  box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.editswitch input:checked + .track{background:var(--signal);}
+.editswitch input:checked + .track::after{transform:translateX(13px);}
+
+/* ---------------- overview ---------------- */
+.hero{padding-block:clamp(46px,7vw,84px) clamp(30px,4vw,44px);}
+.hero h1{margin-top:16px;}
+.hero h1 .sig{color:var(--signal);}
+.hero .lede{margin-top:20px;}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+  gap:clamp(14px,1.8vw,20px);}
+.card{display:flex;flex-direction:column;gap:11px;padding:24px 24px 22px;
+  border:1px solid var(--rule);border-radius:5px;background:var(--plate);
+  box-shadow:var(--shadow);color:inherit;
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;}
+.card:hover{border-color:var(--signal);box-shadow:var(--shadow-lift);transform:translateY(-2px);}
+.card .top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.code{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.1em;
+  color:var(--signal);font-variant-numeric:tabular-nums;}
+.badge{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--brass);background:var(--brass-wash);
+  border:1px solid color-mix(in srgb,var(--brass) 28%,transparent);
+  padding:3px 7px;border-radius:2px;}
+.card .field{font-family:var(--mono);font-size:12px;color:var(--ink-3);letter-spacing:.02em;}
+.card p{font-size:14.5px;line-height:1.55;color:var(--ink-2);}
+.card .who{margin-top:auto;padding-top:12px;border-top:1px solid var(--rule-soft);
+  font-size:13px;color:var(--ink-3);}
+.card .go{font-size:13.5px;font-weight:600;color:var(--signal);display:flex;
+  align-items:center;gap:6px;}
+
+.section{padding-block:clamp(40px,5.5vw,68px);}
+.section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);
+  gap:clamp(18px,3vw,44px);align-items:end;padding-bottom:clamp(20px,2.6vw,30px);
+  border-bottom:1px solid var(--rule);margin-bottom:clamp(24px,3vw,34px);}
+.section-head h2{margin-top:12px;}
+
+.ent{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;
+  background:var(--rule-soft);border:1px solid var(--rule-soft);border-radius:5px;overflow:hidden;}
+.ent-cell{background:var(--plate);padding:22px 22px 24px;display:flex;flex-direction:column;gap:9px;}
+.ent-cell p{font-size:13.8px;line-height:1.52;color:var(--ink-2);}
+
+/* ---------------- product page ---------------- */
+.back{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;
+  color:var(--ink-3);margin-bottom:22px;}
+.back:hover{color:var(--signal);}
+.phead{padding-block:clamp(30px,4.5vw,52px) 0;}
+.phead .top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.phead .field{font-family:var(--mono);font-size:13px;color:var(--ink-2);margin-top:10px;}
+.phead .lede{margin-top:20px;}
+
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  border:1px solid var(--rule);border-radius:5px;background:var(--surface);
+  margin-top:clamp(24px,3vw,32px);overflow:hidden;}
+.spec{padding:16px 20px;border-left:1px solid var(--rule-soft);
+  display:flex;flex-direction:column;gap:5px;}
+.spec:first-child{border-left:0;}
+.spec dt{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ink-3);}
+.spec dd{margin:0;font-size:14px;font-weight:500;color:var(--ink);line-height:1.35;}
+
+.pintro{margin-top:clamp(26px,3.4vw,38px);display:grid;
+  grid-template-columns:minmax(0,1.28fr) minmax(0,.72fr);
+  gap:clamp(24px,4vw,56px);align-items:start;}
+.intro{display:flex;flex-direction:column;gap:14px;max-width:62ch;}
+.intro p{font-size:16.5px;line-height:1.66;color:var(--ink-2);}
+
+.figures{display:flex;flex-direction:column;gap:0;}
+.figure{display:flex;flex-direction:column;gap:6px;padding:16px 0;
+  border-top:1px solid var(--rule-soft);}
+.figure:first-child{border-top:0;padding-top:0;}
+.figure b{font-family:var(--display);font-variation-settings:"wdth" 116;
+  font-size:clamp(24px,2.6vw,31px);font-weight:700;line-height:1;color:var(--ink);
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.figure span{font-size:13.2px;line-height:1.5;color:var(--ink-3);}
+
+.feats{display:flex;flex-direction:column;gap:clamp(30px,4vw,52px);
+  padding-top:clamp(34px,4.5vw,56px);}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);
+  gap:clamp(22px,3.4vw,44px);align-items:center;}
+.feat:nth-child(even) .feat-copy{order:2;}
+.feat-copy{display:flex;flex-direction:column;gap:13px;}
+.feat-copy .summary{font-size:15.5px;line-height:1.58;color:var(--ink-2);}
+.feat ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;
+  border-top:1px solid var(--rule-soft);}
+.feat li{font-size:14px;line-height:1.45;color:var(--ink-2);padding:9px 0 9px 20px;
+  position:relative;border-bottom:1px solid var(--rule-soft);}
+.feat li::before{content:"";position:absolute;left:2px;top:15px;width:9px;height:2px;
+  background:var(--signal);}
+
+/* ---------------- screenshot bay ---------------- */
+.bay{position:relative;border-radius:5px;overflow:hidden;
+  border:1px solid var(--rule);background:var(--sunk);box-shadow:var(--shadow);}
+.bay.empty{border-style:dashed;box-shadow:none;background:var(--sunk);}
+.bay-inner{aspect-ratio:16/10;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:9px;padding:22px;text-align:center;}
+.bay img{width:100%;height:100%;object-fit:cover;object-position:top center;}
+.bay .slot{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--signal);}
+.bay .what{font-size:13px;color:var(--ink-2);max-width:34ch;line-height:1.45;}
+.bay .hint{font-size:12px;color:var(--ink-3);}
+
+.bay-tools{position:absolute;inset:auto 10px 10px auto;display:flex;gap:7px;z-index:2;}
+.bay-tools .btn{background:color-mix(in srgb,var(--surface) 92%,transparent);
+  border-color:var(--rule);color:var(--ink);backdrop-filter:blur(6px);}
+.bay-tools .btn:hover{border-color:var(--signal);color:var(--signal);}
+body:not(.editing) .bay-tools{display:none;}
+body:not(.editing) .bay.empty .pickwrap{display:none;}
+
+.pickwrap{position:relative;display:inline-flex;}
+.pickwrap input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;}
+
+.chip{position:absolute;top:10px;left:10px;z-index:2;font-family:var(--mono);
+  font-size:10px;letter-spacing:.09em;text-transform:uppercase;padding:4px 8px;
+  border-radius:2px;background:color-mix(in srgb,var(--surface) 92%,transparent);
+  border:1px solid var(--rule);color:var(--ink-3);backdrop-filter:blur(6px);}
+.chip.ok{color:var(--signal);border-color:color-mix(in srgb,var(--signal) 40%,transparent);}
+.chip.warn{color:var(--brass);border-color:color-mix(in srgb,var(--brass) 40%,transparent);}
+body:not(.editing) .chip{display:none;}
+
+/* edit-mode banner */
+.editbar{display:none;background:var(--signal-wash);border-bottom:1px solid var(--rule);}
+body.editing .editbar{display:block;}
+.editbar-in{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;
+  padding-block:10px;font-size:13px;color:var(--ink-2);}
+.editbar-in b{color:var(--ink);font-weight:600;}
+
+/* other products strip */
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+.more a{display:flex;flex-direction:column;gap:5px;padding:16px 18px;border:1px solid var(--rule);
+  border-radius:4px;background:var(--plate);color:inherit;transition:border-color .16s ease;}
+.more a:hover{border-color:var(--signal);}
+.more b{font-family:var(--display);font-variation-settings:"wdth" 104;font-size:15px;font-weight:600;}
+.more span{font-size:12.5px;color:var(--ink-3);line-height:1.4;}
+
+/* ---------------- CTA + footer ---------------- */
+.cta{border:1px solid var(--rule);border-radius:5px;background:var(--surface);
+  box-shadow:var(--shadow-lift);padding:clamp(26px,4vw,44px);display:grid;
+  grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(22px,3.4vw,46px);align-items:center;}
+.cta h2{margin-top:12px;}
+.cta .lede{margin-top:14px;}
+.cta-actions{display:flex;flex-direction:column;gap:11px;}
+.cta-meta{margin-top:4px;padding-top:14px;border-top:1px solid var(--rule-soft);
+  font-family:var(--mono);font-size:11.5px;line-height:1.8;color:var(--ink-3);letter-spacing:.03em;}
+.cta-meta b{color:var(--ink-2);font-weight:500;}
+
+.foot{border-top:1px solid var(--rule);margin-top:clamp(40px,6vw,64px);padding-block:24px 34px;}
+.foot-in{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justify-content:space-between;
+  font-size:13px;color:var(--ink-3);}
+.foot-codes{display:flex;flex-wrap:wrap;gap:13px;}
+.foot-codes a{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3);}
+.foot-codes a:hover{color:var(--signal);}
+
+/* ---------------- responsive ---------------- */
+@media (max-width:900px){
+  .section-head{grid-template-columns:minmax(0,1fr);align-items:start;}
+  .pintro{grid-template-columns:minmax(0,1fr);}
+  .figures{flex-direction:row;flex-wrap:wrap;gap:20px 32px;}
+  .figure{border-top:0;padding:0;flex:1 1 200px;}
+  .feat{grid-template-columns:minmax(0,1fr);}
+  .feat:nth-child(even) .feat-copy{order:0;}
+  .cta{grid-template-columns:minmax(0,1fr);}
+  .spec{border-left:0;border-top:1px solid var(--rule-soft);}
+  .spec:first-child{border-top:0;}
+}
+@media (max-width:640px){
+  .navlinks{display:none;}
+}
+</style>
+
+<script id="content" type="application/json">
+{
+ "products": [
+  {
+   "key": "rtl",
+   "productName": "Qwik POS",
+   "plainTagline": "Sell, take the money and keep stock right, all from one screen.",
+   "forWho": "Liquor, convenience and specialty shops, whether you run one till or several branches.",
+   "landingBlurb": "Till software for liquor, convenience and specialty shops. Your staff scan, take the money and print the receipt, while stock, cash and sales figures keep themselves up to date.",
+   "introParas": [
+    "Qwik POS runs your counter. A cashier signs in and lands straight on the selling screen. There are no menus to hunt through and nothing to set up first. They scan, take the money, print the receipt and serve the next customer.",
+    "It was built around what liquor and convenience shops deal with every day. The same product sold as one bottle or a case of twelve. Suppliers who print two different barcodes on the same item. A cash price shown next to a card price. ID checks at the counter. A drawer that needs emptying into the safe before it gets too full.",
+    "The back office is where the owner sees what happened. What sold, what it made and what is still sitting on the shelf. Who gave a discount, and who was on the till at the time. One shop or several, each with its own tills, its own cash and its own stock."
+   ],
+   "specs": [
+    {
+     "label": "Runs on",
+     "value": "A touchscreen till, tablet or PC, in a web browser"
+    },
+    {
+     "label": "Connects to",
+     "value": "Cash drawer, receipt printer, scanner, customer display, card machine"
+    },
+    {
+     "label": "Set up",
+     "value": "Your own private copy, installed and set up for you"
+    }
+   ],
+   "features": [
+    {
+     "title": "Ringing up a sale",
+     "summary": "Your cashier finds the item, adds it to the cart and takes the money on one screen.",
+     "points": [
+      "Cashiers land on the selling screen right after signing in",
+      "Search by product name, or by brand or supplier",
+      "A Qwik Item list adds your fastest sellers in two taps",
+      "Change quantity, price or discount from the same keypad",
+      "Keyboard shortcuts for payment, quantity, discount and search"
+     ],
+     "shotCaption": "The selling screen part-way through a sale: a few letters typed into the product search with matches showing, four items in the cart, and the running total at the bottom."
+    },
+    {
+     "title": "Barcodes, cases and bundles",
+     "summary": "One product can carry several barcodes, so a single bottle, an old carton and a full case each scan correctly.",
+     "points": [
+      "Scan a case barcode and get case quantity at case price",
+      "Or pick single bottle or case from a pop-up",
+      "Sell a gift pack as one line; each item leaves stock",
+      "Where one barcode matches two items, the cashier picks",
+      "An unknown barcode offers to create the product on the spot"
+     ],
+     "shotCaption": "The \"Select the package\" pop-up sitting over the selling screen, showing the single-bottle option and a \"Case of 12\" option with its own price."
+    },
+    {
+     "title": "Taking payment and refunds",
+     "summary": "Split one sale across as many payment types as the customer needs, and handle goods that come back later.",
+     "points": [
+      "Part cash, part card, part gift card on one sale",
+      "The amount goes straight to the card machine, never typed in",
+      "Show a cash price and a card price side by side",
+      "Refund against the original sale; goods go back into stock",
+      "Reprint an earlier receipt without changing the original sale"
+     ],
+     "shotCaption": "The payment screen with two payment lines added, cash and card, the balance left showing zero, and the Validate button ready."
+    },
+    {
+     "title": "Cash and shift close",
+     "summary": "Every note in or out of the drawer has a reason on it, so the end-of-shift count adds up.",
+     "points": [
+      "Record cash in and cash out with a written reason",
+      "An alert when the drawer goes over your safe limit",
+      "Count the drawer at close and see the difference",
+      "Shift report prints; the session report emails the manager",
+      "Open the drawer with one tap and nothing printed"
+     ],
+     "shotCaption": "The session closing screen: the counted cash typed in, the expected cash beside it, the difference highlighted, and the closing note box."
+    },
+    {
+     "title": "Orders collected later",
+     "summary": "Take the order now and the money later, or set goods aside for a named customer.",
+     "points": [
+      "Save an unpaid order against a trade customer's account",
+      "Let them collect some lines now and the rest later",
+      "Reserve stock so no other till can sell it",
+      "Record tastings, breakages and staff use at no charge"
+     ],
+     "shotCaption": "The list of saved unpaid account orders, opened from an empty cart, showing one customer's order with the quantity-to-collect column filled in."
+    },
+    {
+     "title": "Counting stock and reordering",
+     "summary": "Count the shop with a team of staff, then turn what is running low into purchase orders.",
+     "points": [
+      "Several staff count different sections at the same time",
+      "An approver signs off differences before any stock figure changes",
+      "Scan low items down the aisle to build a reorder list",
+      "Add a new product to a delivery without leaving it",
+      "See stock per place: shop floor, stockroom, cellar"
+     ],
+     "shotCaption": "The stock count approval screen showing counted quantity next to system quantity, with the difference column marked red where short and green where over."
+    },
+    {
+     "title": "Reports and dashboards",
+     "summary": "See what sold, what it made and what is not moving, over any dates you choose.",
+     "points": [
+      "19 built-in reports on sales, cash, stock and margin",
+      "A fast, slow and non-moving report finds dead stock",
+      "Compare two periods for sales, cost and mark-up",
+      "Hourly sales help you plan staffing and opening hours",
+      "Print it, or send the figures to a spreadsheet"
+     ],
+     "shotCaption": "The reports dashboard with a date range picked, showing the Top Products chart and the Sales by Hour chart side by side."
+    },
+    {
+     "title": "Who can do what",
+     "summary": "Each person sees only the screens their job needs, and every action carries their name.",
+     "points": [
+      "Shop-floor staff get a cut-down view of three areas only",
+      "Cap the discount a cashier may give, per product",
+      "Every sign-in logged with date, time and computer address",
+      "Price changes show old price, new price and who changed it",
+      "Archive a leaver without losing their sales history"
+     ],
+     "shotCaption": "A staff member's record in the back office, showing their till access profile, the till they are sent to at login, and the allow-discount-over-limit tick box."
+    }
+   ],
+   "highlights": [
+    {
+     "stat": "19s to 1s",
+     "label": "How long the till takes to open, measured in a shop with about 7,000 products"
+    },
+    {
+     "stat": "7 ways to pay",
+     "label": "Cash, card, gift card, store credit, customer account and two benefit cards, mixed on one sale"
+    },
+    {
+     "stat": "19 reports",
+     "label": "Built in, covering sales, cash, stock, tax and margin"
+    }
+   ]
+  },
+  {
+   "key": "cpc",
+   "productName": "Qwik Formulate",
+   "plainTagline": "Runs a cosmetics factory that makes other companies' brands",
+   "forWho": "Factories that mix, fill and pack cosmetics under other companies' brand names.",
+   "landingBlurb": "Qwik Formulate runs a factory that makes cosmetics under other companies' brand names. The order, the sign-offs, the buying, the machines, the shift record and batch tracing all sit in one place.",
+   "introParas": [
+    "Qwik Formulate is for factories that make cosmetics for other companies. You mix, fill and pack creams, lotions, serums, gels and powders. The goods then ship under your customer's brand name, their printed price and their licence.",
+    "This work has rules that an ordinary stock system does not know about. Every pack you ship must be traced back to the drums of raw material it came from. Artwork, licence, printed price and shelf life all need sign-off before you make anything. Raw material has to be ordered weeks ahead, counting back from the customer's delivery date.",
+    "Qwik Formulate holds all of it together. It keeps the customer's order, the sign-offs, the buying and the machine plan in one place. It also keeps the shift-by-shift production record, the batch numbers and the reports managers ask for."
+   ],
+   "specs": [
+    {
+     "label": "Made for",
+     "value": "Factories making cosmetics under other companies' brands"
+    },
+    {
+     "label": "Runs in",
+     "value": "A web browser, with nothing to install on the PC"
+    },
+    {
+     "label": "Reports come out",
+     "value": "On screen, in Excel, or as a PDF"
+    }
+   ],
+   "features": [
+    {
+     "title": "Taking the order",
+     "summary": "Enter the customer's order once, with everything the factory and the dispatch bay need.",
+     "points": [
+      "Record the customer's order number, dates, price and pack details.",
+      "Tick off artwork, licence, printed price and expiry per line.",
+      "Delivery dates fill themselves in from the agreed order-to-delivery time.",
+      "Keep every quote version; nothing older is ever wiped out.",
+      "Put a whole order, or one line, on hold with a reason."
+     ],
+     "shotCaption": "The order form open on a confirmed order. The customer's order number sits at the top, and one order line shows its artwork, licence, printed price and expiry tick boxes."
+    },
+    {
+     "title": "Sign-offs before making",
+     "summary": "Nothing gets made or shipped until the right person has approved it.",
+     "points": [
+      "New customers and suppliers are checked and approved before use.",
+      "New products go from draft, to approval, to confirmed.",
+      "Approved products lock, so nobody can quietly change them.",
+      "Recipes get their own approval, and lock once approved.",
+      "Price, printed price, expiry and artwork changes use dated forms."
+     ],
+     "shotCaption": "The product form of an approved item. The status bar sits on Confirmed, and the fields are greyed out because approval has locked them."
+    },
+    {
+     "title": "Planning what to buy",
+     "summary": "The system reads the recipe. It then tells you what raw material and packaging to order, and by when.",
+     "points": [
+      "Breaks a finished pack into bulk, raw material and packaging.",
+      "Adds your allowed loss percentage to every material.",
+      "Takes off stock you hold and material already on order.",
+      "Counts back from the delivery date to a required-by date.",
+      "Snooze a line, or turn it into a purchase enquiry."
+     ],
+     "shotCaption": "The Purchase Planning list showing material name, quantity needed, required-by date, customer delivery date, supplier, how long that supplier takes and the smallest order they accept, with the Send To RFQ button on screen."
+    },
+    {
+     "title": "Buying materials",
+     "summary": "Raise purchase orders for raw material, packaging and general items. Each one gets the right level of sign-off.",
+     "points": [
+      "Raw material, packaging and general orders use separate number series.",
+      "Large price or quantity orders need a second, senior approval.",
+      "Reject an order with a written reason.",
+      "Record how each order will be transported.",
+      "Score suppliers on delivery, quantity and quality; get an A-D rating."
+     ],
+     "shotCaption": "A raw material purchase order waiting To Approve, showing the order type, the approve and reject buttons, and the transport field."
+    },
+    {
+     "title": "Planning machines and shifts",
+     "summary": "Decide which machine makes which batch, and on which shift. See it all on one timeline.",
+     "points": [
+      "Give a works order a machine, then create job cards.",
+      "Batch numbers can follow each customer's own numbering.",
+      "Timeline view by machine; drag a batch to move it.",
+      "Standard mixing, filling and packing times come from a list.",
+      "Shift hours set how much a machine can do."
+     ],
+     "shotCaption": "The machine-by-machine planning timeline, grouped by machine, showing coloured batch bars laid out across a working day."
+    },
+    {
+     "title": "Recording each shift",
+     "summary": "One screen per shift records what was made, what was used, what was lost and what was rejected.",
+     "points": [
+      "Record shift, operators, machine, hours and quantity made.",
+      "Compare material actually used against what the recipe says.",
+      "Capture filling and packing yield, loss and the reason.",
+      "Log lost hours against the shift, with a reason.",
+      "Send rejected material to the reject store, scrap or reuse."
+     ],
+     "shotCaption": "The daily production form for one shift, open on the production tab. It shows planned batch quantity against quantity made, plus the filling and packing loss columns."
+    },
+    {
+     "title": "Tracing a batch",
+     "summary": "Type in one number. You then see the whole chain, forwards and backwards.",
+     "points": [
+      "Search by order, works order, lot, delivery or shift record.",
+      "See the chain from customer order down to supplier batches.",
+      "Click any point in the tree to see details.",
+      "Open the record behind it in one click."
+     ],
+     "shotCaption": "The traceability screen after searching a dispatched lot number, with the opened-out tree on the left and the details of the selected item on the right."
+    },
+    {
+     "title": "Reports and alerts",
+     "summary": "Eleven management reports, daily e-mail alerts, and figures that refresh themselves in Excel.",
+     "points": [
+      "Every report opens on screen, then exports to Excel or PDF.",
+      "Slow-moving stock, forecast, on-time delivery, dispatch, rejection and batch cost.",
+      "Daily e-mails for low stock and material nearing expiry.",
+      "E-mails when a recipe changes, showing before and after.",
+      "Build an Excel sheet that refreshes itself from live figures."
+     ],
+     "shotCaption": "The on-screen preview of the on-time delivery report, with headline number cards along the top, a chart below them, and the table of order lines underneath."
+    }
+   ],
+   "highlights": [
+    {
+     "stat": "11",
+     "label": "Management reports, each one on screen, in Excel and as a print-ready PDF"
+    },
+    {
+     "stat": "5",
+     "label": "Ways to start tracing a batch: order, works order, lot, delivery or shift record"
+    },
+    {
+     "stat": "7",
+     "label": "Batch record printouts, from the batch recipe sheet to line clearance and calibration"
+    }
+   ]
+  },
+  {
+   "key": "pem",
+   "productName": "Qwik Precision",
+   "plainTagline": "Track every part from the customer's drawing to the paperwork that ships.",
+   "forWho": "Workshops that cut, shape and finish parts to a customer's drawing.",
+   "landingBlurb": "Qwik Precision runs a workshop that makes parts to somebody else's drawing. It follows each job from the first enquiry right through to the paperwork that ships with the finished parts.",
+   "introParas": [
+    "Qwik Precision is made for workshops that build parts to a customer's drawing. It follows one job the whole way. The enquiry, the price you quoted and the order all sit in one place. So does the bar of steel the parts were cut from and every machine they went across. At the end it prints the certificate that leaves with the finished parts.",
+    "Everything hangs off the job. One screen shows the drawing number and which version it is, the part number and its version, and the customer's order number. It also shows the date you promised and any new date. And it shows the batch numbers of the metal used, plus the step the job is sitting at right now.",
+    "Operators fill in a short form at the end of each shift. Good pieces push the job on to the next step. Rejects go into a list with a reason written against them, and finished parts land in stock. Nobody has to retype the shop-floor sheets into a spreadsheet afterwards."
+   ],
+   "specs": [
+    {
+     "label": "How you use it",
+     "value": "A web browser, on the shop floor or in the office"
+    },
+    {
+     "label": "Print-outs included",
+     "value": "Quote, work order, check list, and the certificate that ships with parts"
+    },
+    {
+     "label": "User accounts",
+     "value": "A person's role decides which screens, fields and buttons they see"
+    }
+   ],
+   "highlights": [
+    {
+     "stat": "5",
+     "label": "shop-floor steps it knows by name: cutting, assembly, marking, final check and packing"
+    },
+    {
+     "stat": "8",
+     "label": "tracking details kept on every batch of raw metal, from mill batch number to mill certificate"
+    },
+    {
+     "stat": "10",
+     "label": "ready-made print-outs, from the customer quote to the certificate that ships with the parts"
+    }
+   ],
+   "features": [
+    {
+     "title": "Quoting a new part",
+     "summary": "Log a customer enquiry against a drawing and give a price for each order size.",
+     "points": [
+      "One line per part, with its drawing number and version",
+      "Charge a different price for each order quantity",
+      "Record how many days each part takes to make",
+      "Print the quote and send it to the customer",
+      "Enquiries sit as draft, confirmed or cancelled"
+     ],
+     "shotCaption": "The enquiry form, saved: customer name and address at the top, one part line showing the drawing number and description, and the price-per-quantity rows opened underneath it."
+    },
+    {
+     "title": "Releasing work orders",
+     "summary": "Turn a confirmed customer order into shop-floor jobs, a batch at a time.",
+     "points": [
+      "See ordered, already released and still pending quantity per line",
+      "Release any quantity you choose into a new job",
+      "Assembled parts also raise jobs for their separate components",
+      "Order number, drawing and promised date copy across automatically",
+      "Close a line when the customer drops the balance"
+     ],
+     "shotCaption": "The pending orders list showing the ordered, sent-to-production and still-pending quantity columns, with the Send to Production box open over it holding the quantity field and the customer's order details."
+    },
+    {
+     "title": "Issuing raw material",
+     "summary": "Pick which bars of metal go into a job and keep the mill paperwork attached to them.",
+     "points": [
+      "Lists every batch in stock with its grade and free quantity",
+      "Works out how much metal the job needs from the cut length",
+      "Mill batch, certificate and bond numbers copy onto the job",
+      "Short of metal? It raises a line for the buyers",
+      "Every issue is logged against the job, customer and order"
+     ],
+     "shotCaption": "The Issue Raw Material box on a job: how much metal is needed and how much is still to set aside across the top, and the stock batches listed below with grade, mill batch number, certificate number, quantity available, and the box where you type how much to set aside."
+    },
+    {
+     "title": "Logging the day's production",
+     "summary": "At the end of each shift the operator records what was made and on which machine, and stock updates itself.",
+     "points": [
+      "Date, shift, machine and operator on every entry",
+      "Ready, good and rework quantities sit side by side",
+      "Cutting entries record weight used, weight lost and end pieces",
+      "Assembly entries check parts used against what is on hand",
+      "Finishing one step starts the next one automatically"
+     ],
+     "shotCaption": "A daily production form not yet saved: shift, job, step, machine and operator filled in at the top, the Ready / Good / Rework quantity boxes, and the cutting lines below showing weight, weight used and weight lost for each batch."
+    },
+    {
+     "title": "Serial numbers and packing",
+     "summary": "Give every finished piece its own number, then pack those pieces into a box.",
+     "points": [
+      "Type the first number and the rest are filled in",
+      "Keep the customer's own number next to yours",
+      "Pick numbers into a box; the same one twice is refused",
+      "You cannot pack more pieces than were actually made",
+      "Packed pieces are added to finished stock"
+     ],
+     "shotCaption": "The packing form with a job chosen, the quantity available and the quantity going in the box shown at the top, and the lines listing each number picked with the customer's matching number."
+    },
+    {
+     "title": "Rejects and rework",
+     "summary": "Write down what went wrong, how many pieces, and on which machine.",
+     "points": [
+      "Split one rejection across several reasons on one form",
+      "You cannot reject more pieces than went into the step",
+      "Machine, operator and shift recorded on every rejection",
+      "Rework quantities and reasons sit on the daily entry",
+      "Everything lands in one list you can sort and filter"
+     ],
+     "shotCaption": "The rejection form showing the job, step, machine, operator, shift and how many pieces went in, with two rejection lines underneath, each carrying its own reason and quantity."
+    },
+    {
+     "title": "Quality sign-off and complaints",
+     "summary": "Check the batch against the drawing, print a pass certificate, and keep track of customer complaints.",
+     "points": [
+      "Tick off each required document before a batch passes",
+      "Pass certificate is numbered for you and printed",
+      "Holds batch size, sample size and inspection plan number",
+      "Names the person who cleared the batch and the date",
+      "Customer complaints tracked from open through to closed"
+     ],
+     "shotCaption": "The quality sign-off form showing the certificate number it created, the customer, the part number and version, the drawing number and version, pieces ready and pieces good, the sample size, and who cleared the batch and when."
+    },
+    {
+     "title": "Machines, tools and stores",
+     "summary": "Keep machines serviced, measuring gauges checked, and everyday supplies handed out properly.",
+     "points": [
+      "Next gauge check date worked out from the last one",
+      "Breakdown and repair times give you the downtime hours",
+      "Spare parts fitted or removed come out of stock",
+      "Issue slips for supplies and tools, by person and machine",
+      "Warns you when an issue drops stock below your minimum"
+     ],
+     "shotCaption": "A repair record marked Repaired: when the machine broke down, when it was fixed, how long that took, the fault found and what was done, plus the list of spare parts added or removed."
+    }
+   ]
+  },
+  {
+   "key": "epc",
+   "productName": "Qwik Projects",
+   "plainTagline": "Tracks the materials, machines, people and money on every long job",
+   "forWho": "Builders and fabrication firms running big site jobs that last months or years.",
+   "landingBlurb": "Qwik Projects keeps one file for each job: the materials, the machines, the people and the money. Everything is filed against the job it belongs to, so you can see what that job has cost at any moment.",
+   "introParas": [
+    "Long jobs go wrong in small ways. A load of steel arrives with no paperwork. A machine sits idle at the wrong site. A subcontractor bills for work you already paid for. Qwik Projects catches these. Every request, delivery note, work order and bill is filed against a job.",
+    "Site staff ask for what they need, book in deliveries, hand material to the gangs and log machine hours. The office approves the orders, bills the customer and runs the payroll. Both sides work on the same records. Nothing is typed twice, and nothing gets lost between them.",
+    "It is in daily use on jobs holding more than 450,000 attached files. Drawings, delivery notes, test reports, invoices and staff papers are all in there. You can search for any of them by the job they belong to."
+   ],
+   "specs": [
+    {
+     "label": "Runs on",
+     "value": "Your own server, or we host it"
+    },
+    {
+     "label": "How you use it",
+     "value": "In a web browser, nothing to install"
+    },
+    {
+     "label": "Record of changes",
+     "value": "Every change saved with a name and date"
+    }
+   ],
+   "features": [
+    {
+     "title": "Buying and receiving",
+     "summary": "The site asks for what it needs, the office approves it, and the delivery is booked in against that order.",
+     "points": [
+      "Site raises a request; the office turns it into an order.",
+      "Up to three named people approve before an order goes out.",
+      "The order form shows the last price paid on that job.",
+      "Book in deliveries with gate pass, delivery note, vehicle and driver.",
+      "Warns you if an earlier delivery of that material is still due."
+     ],
+     "shotCaption": "The purchase order form, with the three approval buttons along the top bar and the ordered material lines below."
+    },
+    {
+     "title": "Issuing and moving material",
+     "summary": "Follow every bag and bar from the store out to the gang, and from one site to another.",
+     "points": [
+      "Issue slips for material given to a subcontractor or a machine.",
+      "Return notes when unused material comes back to the store.",
+      "Debit notes to charge a supplier for short or damaged material.",
+      "Site-to-site transfers with transport document number and date received.",
+      "One running record per material per job, showing every movement."
+     ],
+     "shotCaption": "The stock record screen after picking a job and a material, listing the receipts and issues with the running balance."
+    },
+    {
+     "title": "Planning the work",
+     "summary": "Split the job into tasks, keep the drawings, and write down what actually happened on site each day.",
+     "points": [
+      "Tasks show estimated quantity, done today, done so far, still left.",
+      "Drawing list with revision numbers and the drawing file attached.",
+      "Daily labour count: skilled, semi-skilled, unskilled, on and off duty.",
+      "Concrete issued, recorded against a mix design and a batching plant."
+     ],
+     "shotCaption": "The daily labour form for one job, with the on-duty and off-duty tables filled in."
+    },
+    {
+     "title": "Work orders and subcontractors",
+     "summary": "Give work to a subcontractor on agreed terms, then pay only for what was measured and approved.",
+     "points": [
+      "Work orders for labour, labour plus material, or consultancy.",
+      "Terms and conditions ticked on, then printed with the order.",
+      "Advances recorded, then taken back automatically from later bills.",
+      "Bills deduct debit notes and material you gave that subcontractor.",
+      "Every change kept as a revision, with the name of who made it."
+     ],
+     "shotCaption": "A subcontractor work order open at the terms and conditions section, with its approval status shown at the top."
+    },
+    {
+     "title": "Billing the customer",
+     "summary": "Keep the priced list of work you agreed with the customer, measure what has been done, and raise the stage bill.",
+     "points": [
+      "Agreed rate and your own cost rate side by side.",
+      "Quantity and money billed so far against every item.",
+      "Stage bills with deductions: retention, tax at source, labour cess.",
+      "Two people approve before a bill leaves the office."
+     ],
+     "shotCaption": "The stage bill form, showing the deduction boxes on the left and the billed items underneath."
+    },
+    {
+     "title": "Machines and vehicles",
+     "summary": "Know where every machine is, how many hours it ran, and what renewal falls due next.",
+     "points": [
+      "List of owned and hired machines, computers and lab equipment.",
+      "Daily log: working hours, breakdown hours, opening and closing readings.",
+      "Issue, transfer, sale and theft recorded with dates and reasons.",
+      "Email reminders before insurance, fitness or road tax runs out.",
+      "Repair jobs with the parts and services used on each machine."
+     ],
+     "shotCaption": "The record for one machine, scrolled down to its issue history and transfer history tables."
+    },
+    {
+     "title": "Staff and pay",
+     "summary": "Keep employee records, monthly attendance and pay, and settle expense claims.",
+     "points": [
+      "Employee file with ID documents attached and full transfer history.",
+      "Monthly attendance: present, absent, holidays, leave left, days payable.",
+      "Pay structure with allowances, provident fund and state insurance numbers.",
+      "Loans, bonus and arrears, taken back from monthly pay.",
+      "Expense claims submitted, approved and marked as paid."
+     ],
+     "shotCaption": "An employee's pay structure screen, showing the allowance boxes and the change history list below them."
+    },
+    {
+     "title": "One screen per job",
+     "summary": "A single screen shows money in and money out for a job, and you decide who is allowed to open what.",
+     "points": [
+      "Money in and out by type: material, machines, subcontract, lab, salary.",
+      "Click any figure to open the records behind it.",
+      "672 permissions you can switch on or off per role.",
+      "People only see the jobs they are put on."
+     ],
+     "shotCaption": "The overview screen for a single job, with the income and cost sections opened out."
+    }
+   ],
+   "highlights": [
+    {
+     "stat": "450,000+",
+     "label": "files stored against jobs in a live system"
+    },
+    {
+     "stat": "672",
+     "label": "permissions you can switch on or off per role"
+    },
+    {
+     "stat": "30",
+     "label": "ready-made printed forms, from goods received note to pay slip"
+    }
+   ]
+  },
+  {
+   "key": "wfm",
+   "productName": "Qwik People",
+   "plainTagline": "Shifts, attendance, leave and payslips, all from one daily record",
+   "forWho": "Companies where staff work set shifts and pay depends on attendance.",
+   "landingBlurb": "Qwik People keeps the shift roster, clock-in, leave, payslips and a staff help desk in one place. Staff apply and check their own records, managers approve, and pay comes from the same daily attendance sheet.",
+   "introParas": [
+    "Qwik People is the day-to-day staff system for a company where people work shifts. It covers the roster, clocking in and out, time off, pay, hiring and joining. It also gives staff a help desk where they can report problems.",
+    "It works on one simple idea. Every person has one row for every day. That row knows the shift, and whether the day was a working day, a week off, a public holiday or leave. It also knows what time the person arrived and what time they left. Pay, the attendance sheet and every dashboard read that same row, so the numbers always agree.",
+    "Staff do their own part. They apply for leave, ask to swap a shift, fix a punch they forgot, and look at their own payslip. Managers approve. HR keeps a record of who did what and when."
+   ],
+   "specs": [
+    {
+     "label": "Runs on",
+     "value": "Your own server or ours"
+    },
+    {
+     "label": "Staff use it in",
+     "value": "A web browser, or a shared tablet at the door"
+    },
+    {
+     "label": "Payroll set up for",
+     "value": "India: PF, ESI, professional tax, income tax (TDS) and Form 16 Part B"
+    }
+   ],
+   "features": [
+    {
+     "title": "The month's shift roster",
+     "summary": "Set who works which shift on which day. Do a whole month in one go.",
+     "points": [
+      "Pick a department or a list of people, and a month.",
+      "Tick the weekdays that count as the week off.",
+      "Every person gets one row for every day.",
+      "Public holidays come from a holiday list you keep.",
+      "Staff can ask to swap a shift or week off."
+     ],
+     "shotCaption": "The shift-building screen with a department, a month and the weekend days ticked, next to the finished roster showing one line per person per day."
+    },
+    {
+     "title": "Clocking in and out",
+     "summary": "People check in with a photo of their face. The camera in front of them takes it.",
+     "points": [
+      "The camera counts down, then takes the photo itself.",
+      "The photo is matched against the person's profile picture.",
+      "Location is checked against the office, home or another site.",
+      "A shared tablet at the entrance works the same way.",
+      "Forgotten check-outs close automatically and are marked as such."
+     ],
+     "shotCaption": "The check-in camera counting down, with the face outline on screen and live hints such as move closer or look at the camera."
+    },
+    {
+     "title": "Booking time off",
+     "summary": "Staff apply for leave and the manager approves. The attendance sheet updates itself.",
+     "points": [
+      "Casual, sick or unpaid leave, full day or half day.",
+      "The days left are shown before applying.",
+      "Managers approve, or reject with a written reason.",
+      "Approved days show as leave on the attendance sheet.",
+      "Unused leave can be cashed in during an open window."
+     ],
+     "shotCaption": "A leave request showing the type of leave, the from and to dates, the half-day choice, and the Approve and Reject buttons at the top."
+    },
+    {
+     "title": "Fixing a wrong day",
+     "summary": "Someone forgets to punch, or works off-site all day. The day can be put right.",
+     "points": [
+      "Ask to fix a missed check-in or check-out.",
+      "Only three fixes per person each month.",
+      "Client visits and outside work go in as On Duty.",
+      "On Duty can be raised ahead of time.",
+      "Approval writes the attendance and clears the absent mark."
+     ],
+     "shotCaption": "The fix-a-day form showing the original shift times, with a new check-in and check-out typed in, waiting for the manager to approve."
+    },
+    {
+     "title": "Running payroll",
+     "summary": "Turn the month's attendance into payslips. Then send them out.",
+     "points": [
+      "Pick a month, then make slips for everyone at once.",
+      "Paid days, unpaid leave and approved expenses are pulled in.",
+      "Basic pay, allowances, PF, ESI, professional tax and income tax.",
+      "Two separate approvals before a slip is final.",
+      "Every slip prints as a PDF and emails to the person."
+     ],
+     "shotCaption": "The salary screen for a chosen month, with one line per person showing total working days, paid days and days to be paid, before the slips are made."
+    },
+    {
+     "title": "Everyone's own page",
+     "summary": "Each person sees their own pay, leave, attendance and shifts. It is all on one screen.",
+     "points": [
+      "Pay breakdown, leave left and attendance for the month.",
+      "The shift table for the month, day by day.",
+      "Reminders for unsigned policies and missing documents.",
+      "Managers see attendance for the whole company, with filters.",
+      "Opening someone else's page is written to a log."
+     ],
+     "shotCaption": "The staff page showing the summary tiles at the top, the attendance ring chart, and the leave balance rows for this month."
+    },
+    {
+     "title": "Hiring and joining",
+     "summary": "Take someone from application to first day. No paper, and no chasing people by email.",
+     "points": [
+      "All applications on one screen, sorted by stage.",
+      "Fill in and email a branded offer letter as a PDF.",
+      "The new joiner signs, uploads documents and enters bank details.",
+      "Their staff record and login are created for them.",
+      "A checklist tracks tasks and documents still to collect."
+     ],
+     "shotCaption": "The joining screen for a new starter, open on the personal details step, with the five-step progress bar across the top."
+    },
+    {
+     "title": "Staff help desk",
+     "summary": "Staff report a problem and a team picks it up. The handling is checked afterwards.",
+     "points": [
+      "Raise a ticket with a category, a priority and files.",
+      "Each category has an owner, so tickets reach someone.",
+      "New, In Progress, On Hold, Resolved or Cancelled.",
+      "Reviewers score handled tickets against 25 written checks.",
+      "A dashboard shows scores per person and who needs help."
+     ],
+     "shotCaption": "The quality dashboard with the score cards at the top, a table of scores per person, and a list of the people below the pass mark."
+    }
+   ],
+   "highlights": [
+    {
+     "stat": "25 checks",
+     "label": "scored on every help desk ticket review, out of 100 points"
+    },
+    {
+     "stat": "5 steps",
+     "label": "and a new starter has signed, uploaded and filled in everything before day one"
+    },
+    {
+     "stat": "Every hour",
+     "label": "how often people working from home are checked by default, and managers can change it"
+    }
+   ]
+  }
+ ],
+ "landing": {
+  "heroHeadline": "Business software for shops, factories, sites and staff",
+  "heroSub": "QwikTech builds five systems, each one for a different kind of business. Pick the one that looks like yours and see what it does.",
+  "sectionIntro": "Five products, each built for one kind of business — find yours below.",
+  "cards": [
+   {
+    "key": "rtl",
+    "name": "Qwik POS",
+    "field": "Shops and tills",
+    "blurb": "Till software for liquor, convenience and specialty shops. Staff scan, take the money and print the receipt, while stock, cash and sales figures keep themselves up to date.",
+    "forWho": "Liquor, convenience and specialty shops, from one till to several branches"
+   },
+   {
+    "key": "cpc",
+    "name": "Qwik Formulate",
+    "field": "Cosmetics manufacturing",
+    "blurb": "Runs a factory that mixes, fills and packs cosmetics under other companies' brand names. The order, the sign-offs, the buying, the machines, the shift record and batch tracing all sit in one place.",
+    "forWho": "Factories making cosmetics for other companies' brands"
+   },
+   {
+    "key": "pem",
+    "name": "Qwik Precision",
+    "field": "Precision parts workshops",
+    "blurb": "Runs a workshop that makes parts to somebody else's drawing. It follows each job from the first enquiry to the paperwork that ships with the finished parts.",
+    "forWho": "Workshops that cut, shape and finish parts to a customer's drawing"
+   },
+   {
+    "key": "epc",
+    "name": "Qwik Projects",
+    "field": "Construction and site work",
+    "blurb": "Keeps one file for each job: the materials, the machines, the people and the money. Everything is filed against the job it belongs to, so you can see what that job has cost at any moment.",
+    "forWho": "Builders and fabrication firms running site jobs that last months or years"
+   },
+   {
+    "key": "wfm",
+    "name": "Qwik People",
+    "field": "Staff, shifts and pay",
+    "blurb": "Keeps the shift roster, clock-in, leave, payslips and a staff help desk in one place. Staff apply and check their own records, managers approve, and pay comes from the same daily attendance sheet.",
+    "forWho": "Companies where staff work set shifts and pay depends on attendance"
+   }
+  ],
+  "enterprise": [
+   {
+    "title": "Each person sees only their own work",
+    "body": "You decide, role by role, what every person is allowed to open, change and approve."
+   },
+   {
+    "title": "Reports you can actually use",
+    "body": "Read a report on screen, open the same figures in Excel, or print it as a tidy PDF."
+   },
+   {
+    "title": "No special computers needed",
+    "body": "It opens in an ordinary web browser, so a laptop, a tablet or a phone all work."
+   },
+   {
+    "title": "A history on every record",
+    "body": "Each order, job or staff file keeps a record of who changed what and when, along with any notes."
+   },
+   {
+    "title": "Files kept where they belong",
+    "body": "Drawings, photos, certificates and supplier invoices attach to the record they relate to."
+   },
+   {
+    "title": "Backed up without you thinking about it",
+    "body": "Copies of your data are taken automatically to a schedule, so nothing rests on one machine."
+   }
+  ],
+  "ctaHeadline": "Not sure which one is yours?",
+  "ctaBody": "Tell us what your business does and we will show you the product that fits, on a call, using examples from your kind of work. Ask us anything, including what it would take to move across from what you use today."
+ },
+ "contact": {
+  "company": "QwikTech",
+  "site": "qwiktech.io",
+  "note": "Enterprise licensing and support",
+  "demoUrl": "/contactus",
+  "contactUrl": "/contactus"
+ }
+}
+</script>
+
+<div id="app"></div>
+
+<script id="app-src">
+(function () {
+  "use strict";
+
+  var DATA = JSON.parse(document.getElementById("content").textContent);
+  var app = document.getElementById("app");
+
+  /* ---------- state ---------- */
+  var SHOTS = {};          // slotId -> {src} (published) or {data} (local only)
+  var ART = null;          // artifact capability namespace, once resolved
+  var CAN_SAVE = false;    // becomes true after a successful publish, false on refusal
+  var EDITING = false;
+  var STATUS = {};         // slotId -> 'saved' | 'local' | 'saving' | 'error:<msg>'
+
+  /* ---------- tiny helpers ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function el(html) {
+    var t = document.createElement("template");
+    t.innerHTML = html.trim();
+    return t.content.firstElementChild;
+  }
+  function productByKey(k) {
+    for (var i = 0; i < DATA.products.length; i++) {
+      if (DATA.products[i].key === k) return DATA.products[i];
+    }
+    return null;
+  }
+
+  /* ---------- screenshot storage ---------- */
+  var LS_KEY = "qwiktech.shots.v1";
+
+  function loadLocal() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); }
+    catch (e) { return {}; }
+  }
+  function saveLocal(id, dataUrl) {
+    try {
+      var m = loadLocal();
+      m[id] = dataUrl;
+      localStorage.setItem(LS_KEY, JSON.stringify(m));
+      return true;
+    } catch (e) { return false; }
+  }
+  function dropLocal(id) {
+    try {
+      var m = loadLocal();
+      delete m[id];
+      localStorage.setItem(LS_KEY, JSON.stringify(m));
+    } catch (e) { /* storage unavailable — nothing to clean up */ }
+  }
+
+  function bootShots() {
+    // published shots first
+    return fetch("data/shots.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (published) {
+        SHOTS = published && typeof published === "object" ? published : {};
+        var local = loadLocal();
+        Object.keys(local).forEach(function (id) {
+          if (!SHOTS[id]) SHOTS[id] = { data: local[id] };
+        });
+      });
+  }
+
+  /* ---------- image compression ---------- */
+  function compress(file, maxW, quality) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, maxW / (img.naturalWidth || maxW));
+        var w = Math.max(1, Math.round((img.naturalWidth || maxW) * scale));
+        var h = Math.max(1, Math.round((img.naturalHeight || maxW) * scale));
+        var c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        var ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (blob) {
+          if (blob) return resolve({ blob: blob, type: "webp" });
+          c.toBlob(function (jpg) {
+            if (jpg) return resolve({ blob: jpg, type: "jpeg" });
+            reject(new Error("This browser could not process the image."));
+          }, "image/jpeg", 0.85);
+        }, "image/webp", quality);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("That file is not an image we can read."));
+      };
+      img.src = url;
+    });
+  }
+
+  function blobToDataUrl(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(fr.result); };
+      fr.onerror = function () { reject(new Error("Could not read the image.")); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  /* ---------- upload ---------- */
+  function setStatus(id, s) { STATUS[id] = s; paintBay(id); }
+
+  function handlePick(id, file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) {
+      setStatus(id, "error:Choose an image file (PNG or JPG).");
+      return;
+    }
+    setStatus(id, "saving");
+    compress(file, 1600, 0.86)
+      .then(function (out) {
+        var objUrl = URL.createObjectURL(out.blob);
+        SHOTS[id] = { data: objUrl, pending: true };
+        paintBay(id);
+        return persist(id, out);
+      })
+      .catch(function (err) {
+        setStatus(id, "error:" + (err && err.message ? err.message : "Upload failed."));
+      });
+  }
+
+  function persist(id, out) {
+    var path = "shots/" + id + "." + out.type;
+    if (!ART) return persistLocally(id, out);
+
+    var next = {};
+    Object.keys(SHOTS).forEach(function (k) {
+      if (SHOTS[k] && SHOTS[k].src) next[k] = { src: SHOTS[k].src };
+    });
+    next[id] = { src: path };
+
+    var files = {};
+    files["data/shots.json"] = JSON.stringify(next);
+    files[path] = out.blob;
+
+    return ART.publish(files).then(function () {
+      CAN_SAVE = true;
+      var keepPreview = SHOTS[id] && SHOTS[id].data;
+      SHOTS[id] = { src: path, data: keepPreview };
+      setStatus(id, "saved");
+    }).catch(function (err) {
+      var code = err && err.code;
+      if (code === "conflict") {
+        // another version won; the shell is reloading every view — say nothing more
+        setStatus(id, "error:Someone else saved first. Reloading.");
+        return;
+      }
+      if (code === "too_large") {
+        setStatus(id, "error:That image is too large even after shrinking.");
+        return;
+      }
+      if (code === "not_writer" || code === "not_granted" ||
+          code === "capability_disabled" || code === "not_declared") {
+        CAN_SAVE = false;
+        return persistLocally(id, out);
+      }
+      return persistLocally(id, out);
+    });
+  }
+
+  function persistLocally(id, out) {
+    return blobToDataUrl(out.blob).then(function (dataUrl) {
+      SHOTS[id] = { data: dataUrl };
+      var ok = saveLocal(id, dataUrl);
+      setStatus(id, ok ? "local" : "error:No room left in this browser's storage.");
+    });
+  }
+
+  function clearShot(id) {
+    delete SHOTS[id];
+    dropLocal(id);
+    delete STATUS[id];
+    paintBay(id);
+    if (!ART || !CAN_SAVE) return;
+    var next = {};
+    Object.keys(SHOTS).forEach(function (k) {
+      if (SHOTS[k] && SHOTS[k].src) next[k] = { src: SHOTS[k].src };
+    });
+    var files = {};
+    files["data/shots.json"] = JSON.stringify(next);
+    files["shots/" + id + ".webp"] = null;
+    files["shots/" + id + ".jpeg"] = null;
+    ART.publish(files).catch(function () { /* the picture is already gone from view */ });
+  }
+
+  /* ---------- bay rendering ---------- */
+  function bayHtml(slot) {
+    var rec = SHOTS[slot.id];
+    var src = rec ? (rec.data || rec.src) : null;
+    var st = STATUS[slot.id];
+    var chip = "";
+    if (st === "saving") chip = '<span class="chip">Saving…</span>';
+    else if (st === "saved") chip = '<span class="chip ok">Saved for everyone</span>';
+    else if (st === "local") chip = '<span class="chip warn">Saved on this device only</span>';
+    else if (st && st.indexOf("error:") === 0) chip = '<span class="chip warn">' + esc(st.slice(6)) + "</span>";
+
+    var tools =
+      '<div class="bay-tools">' +
+        '<span class="pickwrap"><button class="btn btn-tiny" type="button">' +
+          (src ? "Replace" : "Add screenshot") +
+        '</button><input type="file" accept="image/png,image/jpeg,image/webp" ' +
+          'data-slot="' + esc(slot.id) + '" aria-label="Upload screenshot for ' + esc(slot.caption) + '"></span>' +
+        (src ? '<button class="btn btn-tiny" type="button" data-clear="' + esc(slot.id) + '">Remove</button>' : "") +
+      "</div>";
+
+    if (src) {
+      return '<figure class="bay" data-bay="' + esc(slot.id) + '" style="margin:0">' +
+        chip +
+        '<img src="' + esc(src) + '" alt="' + esc(slot.caption) + '">' +
+        tools +
+      "</figure>";
+    }
+    return '<figure class="bay empty" data-bay="' + esc(slot.id) + '" style="margin:0">' +
+      chip +
+      '<div class="bay-inner">' +
+        '<span class="slot">' + esc(slot.id.toUpperCase()) + "</span>" +
+        '<span class="what">' + esc(slot.caption) + "</span>" +
+        '<span class="hint">No screenshot yet</span>' +
+      "</div>" +
+      tools +
+    "</figure>";
+  }
+
+  function paintBay(id) {
+    var node = document.querySelector('[data-bay="' + id + '"]');
+    if (!node) return;
+    var slot = node.__slot;
+    var fresh = el(bayHtml(slot));
+    fresh.__slot = slot;
+    node.replaceWith(fresh);
+  }
+
+  function hydrateBays(root) {
+    root.querySelectorAll("[data-bay]").forEach(function (node) {
+      var id = node.getAttribute("data-bay");
+      if (!node.__slot) node.__slot = findSlot(id);
+    });
+  }
+
+  var SLOT_INDEX = null;
+  function findSlot(id) {
+    if (!SLOT_INDEX) {
+      SLOT_INDEX = {};
+      DATA.products.forEach(function (p) {
+        p.features.forEach(function (f, i) {
+          var sid = p.key + "-" + String(i + 1);
+          SLOT_INDEX[sid] = { id: sid, caption: f.shotCaption };
+        });
+      });
+    }
+    return SLOT_INDEX[id] || { id: id, caption: "Screenshot" };
+  }
+
+  /* ---------- pages ---------- */
+  function topbar(active) {
+    return '' +
+      '<header class="topbar">' +
+        '<div class="wrap topbar-in">' +
+          '<a class="brand" href="#/"><span class="mark"></span>QwikTech</a>' +
+          '<nav class="navlinks">' +
+            '<a href="#/"' + (active === "home" ? ' class="on"' : "") + ">Products</a>" +
+            '<a href="#/#included">What you get</a>' +
+            '<a href="#/#contact">Contact</a>' +
+          "</nav>" +
+          '<label class="editswitch" title="Show the screenshot upload buttons">' +
+            '<input type="checkbox" id="editToggle"' + (EDITING ? " checked" : "") + ">" +
+            '<span class="track"></span><span>Edit shots</span>' +
+          "</label>" +
+          '<a class="btn btn-primary btn-sm" href="#/#contact">Request a demo</a>' +
+        "</div>" +
+      "</header>" +
+      '<div class="editbar"><div class="wrap editbar-in">' +
+        "<span><b>Screenshot mode is on.</b> Every picture box now has an " +
+        "<b>Add screenshot</b> button. Pictures are shrunk automatically and saved to the page.</span>" +
+      "</div></div>";
+  }
+
+  function ctaBlock() {
+    var c = DATA.landing;
+    return '' +
+      '<section class="section" id="contact"><div class="wrap">' +
+        '<div class="cta">' +
+          "<div>" +
+            '<p class="eyebrow">Next step</p>' +
+            "<h2>" + esc(c.ctaHeadline) + "</h2>" +
+            '<p class="lede">' + esc(c.ctaBody) + "</p>" +
+          "</div>" +
+          "<div>" +
+            '<div class="cta-actions">' +
+              '<a class="btn btn-primary" href="' + esc(DATA.contact.demoUrl) + '">Request a demo</a>' +
+              '<a class="btn btn-ghost" href="' + esc(DATA.contact.contactUrl) + '">Talk to our team</a>' +
+            "</div>" +
+            '<div class="cta-meta"><b>' + esc(DATA.contact.company) + "</b><br>" +
+              esc(DATA.contact.site) + "<br>" + esc(DATA.contact.note) + "</div>" +
+          "</div>" +
+        "</div>" +
+      "</div></section>";
+  }
+
+  function footer() {
+    var links = DATA.products.map(function (p) {
+      return '<a href="#/p/' + esc(p.key) + '">' + esc(p.key.toUpperCase()) + "</a>";
+    }).join("");
+    return '<footer class="foot"><div class="wrap foot-in">' +
+      "<span>&copy; QwikTech. Business software for people who make and sell things.</span>" +
+      '<div class="foot-codes">' + links + "</div>" +
+    "</div></footer>";
+  }
+
+  function renderHome() {
+    var L = DATA.landing;
+    var cards = L.cards.map(function (c) {
+      return '<a class="card" href="#/p/' + esc(c.key) + '">' +
+        '<div class="top"><span class="code">' + esc(c.key.toUpperCase()) + "</span>" +
+          '<span class="badge">Enterprise</span></div>' +
+        "<h3>" + esc(c.name) + "</h3>" +
+        '<p class="field">' + esc(c.field) + "</p>" +
+        "<p>" + esc(c.blurb) + "</p>" +
+        '<div class="who">' + esc(c.forWho) + "</div>" +
+        '<div class="go">See what it does <span aria-hidden="true">&rarr;</span></div>' +
+      "</a>";
+    }).join("");
+
+    var ent = L.enterprise.map(function (e, i) {
+      var n = i + 1;
+      return '<div class="ent-cell"><span class="code">' + (n < 10 ? "0" + n : n) + "</span>" +
+        "<h4>" + esc(e.title) + "</h4><p>" + esc(e.body) + "</p></div>";
+    }).join("");
+
+    return topbar("home") +
+      "<main>" +
+        '<section class="hero"><div class="wrap">' +
+          '<p class="eyebrow">Business software from QwikTech</p>' +
+          "<h1>" + esc(L.heroHeadline) + "</h1>" +
+          '<p class="lede">' + esc(L.heroSub) + "</p>" +
+          '<div class="hero-cta">' +
+            '<a class="btn btn-primary" href="#products">See the products</a>' +
+            '<a class="btn btn-ghost" href="#/#contact">Request a demo</a>' +
+          "</div>" +
+        "</div></section>" +
+
+        '<section class="section" id="products"><div class="wrap">' +
+          '<div class="section-head">' +
+            "<div><p class=\"eyebrow\">Five products</p><h2>Pick the one that matches your business</h2></div>" +
+            '<p class="lede">' + esc(L.sectionIntro) + "</p>" +
+          "</div>" +
+          '<div class="cards">' + cards + "</div>" +
+        "</div></section>" +
+
+        '<section class="section" id="included" style="background:var(--surface);border-block:1px solid var(--rule);">' +
+          '<div class="wrap">' +
+            '<div class="section-head">' +
+              "<div><p class=\"eyebrow\">In every product</p><h2>What you get, whichever one you choose</h2></div>" +
+              '<p class="lede">The work each product does is different. How it is set up, kept safe and supported is the same.</p>' +
+            "</div>" +
+            '<div class="ent">' + ent + "</div>" +
+          "</div>" +
+        "</section>" +
+        ctaBlock() +
+      "</main>" + footer();
+  }
+
+  function renderProduct(p) {
+    var specs = p.specs.map(function (s) {
+      return '<dl class="spec"><dt>' + esc(s.label) + "</dt><dd>" + esc(s.value) + "</dd></dl>";
+    }).join("");
+
+    var intro = p.introParas.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("");
+
+    var feats = p.features.map(function (f, i) {
+      var sid = p.key + "-" + String(i + 1);
+      var bullets = f.points.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("");
+      return '<section class="feat">' +
+        '<div class="feat-copy">' +
+          "<h3>" + esc(f.title) + "</h3>" +
+          '<p class="summary">' + esc(f.summary) + "</p>" +
+          "<ul>" + bullets + "</ul>" +
+        "</div>" +
+        bayHtml({ id: sid, caption: f.shotCaption }) +
+      "</section>";
+    }).join("");
+
+    var others = DATA.products.filter(function (q) { return q.key !== p.key; })
+      .map(function (q) {
+        return '<a href="#/p/' + esc(q.key) + '"><b>' + esc(q.productName) + "</b>" +
+          "<span>" + esc(q.forWho) + "</span></a>";
+      }).join("");
+
+    var figures = (p.highlights || []).map(function (h) {
+      return '<div class="figure"><b>' + esc(h.stat) + "</b><span>" + esc(h.label) + "</span></div>";
+    }).join("");
+
+    return topbar("product") +
+      "<main>" +
+        '<section class="phead"><div class="wrap">' +
+          '<a class="back" href="#/"><span aria-hidden="true">&larr;</span> All products</a>' +
+          '<div class="top"><span class="code">' + esc(p.key.toUpperCase()) + "</span>" +
+            '<span class="badge">Enterprise</span></div>' +
+          "<h1>" + esc(p.productName) + "</h1>" +
+          '<p class="field">' + esc(p.plainTagline) + "</p>" +
+          '<div class="specs">' + specs + "</div>" +
+          '<div class="pintro">' +
+            '<div class="intro">' + intro + "</div>" +
+            (figures ? '<div class="figures">' + figures + "</div>" : "") +
+          "</div>" +
+        "</div></section>" +
+
+        '<section class="section" style="padding-top:0"><div class="wrap">' +
+          '<div class="feats">' + feats + "</div>" +
+        "</div></section>" +
+
+        '<section class="section" style="background:var(--surface);border-block:1px solid var(--rule);">' +
+          '<div class="wrap">' +
+            '<div class="section-head" style="border-bottom:0;margin-bottom:20px;padding-bottom:0">' +
+              "<div><p class=\"eyebrow\">Also from QwikTech</p><h2>Other products</h2></div>" +
+              '<p class="lede">Each one is built for a different kind of business.</p>' +
+            "</div>" +
+            '<div class="more">' + others + "</div>" +
+          "</div>" +
+        "</section>" +
+        ctaBlock() +
+      "</main>" + footer();
+  }
+
+  function render404() {
+    return topbar("") + '<main><section class="hero"><div class="wrap">' +
+      "<h1>That page has moved.</h1>" +
+      '<p class="lede">Go back to the product list and pick from there.</p>' +
+      '<div class="hero-cta"><a class="btn btn-primary" href="#/">All products</a></div>' +
+    "</div></section></main>" + footer();
+  }
+
+  /* ---------- router ---------- */
+  var CURRENT = null;   // the page path currently rendered
+
+  // "#/p/rtl"      -> page /p/rtl, no anchor
+  // "#/#contact"   -> page /, anchor contact
+  // "#products"    -> stay on this page, anchor products
+  function parseHash() {
+    var raw = location.hash.replace(/^#/, "");
+    if (!raw) return { path: "/", anchor: "" };
+    if (raw.charAt(0) !== "/") return { path: CURRENT || "/", anchor: raw };
+    var i = raw.indexOf("#");
+    if (i > -1) return { path: raw.slice(0, i), anchor: raw.slice(i + 1) };
+    return { path: raw, anchor: "" };
+  }
+
+  function route() {
+    var r = parseHash();
+    var rendered = false;
+
+    if (r.path !== CURRENT) {
+      var html, title;
+      var m = r.path.match(/^\/p\/([a-z0-9-]+)/i);
+      if (m) {
+        var p = productByKey(m[1]);
+        if (p) { html = renderProduct(p); title = p.productName + " — QwikTech"; }
+        else { html = render404(); title = "QwikTech"; }
+      } else {
+        html = renderHome();
+        title = "QwikTech Enterprise Platforms";
+      }
+
+      app.innerHTML = html;
+      document.title = title;
+      hydrateBays(app);
+      document.body.classList.toggle("editing", EDITING);
+      CURRENT = r.path;
+      rendered = true;
+    }
+
+    if (r.anchor) {
+      var target = document.getElementById(r.anchor);
+      if (target) {
+        // A fresh render needs an instant jump; an anchor on the page the
+        // visitor is already reading can glide.
+        target.scrollIntoView({ behavior: rendered ? "auto" : "smooth", block: "start" });
+        return;
+      }
+    }
+    if (!rendered) return;   // same page, unknown anchor — leave the scroll alone
+    // Jump, never animate. Called twice on purpose: the browser re-anchors the
+    // scroll position after it lays the replaced content out, which undoes a
+    // scroll made in the same frame.
+    toTop();
+    requestAnimationFrame(toTop);
+  }
+
+  function toTop() {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.matches && t.matches('input[type="file"][data-slot]')) {
+      handlePick(t.getAttribute("data-slot"), t.files && t.files[0]);
+      t.value = "";
+      return;
+    }
+    if (t && t.id === "editToggle") {
+      EDITING = !!t.checked;
+      document.body.classList.toggle("editing", EDITING);
+      try { sessionStorage.setItem("qwiktech.editing", EDITING ? "1" : "0"); } catch (err) { /* fine */ }
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-clear]");
+    if (b) { e.preventDefault(); clearShot(b.getAttribute("data-clear")); }
+  });
+
+  window.addEventListener("hashchange", route);
+
+  /* ---------- boot ---------- */
+  if (window.history && "scrollRestoration" in window.history) {
+    try { window.history.scrollRestoration = "manual"; } catch (e) { /* not allowed here */ }
+  }
+
+  try { EDITING = sessionStorage.getItem("qwiktech.editing") === "1"; } catch (e) { EDITING = false; }
+
+  bootShots().then(route);
+
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("artifact").then(function (ns) {
+      ART = ns || null;
+      CAN_SAVE = !!ns;
+    }).catch(function () { ART = null; CAN_SAVE = false; });
+  }
+})();
+</script>

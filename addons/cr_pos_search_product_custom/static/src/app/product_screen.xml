@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="POSTheme" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[contains(@t-attf-class, 'product-list')]" position="replace">
+            <div t-elif="productsToDisplay.length != 0 and pos.session._has_available_products" t-attf-class="product-list {{this.pos.productListViewMode}} overflow-y-auto px-2 {{ searchWord ? 'pt-2 pb-2 h-50' : 'auto-hide' }}">
+                    <ProductCard
+                        t-if="searchWord"
+                        t-foreach="productsToDisplay" t-as="product" t-key="product.id"
+                        productId="product.id"
+                        product="product"
+                        class="pos.productViewMode"
+                        name="getProductName(product)"
+                        color="product.pos_categ_ids?.at(-1)?.color"
+                        imageUrl="pos.config.show_product_images and this.getProductImage(product)"
+                        onClick.bind="() => this.addProductToOrder(product)"
+                        productInfo="true"
+                        productCartQty="this.state.quantityByProductTmplId[product.raw.product_tmpl_id]"
+                        onProductInfoClick.bind="() => this.onProductInfoClick(product)" />
+            </div>
+        </xpath>
+    </t>
+</templates>

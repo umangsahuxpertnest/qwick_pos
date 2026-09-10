@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//home/umnag/workspace/odoo18/addons/point_of_sale/static/src/app/models/**)",
+      "Bash(node --check addons/cr_pos_packging_price/static/src/overrides/models/pos_order_line.js)",
+      "Bash(echo \"js check exit: $?\")",
+      "Bash(python3 -c \"import xml.etree.ElementTree as ET; ET.parse\\('addons/cr_pos_packging_price/data/decimal_precision_data.xml'\\)\")",
+      "Bash(python3 -c \"import ast; ast.parse\\(open\\('addons/cr_pos_packging_price/__manifest__.py'\\).read\\(\\)\\)\")",
+      "Bash(find /home/umnag/workspace/odoo18/addons/point_of_sale/static/src -name \"orderline*.xml\" | head -5)",
+      "Read(//home/umnag/workspace/odoo18/addons/point_of_sale/static/src/**)",
+      "Bash(node --check addons/pos_numpad_show_hide/static/src/js/pos_numpad.js)",
+      "Bash(python3 -c \"import xml.etree.ElementTree as ET; ET.parse\\('addons/pos_numpad_show_hide/static/src/xml/pos.xml'\\)\")",
+      "Bash(docker compose *)",
+      "Bash(grep -vE 'template|postgres|^\\\\s*$')",
+      "Bash(cat > *)",
+      "Bash(echo \"exit=$?\")",
+      "Bash(python3 -)",
+      "Bash(cd /home/umnag/docker/docker_pos_new_live/addons/bi_pos_discount *)"
+    ],
+    "additionalDirectories": [
+      "/tmp",
+      "/home/umnag/docker/docker_pos_new_live/addons"
+    ]
+  }
+}

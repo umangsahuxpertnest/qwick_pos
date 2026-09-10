@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!--
+        Point of Sale > Reporting used to hold eleven entries from five
+        modules. The four folders below group them by what the report is
+        about, so a cashier looking for yesterday's takings has one obvious
+        path instead of a flat list with two similarly named folders in it.
+
+        These four menuitems are the only menus this module owns. Everything
+        after them is a write on a record another module created: only name,
+        parent_id and sequence change, never the action.
+    -->
+
+    <menuitem id="menu_pos_reports_sales"
+              name="Sales"
+              parent="pos_report_generator.top_pos_menu"
+              sequence="10"/>
+
+    <menuitem id="menu_pos_reports_sessions"
+              name="Sessions"
+              parent="pos_report_generator.top_pos_menu"
+              sequence="20"/>
+
+    <menuitem id="menu_pos_reports_voids"
+              name="Voids"
+              parent="pos_report_generator.top_pos_menu"
+              sequence="30"/>
+
+    <menuitem id="menu_pos_reports_finance"
+              name="Finance &amp; Stock"
+              parent="pos_report_generator.top_pos_menu"
+              sequence="40"/>
+
+    <!-- ============================================================ -->
+    <!-- Sales                                                        -->
+    <!-- ============================================================ -->
+
+    <!--
+        Two modules ship a daily sales screen. This one is the wizard from
+        advanced_pos_reports: two date fields and a Print button, which is
+        the one a cashier can use without training, so it keeps the plain
+        name. The richer screen below it keeps its action untouched and is
+        renamed so the two are told apart rather than one being hidden.
+    -->
+    <record id="advanced_pos_reports.pos_sale_daily_menu" model="ir.ui.menu">
+        <field name="name">Daily Sales</field>
+        <field name="parent_id" ref="menu_pos_reports_sales"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="pos_report_generator.pos_daily_sales_report" model="ir.ui.menu">
+        <field name="name">Daily Sales (Detailed)</field>
+        <field name="parent_id" ref="menu_pos_reports_sales"/>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="pos_report_generator.pos_report_hourly_report" model="ir.ui.menu">
+        <field name="name">Hourly Sales</field>
+        <field name="parent_id" ref="menu_pos_reports_sales"/>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="pos_report_generator.pos_report_monthly_weakly_report" model="ir.ui.menu">
+        <field name="name">Monthly &amp; Weekly Movement</field>
+        <field name="parent_id" ref="menu_pos_reports_sales"/>
+        <field name="sequence">40</field>
+    </record>
+
+    <record id="advanced_pos_reports.pos_sale_top_selling_menu" model="ir.ui.menu">
+        <field name="name">Top Selling</field>
+        <field name="parent_id" ref="menu_pos_reports_sales"/>
+        <field name="sequence">50</field>
+    </record>
+
+    <record id="pos_report_generator.sale_profit_report_menu" model="ir.ui.menu">
+        <field name="name">Sale Profit</field>
+        <field name="parent_id" ref="menu_pos_reports_sales"/>
+        <field name="sequence">60</field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Sessions                                                     -->
+    <!-- ============================================================ -->
+
+    <!--
+        Four session reports used to sit at two different levels of the
+        Reporting menu, three of them with "Session Report" in the name.
+        Grouping them makes the difference between them the thing you read.
+    -->
+    <record id="advanced_pos_reports.pos_sale_ongoing_menu" model="ir.ui.menu">
+        <field name="name">Ongoing Sessions</field>
+        <field name="parent_id" ref="menu_pos_reports_sessions"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="bi_pos_closed_session_reports.close_session_report_1" model="ir.ui.menu">
+        <field name="name">Posted Sessions</field>
+        <field name="parent_id" ref="menu_pos_reports_sessions"/>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="pos_report_generator.pos_daily_activity_report" model="ir.ui.menu">
+        <field name="name">Daily Activity</field>
+        <field name="parent_id" ref="menu_pos_reports_sessions"/>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="bi_pos_closed_session_reports.pos_session_report" model="ir.ui.menu">
+        <field name="name">Session Report by Email</field>
+        <field name="parent_id" ref="menu_pos_reports_sessions"/>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Voids                                                        -->
+    <!-- ============================================================ -->
+
+    <record id="cr_pos_packging_price.cr_removed_orderline_item_menu" model="ir.ui.menu">
+        <field name="name">Void Items</field>
+        <field name="parent_id" ref="menu_pos_reports_voids"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="cr_pos_packging_price.menu_pos_order_line_cancel" model="ir.ui.menu">
+        <field name="name">Void Sales</field>
+        <field name="parent_id" ref="menu_pos_reports_voids"/>
+        <field name="sequence">20</field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Finance & Stock                                              -->
+    <!-- ============================================================ -->
+
+    <!--
+        "Journel Report" is a misspelling in pos_report_generator's own XML.
+        Correcting it here rather than in that module keeps the vendor file
+        untouched, and the correction survives an upgrade of that module -
+        Odoo does not rewrite the name of a menu that already exists.
+    -->
+    <record id="pos_report_generator.pos_report_sub_menu" model="ir.ui.menu">
+        <field name="name">Journal Report</field>
+        <field name="parent_id" ref="menu_pos_reports_finance"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="pos_report_generator.pos_report_tax_report" model="ir.ui.menu">
+        <field name="name">Monthly Tax</field>
+        <field name="parent_id" ref="menu_pos_reports_finance"/>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="pos_report_generator.pos_report_vendor_report" model="ir.ui.menu">
+        <field name="name">Vendor Purchase</field>
+        <field name="parent_id" ref="menu_pos_reports_finance"/>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="pos_report_generator.inventory_report_menu" model="ir.ui.menu">
+        <field name="name">Inventory</field>
+        <field name="parent_id" ref="menu_pos_reports_finance"/>
+        <field name="sequence">40</field>
+    </record>
+
+</odoo>

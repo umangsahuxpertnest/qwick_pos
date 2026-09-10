@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Override the default PartnerList template -->
+    <t t-name="point_of_sale.PartnerList" t-inherit="point_of_sale.PartnerList" t-inherit-mode="extension">
+        <xpath expr="//tbody" position="replace">
+            <tbody>
+                <!-- Add a condition to filter partners -->
+                <t t-foreach="getPartners()" t-as="partner" t-key="partner.id">
+                    <!-- Only display partners that are not linked to any user (pure customers) -->
+                    <!-- <t t-if="!partner.user_ids"> -->
+                    <!-- <t t-log="partner" />
+                    <t t-if="partner.email">
+                    <tr>
+                        <td>  <t t-esc="partner.customer_rank" /> </td>
+                    </tr>
+                    </t> -->
+                    <t t-if="partner.customer_rank > 0">
+                        <PartnerLine
+                            close="props.close"
+                            partner="partner"
+                            isSelected="props.partner?.id === partner.id"
+                            isBalanceDisplayed="isBalanceDisplayed"
+                            onClickEdit.bind="(p) => this.editPartner(p)"
+                            onClickUnselect.bind="() => this.clickPartner()"
+                            onClickOrders.bind="(p) => this.goToOrders(p)"
+                            onClickPartner.bind="clickPartner"/>
+                    </t>
+                </t>
+            </tbody>
+        </xpath>
+    </t>
+
+     <t t-name="ControlButtonsLoggerTemplate"/>
+
+    
+
+</templates>

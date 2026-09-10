@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="group_l4l_top_report" model="res.groups">
+        <field name="name">Top Report</field>
+        <field name="category_id" ref="base.module_category_usability"/>
+    </record>
+</odoo>

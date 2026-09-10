@@ -1,0 +1,170 @@
+<?xml version="1.0"?>
+<templates>
+	<t t-name="product_reserve_unreserve_pos.ProductUnreservedDialog">
+		<style>
+			/* Styling for the dialog and elements */
+			.product-dialog {
+			padding: 20px;
+			background-color: #fff;
+			border-radius: 10px;
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+			}
+			
+			.styled-table {
+			width: 100%;
+			border-collapse: collapse;
+			margin-top: 20px;
+			font-size: 14px;
+			text-align: left;
+			border-radius: 5px 5px 0 0;
+			overflow: hidden;
+			}
+			
+			.styled-table thead tr {
+			background-color: #3f51b5;
+			color: #ffffff;
+			text-align: left;
+			font-weight: bold;
+			}
+			
+			.styled-table th,
+			.styled-table td {
+			padding: 12px 15px;
+			border: 1px solid #ddd;
+			}
+			
+			.styled-table tbody tr {
+			border-bottom: 1px solid #ddd;
+			}
+			
+			.styled-table tbody tr:nth-of-type(even) {
+			background-color: #f3f3f3;
+			}
+			
+			.styled-table tbody tr:hover {
+			background-color: #f1f1f1;
+			}
+			
+			.edit-input {
+			width: 60px;
+			padding: 5px;
+			font-size: 12px;
+			border: 1px solid #ddd;
+			border-radius: 3px;
+			}
+			
+			.btn-update {
+			background-color: #4caf50;
+			color: white;
+			font-size: 12px;
+			border: none;
+			padding: 5px 10px;
+			border-radius: 3px;
+			cursor: pointer;
+			}
+			
+			.btn-close {
+			background-color: #f44336;
+			color: white;
+			font-size: 14px;
+			border: none;
+			padding: 10px 20px;
+			border-radius: 5px;
+			cursor: pointer;
+			}
+			
+			.invalid-input {
+			border: 2px solid red;
+			background-color: #ffe6e6;
+			}
+		</style>
+		<Dialog title="props.title" size="'xl'">
+			<div class="product-dialog">
+				<div class="field" style="margin-bottom: 20px;">
+					<!-- Customer Dropdown -->
+					<label for="customer-select">Filter by Customer:</label>
+					<select
+							id="customer-select"
+							t-model="state.selectedCustomer"
+							t-on-change="onCustomerChange"
+							style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;"
+					>
+						<option value="">All Customers</option> <!-- Default option for no filtering -->
+						<t t-foreach="props.customerList" t-as="customer" t-key="customer.id">
+							<option t-att-value="customer.id">
+								<t t-esc="customer.partner_name"/> <!-- Use customer.partner_name here -->
+							</option>
+						</t>
+					</select>
+				</div>
+				
+				<!-- Search Input -->
+				<div class="field" style="margin-bottom: 20px;">
+					<label for="search-query">Search:</label>
+					<input
+							id="search-query"
+							type="text"
+							placeholder="Search by customer or product name..."
+							t-model="state.searchQuery"
+							t-on-input="onSearch"
+							style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;"
+					/>
+				</div>
+				
+				<!-- Table -->
+				<table class="o_table styled-table">
+					<thead>
+						<tr>
+							<th>Customer</th>
+							<th>Product</th>
+							<th>Qty</th>
+							<th>Edit</th>
+							<th>Created At</th>
+							<th>Updated At</th>
+						</tr>
+					</thead>
+					<tbody>
+						<t t-foreach="state.filteredEntries" t-as="entry" t-key="entry.id">
+							<t t-if="entry.reserver_qty != 0">
+								
+								<tr>
+									<td>
+										<t t-esc="entry.partner_name or 'N/A'"/>
+									</td>
+									<td>
+										<t t-esc="entry.product_name"/>
+									</td>
+									<td>
+										<t t-esc="entry.reserver_qty"/>
+									</td>
+									<td>
+										<input
+												type="number"
+												t-model="entry.edit_qty"
+												class="o_input edit-input"
+												t-att-class="entry.is_invalid ? 'edit-input invalid-input' : 'edit-input'"
+												min="0"
+												t-on-input="(event) => this.onInputChange(entry, event)"
+										/>
+									</td>
+									<td>
+										<t t-esc="entry.create_date"/>
+									</td>
+									<td>
+										<t t-esc="entry.write_date"/>
+									</td>
+								
+								</tr>
+							</t>
+						</t>
+					</tbody>
+				</table>
+			
+			</div>
+			<t t-set-slot="footer">
+				<button t-on-click="closeDialog" class="btn btn-secondary">Close</button>
+				<button t-on-click="applyAll" class="btn btn-success">Apply All</button>
+			</t>
+		</Dialog>
+	</t>
+</templates>

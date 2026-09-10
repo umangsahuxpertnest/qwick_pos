@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- <record id="base.main_company" model="res.company">
+        <field name="favicon" type="image/x-icon" file="/hn_utility/static/img/qwik.ico"/>
+    </record> -->
+
+    <!-- <template id="hn_utility_layout" inherit_id="website.layout" name="hn_utility layout" priority="17">
+        <xpath expr="//head/link[@rel='shortcut icon']" position="replace">
+            <link rel="shortcut icon" href="/hn_utility_web/static/src/img/qwik.ico" type="image/x-icon"/>
+        </xpath>
+    </template> -->
+
+    <template id="favicon_icon" inherit_id="web.layout" name="Web layout">
+        <xpath expr="//head/link[@rel='shortcut icon']" position="attributes">
+            <attribute
+                name="t-att-href"
+            >'/hn_utility/static/img/qwik.ico'</attribute>
+        </xpath>
+    </template>
+
+    <template id="custom_point_of_sale_index" inherit_id="point_of_sale.index">
+        <xpath expr="//title" position="replace">
+            <title>Qwik POS</title>
+        </xpath>
+        <xpath expr="//title" position="after">
+            <link rel="icon" type="image/x-icon" href="/hn_utility/static/img/qwik.ico"/>
+            <link rel="shortcut icon" type="image/x-icon" href="/hn_utility/static/img/qwik.ico"/>
+        </xpath>
+    </template>
+
+   
+
+     <!-- <template id="custom_brand_promotion" inherit_id="web.frontend_layout" name="Brand Promotion">
+        <xpath expr="//div[@class='o_brand_promotion']" position="replace">
+            <div class="custom_branding">
+                <span>QWIK</span>
+            </div>
+        </xpath>
+    </template> -->
+
+    <!-- <template id="replace_powered_by_name" name="PoweredBy Name" inherit_id="brand_promotion">
+        <!- <xpath expr="//div[hasclass('o_brand_promotion')]" position="replace"> ->
+        <xpath expr="//div[contains(@class, 'o_brand_promotion')]" position="replace">
+            <div class="o_brand_promotion">
+                Powered by 
+                <a target="_blank" href="https://qwik.com">QWIK</a>
+                And 
+                <a target="_blank" href="https://hexanest.com">Hexanest Private Limited</a>
+            </div>
+        </xpath>
+    </template> -->
+
+    <template id="custom_copyright_name" name="Copyright Name" inherit_id="web.frontend_layout">
+        <xpath expr="//span[hasclass('o_footer_copyright_name')]" position="replace">
+            <span class="o_footer_copyright_name me-2">Copyright &amp;copy;
+	            <!-- <span class="copyright_name_before" contenteditable="true">2009-2024 </span> -->
+	            <span class="copyright_name_before"><t t-esc="datetime.datetime.now().year"/> </span>
+                
+                <span t-field="res_company.name" itemprop="name"/>
+	            <span class="copyright_name_after"></span>
+            </span>
+        </xpath>
+    </template>
+
+    <data>
+     <template id="custom_brand_promotion" inherit_id="web.brand_promotion">
+        <xpath expr="//div[@class='o_brand_promotion']" position="replace">
+            <div class="o_brand_promotion">
+                Powered by 
+                <a target="_blank" href="#">QWIK</a>
+                and 
+                <a target="_blank" href="https://hexanest.com">Hexanest Private Limited</a>
+            </div>
+        </xpath>
+    </template>
+    
+
+     <!-- <template id="custom_navbar" inherit_id="navbar" name="Navbar">
+        <xpath expr="//nav" position="replace">
+            <nav>
+            
+            </nav>
+        </xpath>
+    </template> -->
+
+    <!-- <template id="custom_login_layout" inherit_id="web.login_layout" name="Website Login Layout" priority="20">
+        <xpath expr="t" position="replace">
+            <t t-call="website.layout">
+                
+                <div class="oe_website_login_container" t-out="0"/>
+            </t>
+        </xpath>
+    </template> -->
+
+    <!-- The two logo injections that used to live here (company logo above the
+         form, Qwik POS logo below it) are superseded by the login redesign in
+         views/login_templates.xml, which places both logos itself. -->
+
+    <template id="custom_header_visibility_standard" inherit_id="website.layout" name="Header Visibility Standard">
+        <xpath expr="//header" position="replace">
+            <!-- <attribute name="t-attf-class" add="o_header_standard" separator=" "/> -->
+        </xpath>
+    </template>
+
+  
+
+     <!-- <template id="custom_brand_promotion_secondary" inherit_id="web.brand_promotion">
+        <xpath expr="//span[hasclass('o_footer_copyright_name')]" position="replace">
+            <span class="o_footer_copyright_name me-2">
+                Powered by 
+                <a target="_blank" href="#">QWIK</a>
+                and 
+                <a target="_blank" href="https://hexanest.com">Hexanest Private Limited</a>
+            </span>
+        </xpath>
+    </template> -->
+
+     <!-- <template id="remove_header" inherit_id="website.layout">
+        <xpath expr="//header[@id='header']" position="replace">
+            <header id="header" class="oe_structure oe_structure_solo" t-ignore="true" t-if="not no_footer">
+            </header>
+        </xpath>
+    </template> -->
+
+     <template id="remove_footer" inherit_id="website.layout">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="oe_structure oe_structure_solo" t-ignore="true" t-if="not no_footer">
+            </div>
+        </xpath>
+    </template>
+
+    <!-- <div t-if="!ui.isSmall" class="pos-centerheader d-flex justify-content-center overflow-hidden">
+        <img class="pos-logo pos-logo mw-100" height="42" t-on-click="() => debug.toggleWidget()" src="/web/static/img/logo.png" alt="Logo" />
+    </div> -->
+
+    <!-- Inherit and extend the point_of_sale.Navbar template -->
+    <!-- <template id="custom_pos_navbar" inherit_id="point_of_sale.Navbar">
+        <xpath expr="//div[@class='pos-centerheader']" position="replace">
+            <img class="pos-logo mw-100" height="42" src="/hn_utility/static/img/qwik.ico" alt="Qwik Logo"/>
+        </xpath>
+    </template> -->
+    <!-- <template id="custom_pos_navbar" inherit_id="point_of_sale.navbar">
+        <xpath expr="//div[@class='pos-centerheader']" position="replace">
+            <div t-if="!ui.isSmall" class="pos-centerheader d-flex justify-content-center overflow-hidden">
+                <img class="pos-logo mw-100" height="42" src="/hn_utility/static/img/qwik.ico" alt="Qwik Logo"/>
+            </div>
+        </xpath>
+    </template> -->
+
+     <!-- <template id="brand_promotion" name="Brand Promotion">
+            <div class="o_brand_promotion">
+                Powered by 
+                <a target="_blank" href="https://qwik.com">QWIK</a>
+                And 
+                <a target="_blank" href="https://hexanest.com">Hexanest Private Limited</a>
+            </div>
+    </template> -->
+    </data>
+</odoo>

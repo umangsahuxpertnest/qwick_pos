@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="display_pricelist_inherit_product_template_form_view" model="ir.ui.view">
+            <field name="name">display.product.price.inherit.product.template.common.form</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_only_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="inside">
+                    <page string="Price Configuration" invisible="'_name' == 'product.product'">
+                        <div>
+                            <group>
+                                <field name="tarifa" context="{'product_temp_id':id}"/>
+                            </group>
+                            <group>
+                                <field name="current_price"/>
+                            </group>
+                            <group>
+                                <field name="price_calculation_type"/>
+                            </group>
+                            <group invisible="price_calculation_type != 'fixed'">
+                                <field name="fixed_price_amount"/>
+                            </group>
+                            <group invisible="price_calculation_type != 'percentage'">
+                                <label for="discounted_price_amount" string="Discount"/>
+                                <div class="o_row">
+                                    <field name="discounted_price_amount"/>
+                                    <span>%</span>
+                                </div>
+                            </group>
+                            <group invisible="price_calculation_type != 'formula'">
+                                <field name="based_on_formula"/>
+                                <field name="base_pricelist_id" invisible="based_on_formula != 'pricelist'"/>
+                                <label for="discounted_price_amount" string="Discount"/>
+                                <div class="o_row">
+                                    <field name="discounted_price_amount"/>
+                                    <span>%</span>
+                                </div>
+                                <field name="extra_fee_formula"/>
+                                <field name="rounding_formula"/>
+                                <label string="Margins" for="min_margin_formula"/>
+                                <div>
+                                    <field name="min_margin_formula"
+                                        string="Min. Margin"
+                                        class="oe_inline"
+                                        nolabel="1"
+                                        options="{'field_digits': True}"/>
+                                    <i class="fa fa-long-arrow-right mx-2 oe_edit_only" aria-label="Arrow icon" title="Arrow"/>
+                                    <field name="max_margin_formula"
+                                        string="Max. Margin"
+                                        class="oe_inline"
+                                        nolabel="1"
+                                        options="{'field_digits': True}"/>
+                                </div>
+                            </group>
+                            <div>
+                                <button string="Change Price" type="object" name="change_price" context="{'product_temp_id': id}"/>
+                            </div>
+                        </div>
+                        <field name="rrm_pricelist_ids">
+                            <list>
+                                <field name="pricelist_id"/>
+                                <field name="price"/>
+                                <field name="product_tmpl_id"/>
+                                <field name="price_type"/>
+                                <field name="discount"/>
+                                <field name="min_qty"/>
+                                <field name="date_start"/>
+                                <field name="base_pricelist_id"/>
+                                <field name="base"/>
+                                <field name="price_discount"/>
+                                <field name="price_round"/>
+                                <field name="price_surcharge"/>
+                                <field name="price_min_margin"/>
+                            </list>
+                        </field>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
+
+
+

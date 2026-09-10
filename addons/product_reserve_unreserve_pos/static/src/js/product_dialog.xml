@@ -1,0 +1,200 @@
+<?xml version="1.0"?>
+<templates>
+	<t t-name="product_reserve_unreserve_pos.CustomDialog">
+		<Dialog>
+			<style>
+				/* Add your styles here */
+				/* Dialog body styling */
+				.dialog-body {
+				padding: 20px;
+				font-family: Arial, sans-serif;
+				font-size: 14px;
+				line-height: 1.6;
+				color: #333;
+				background-color: #f9f9f9;
+				border-radius: 10px;
+				}
+				
+				/* Field styling */
+				.field {
+				margin-bottom: 15px;
+				}
+				
+				.field label {
+				display: block;
+				font-weight: bold;
+				margin-bottom: 5px;
+				color: #555;
+				}
+				
+				.field select,
+				.field input {
+				width: 100%;
+				padding: 8px;
+				font-size: 14px;
+				border: 1px solid #ddd;
+				border-radius: 5px;
+				box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+				}
+				
+				.field select:focus,
+				.field input:focus {
+				outline: none;
+				border-color: #3f51b5;
+				box-shadow: 0 0 5px rgba(63, 81, 181, 0.5);
+				}
+				
+				/* Buttons styling */
+				.btn-primary {
+				background-color: #3f51b5;
+				color: white;
+				border: none;
+				padding: 10px 20px;
+				font-size: 14px;
+				border-radius: 5px;
+				cursor: pointer;
+				transition: background-color 0.3s ease;
+				}
+				
+				.btn-primary:hover {
+				background-color: #2c3e9d;
+				}
+				
+				.btn-secondary {
+				background-color: #f44336;
+				color: white;
+				border: none;
+				padding: 10px 20px;
+				font-size: 14px;
+				border-radius: 5px;
+				cursor: pointer;
+				transition: background-color 0.3s ease;
+				}
+				
+				.btn-secondary:hover {
+				background-color: #d32f2f;
+				}
+				
+				/* Responsive styling */
+				@media (max-width: 768px) {
+				.dialog-body {
+				font-size: 12px;
+				}
+				
+				.btn-primary,
+				.btn-secondary {
+				font-size: 12px;
+				padding: 8px 16px;
+				}
+				}
+			</style>
+			<t t-set="title" t-value="props.title"/>
+			<div class="dialog-body">
+				<p>
+					<t t-esc="props.body"/>
+				</p>
+				  <t t-if="state.lastReservedRecord">
+        <div class="field">
+            <p>
+                Last Reserved Date : <t t-esc="state.lastReservedRecord.create_date or 'N/A'"/>
+            </p>
+        </div>
+    </t>
+ 
+				<div class="field" style="position: relative;">
+    <label for="customer-search">Search Customer:</label>
+    <div style="display: flex; align-items: center;">
+        <input
+            id="customer-search"
+            type="text"
+            placeholder="Search for a customer..."
+            t-on-input="onSearchCustomer"
+            t-att-value="state.customerSearchQuery"
+            style="flex-grow: 1; padding-right: 30px;"
+        />
+        <button
+            type="button"
+            t-on-click="clearCustomerSearch"
+            style="margin-left: 10px; background: none; border: none; cursor: pointer; color: #555;"
+            title="Clear"
+        >
+            ✕
+        </button>
+    </div>
+</div>
+
+<div class="field">
+    <label for="customer-select">Select Customer:</label>
+    <select
+        id="customer-select"
+        t-on-change="onCustomerChange"
+        t-att-value="state.selectedCustomer"
+    >
+        <t t-foreach="state.filteredCustomerList" t-as="customer" t-key="customer.id">
+            <option t-att-value="customer.id">
+                <t t-esc="customer.name"/>
+            </option>
+        </t>
+    </select>
+</div>
+
+				<!-- Product Selection with Search -->
+				<div class="field" style="position: relative;">
+					<label for="product-search">Search Product:</label>
+					<div style="display: flex; align-items: center;">
+						<input
+								id="product-search"
+								type="text"
+								placeholder="Search for a product..."
+								t-on-input="onSearchProduct"
+								t-att-value="state.productSearchQuery"
+								style="flex-grow: 1; padding-right: 30px;"
+						/>
+						<button
+								type="button"
+								t-on-click="clearSearch"
+								style="margin-left: 10px; background: none; border: none; cursor: pointer; color: #555;"
+								title="Clear"
+						>
+							✕
+						</button>
+					</div>
+				</div>
+				
+				<div class="field">
+					<label for="product-select">Select Product:</label>
+					<select
+							id="product-select"
+							t-on-change="onProductChange"
+							t-att-value="state.selectedProduct"
+					>
+						<t t-foreach="state.filteredProductList" t-as="product" t-key="product.id">
+							<option t-att-value="product.id">
+								<t t-esc="product.display_name"/>
+							</option>
+						</t>
+					</select>
+				</div>
+				
+				<!-- Customer Selection -->
+			
+				<!-- Reserve Quantity -->
+				<div class="field">
+					<label for="reserve-qty">Reserve Quantity:</label>
+					<input
+							id="reserve-qty"
+							type="number"
+							min="0"
+							t-on-change="onQtyChange"
+							t-att-value="state.reservedQty"
+					/>
+				</div>
+			</div>
+			
+			<t t-set-slot="footer">
+				<button t-on-click="confirmAction" class="btn btn-primary">Confirm</button>
+				<button t-on-click="closeDialog" class="btn btn-secondary">Cancel</button>
+			</t>
+		</Dialog>
+	</t>
+</templates>

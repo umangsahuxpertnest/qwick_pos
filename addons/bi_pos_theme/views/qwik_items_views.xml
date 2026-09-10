@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Views used *only* by the Qwik Items picker (the "Qwik Item" control
+        button on the POS product screen, see
+        static/src/product_screen/qwik_items_button.js).
+
+        Both records are standalone (no inherit_id) and carry priority 99 so
+        they can never win as the default list/form for product.product /
+        product.template anywhere in the backend - the picker asks for them by
+        id and nothing else ever loads them.
+
+        Why a dedicated list instead of the stock one: SelectCreateDialog was
+        embedding `product.product_product_tree_view`, which by the time stock,
+        point_of_sale and the custom addons have all inherited it carries nine
+        columns (variant values, cost twice, forecasted...). On a counter
+        screen that squeezed the product name down to "ALIZE RE...", which is
+        the one column a cashier actually reads.
+    -->
+
+    <record id="qwik_items_product_list_view" model="ir.ui.view">
+        <field name="name">product.product.qwik.items.list</field>
+        <field name="model">product.product</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <!--
+                Read-only on purpose: this list only picks products, it never
+                edits them (multi_edit on the stock view meant a mistyped tap
+                could write a price from the POS).
+            -->
+            <list string="Qwik Items" create="false" edit="false" delete="false"
+                  import="false" export_xlsx="false" sample="0">
+                <!-- Drives `invisible` on On Hand, never shown itself. -->
+                <field name="is_storable" column_invisible="True"/>
+
+                <!--
+                    Fixed px widths on everything except the name: the column
+                    width hook treats `width="..."` as min AND max, so whatever
+                    is left over goes to the product name, which is what makes
+                    it render in full (helped by the wrapping rule in
+                    scss/qwikpos_theme.scss).
+                -->
+                <field name="default_code" string="Item Code" width="130px" optional="show" readonly="1"/>
+                <field name="name" string="Product" readonly="1"/>
+                <field name="barcode" string="Barcode" width="150px" optional="hide" readonly="1"/>
+                <field name="lst_price" string="Price" width="120px"/>
+                <field name="standard_price" string="Cost" width="120px" optional="show"/>
+                <field name="qty_available" string="On Hand" width="110px"
+                       invisible="not is_storable" optional="show"
+                       decoration-danger="qty_available &lt; 0"
+                       decoration-bf="1"
+                       groups="stock.group_stock_user"/>
+                <field name="uom_id" string="Unit" width="100px" optional="hide"
+                       groups="uom.group_uom" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!--
+        The form behind the picker's "New Item" button.
+
+        It is a product.template form, not product.product: template.create()
+        is the only entry point that runs _create_variant_ids() and then copies
+        the related fields (barcode, default_code, standard_price...) onto the
+        new variant. Creating a product.product directly leaves a variant
+        hanging off a template that was never given those values.
+
+        Kept to what a cashier can answer standing at the counter. Everything
+        else (routes, packaging, vendors, accounting) keeps its default and is
+        edited from the backend Product Master page.
+    -->
+    <record id="qwik_item_product_form_view" model="ir.ui.view">
+        <field name="name">product.template.qwik.item.form</field>
+        <field name="model">product.template</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="New Qwik Item" class="qwik-item-form">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Product Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. JACK DANIELS 750 ML" required="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="default_code" string="Item Code"/>
+                            <field name="barcode"/>
+                            <!--
+                                The picker's domain is
+                                categ_id.qwik_items OR pos_categ_ids.qwik_items,
+                                so a product created here only shows up in the
+                                list if it lands in a flagged category. Making
+                                this required, with the domain restricted to
+                                flagged categories, is what guarantees that -
+                                without it every item created from the POS would
+                                silently vanish from the list it was created in.
+                            -->
+                            <field name="pos_categ_ids" string="Qwik Category"
+                                   widget="many2many_tags" required="1"
+                                   domain="[('qwik_items', '=', True)]"
+                                   options="{'no_create': True}"/>
+                            <field name="categ_id" string="Product Category"/>
+                        </group>
+                        <group string="Pricing &amp; Stock">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="cost_currency_id" invisible="1"/>
+                            <field name="list_price" string="Sales Price" widget="monetary"/>
+                            <field name="standard_price" string="Cost" widget="monetary"/>
+                            <field name="taxes_id" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="is_storable" string="Track Inventory"/>
+                        </group>
+                    </group>
+                    <!--
+                        Carried so they end up in the create payload with the
+                        defaults the picker passes in its context - a product
+                        that is not available_in_pos + sale_ok cannot be sold
+                        and would not match the picker's domain either.
+                        product_variant_id is read back after the save to know
+                        which variant to drop on the order.
+                    -->
+                    <field name="sale_ok" invisible="1"/>
+                    <field name="available_in_pos" invisible="1"/>
+                    <field name="product_variant_id" invisible="1"/>
+                    <!--
+                        hn_utility makes list_price a stored compute of
+                        standard_price x cost_markup_percentage, skipped only
+                        when is_manual_price is set. Its onchange sets that flag
+                        when a price is typed - but only if Cost is already
+                        non-zero, and on this form it usually is not. Without
+                        the flag the compute runs on create, sees cost 0, and
+                        stores 0.00 over the price the cashier just typed. The
+                        picker's context defaults it to True: on this form the
+                        price is always hand-entered, which is exactly what the
+                        flag means.
+                    -->
+                    <field name="is_manual_price" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

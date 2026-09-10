@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="product_reserve_unreserve_pos.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='props.showRemainingButtons']/div" position="inside">
+            <button t-att-class="buttonClass" id="product_reserve_buttton" t-on-click="onclick_product_reserve_button">
+                <img src="../product_reserve_unreserve_pos/static/src/description/reserved.png"
+             style="height:22px;margin-right: 0.7em !important;"/>
+                <i role="img" aria-label="Reserve Product" title="Reserve Product" /> Reserve Product
+            </button>
+            <button t-att-class="buttonClass" id="product_unreserved_buttton" t-on-click="onclick_product_unreserved_button">
+                <i class="fa fa-window-close me-1" role="img" aria-label="Unreserved Product" title="Unreserved Product" /> Unreserved Product
+            </button>
+        </xpath>
+    </t>
+</templates>
+

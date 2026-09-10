@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_utility_wizard,utility.wizard,model_utility_wizard,,1,1,1,1
+access_update_vendor_wizard,update.vendor.wizard,model_update_vendor_wizard,,1,1,1,1
+access_vendor_history,vendor.history,model_vendor_history,,1,1,1,1
+
+
+
+

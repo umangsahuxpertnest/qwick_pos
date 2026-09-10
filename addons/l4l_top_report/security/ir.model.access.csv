@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_leap_top_report_wizard_all,access.leap.top.report.wizard.all,model_leap_top_report_wizard,group_l4l_top_report,1,1,1,1

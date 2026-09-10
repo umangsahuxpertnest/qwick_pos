@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.mrp</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='purchase_setting_container']" position="inside">
+                <setting id="product_mrp_history" company_dependent="1" help="Show purchase cost price history on product">
+                    <field name="group_cost_price_history"/>
+                    <div class="content-group" invisible="not group_cost_price_history">
+                        <div class="row mt16">
+                            <label for="record_limit" class="col-lg-4 o_light_label"/>
+                            <field name="record_limit" required="group_cost_price_history"/>
+                        </div>
+                        <div class="row mt16">
+                            <label for="based_on" class="col-lg-4 o_light_label"/>
+                            <field name="based_on" required="group_cost_price_history"/>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

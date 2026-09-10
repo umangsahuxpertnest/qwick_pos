@@ -1,0 +1,6 @@
+/* Hide qty-controls only when printing */
+@media print {
+    .qty-controls {
+        display: none !important;
+    }
+}

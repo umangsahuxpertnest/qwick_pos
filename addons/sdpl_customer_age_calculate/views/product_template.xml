@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<odoo>
+    <record id="sdpl_product_template_case_size" model="ir.ui.view">
+        <field name="name">sdpl_product_template_case_size</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='barcode']" position="after">
+                <field name="case_size" 
+                invisible="1"
+                />
+                <!-- Add new fields here -->
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

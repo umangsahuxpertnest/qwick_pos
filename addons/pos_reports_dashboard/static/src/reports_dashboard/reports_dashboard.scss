@@ -1,0 +1,432 @@
+// Reports dashboard.
+//
+// Scoped under `.o_rd_app` so the palette cannot leak into the rest of the
+// backend. The tokens deliberately mirror the Product Master page so the two
+// back-office pages read as one product.
+
+.o_rd_app {
+    --rd-primary: #08805F;
+    --rd-primary-50: #EFFBF7;
+    --rd-primary-100: #D6F5EA;
+    --rd-primary-200: #A9EBD5;
+
+    --rd-bg: #F6F7F9;
+    --rd-surface: #FFFFFF;
+    --rd-border: #ECEEF2;
+    --rd-border-strong: #E1E4EA;
+    --rd-divider: #F0F1F4;
+    --rd-text: #0F1728;
+    --rd-muted: #667085;
+    --rd-subtle: #98A2B3;
+
+    --rd-green: #067647;
+    --rd-green-bg: #ECFDF3;
+    --rd-red: #B42318;
+    --rd-red-bg: #FEF3F2;
+
+    --rd-shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+    --rd-shadow-md: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+
+    --rd-r-sm: 8px;
+    --rd-r-md: 12px;
+    --rd-r-pill: 999px;
+
+    position: relative;
+    height: 100%;
+    overflow: auto;
+    background: var(--rd-bg);
+    color: var(--rd-text);
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: -.006em;
+
+    .num { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+    .muted { color: var(--rd-muted); }
+    .strong { font-weight: 600; }
+    .r { text-align: right; }
+
+    .o_rd_icon { width: 18px; height: 18px; flex: none; }
+
+    .o_rd_loading {
+        padding: 24px;
+        color: var(--rd-subtle);
+        font-size: 13px;
+    }
+
+    // -- Filter bar -------------------------------------------------------
+    .o_rd_topbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        min-height: 56px;
+        padding: 10px 24px;
+        background: var(--rd-surface);
+        border-bottom: 1px solid var(--rd-border);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+    }
+
+    .o_rd_title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -.02em;
+        white-space: nowrap;
+
+        .o_rd_icon { color: var(--rd-primary); width: 19px; height: 19px; }
+    }
+
+    .o_rd_presets {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .o_rd_chip {
+        height: 30px;
+        padding: 0 12px;
+        border: 1px solid var(--rd-border-strong);
+        border-radius: var(--rd-r-pill);
+        background: var(--rd-surface);
+        color: var(--rd-muted);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover { background: var(--rd-bg); color: var(--rd-text); }
+
+        &.active {
+            background: var(--rd-primary-50);
+            border-color: var(--rd-primary-200);
+            color: var(--rd-primary);
+        }
+    }
+
+    .o_rd_topright {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .o_rd_field {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 10px;
+        background: var(--rd-bg);
+        border: 1px solid var(--rd-border);
+        border-radius: var(--rd-r-sm);
+
+        &:focus-within {
+            background: #fff;
+            border-color: var(--rd-primary-200);
+            box-shadow: 0 0 0 4px var(--rd-primary-50);
+        }
+
+        label {
+            margin: 0;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--rd-subtle);
+        }
+
+        .sep { color: var(--rd-subtle); }
+
+        input,
+        select {
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--rd-text);
+            font-size: 13px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            padding: 0;
+        }
+    }
+
+    .o_rd_iconbtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--rd-border-strong);
+        border-radius: var(--rd-r-sm);
+        background: var(--rd-surface);
+        color: var(--rd-muted);
+        cursor: pointer;
+
+        &:hover { background: var(--rd-bg); color: var(--rd-text); }
+    }
+
+    // -- Body -------------------------------------------------------------
+    .o_rd_content {
+        padding: 20px 24px 32px;
+        transition: opacity .12s ease;
+
+        &.o_rd_busy { opacity: .45; pointer-events: none; }
+    }
+
+    .o_rd_error {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding: 12px 14px;
+        background: var(--rd-red-bg);
+        border: 1px solid #FECDCA;
+        border-radius: var(--rd-r-md);
+        color: var(--rd-red);
+        font-size: 13px;
+    }
+
+    // -- Summary strip ----------------------------------------------------
+    .o_rd_kpis {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .o_rd_kpi {
+        padding: 14px 16px;
+        background: var(--rd-surface);
+        border: 1px solid var(--rd-border);
+        border-radius: var(--rd-r-md);
+        box-shadow: var(--rd-shadow-sm);
+
+        .lbl {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--rd-muted);
+
+            .o_rd_icon { width: 15px; height: 15px; color: var(--rd-subtle); }
+        }
+
+        .val {
+            margin-top: 6px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -.025em;
+        }
+
+        .sub {
+            margin-top: 2px;
+            font-size: 12px;
+            color: var(--rd-subtle);
+        }
+    }
+
+    // -- Report cards -----------------------------------------------------
+    .o_rd_grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+    }
+
+    .o_rd_card {
+        background: var(--rd-surface);
+        border: 1px solid var(--rd-border);
+        border-radius: var(--rd-r-md);
+        box-shadow: var(--rd-shadow-md);
+        overflow: hidden;
+
+        > header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--rd-divider);
+
+            > .o_rd_icon { color: var(--rd-primary); width: 19px; height: 19px; }
+        }
+    }
+
+    .o_rd_cardtitle {
+        min-width: 0;
+
+        h3 {
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: 700;
+            letter-spacing: -.015em;
+        }
+
+        .scope {
+            display: block;
+            font-size: 11.5px;
+            color: var(--rd-subtle);
+        }
+    }
+
+    .o_rd_cardtools {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        select {
+            height: 28px;
+            padding: 0 6px;
+            border: 1px solid var(--rd-border-strong);
+            border-radius: var(--rd-r-sm);
+            background: var(--rd-surface);
+            color: var(--rd-muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+    }
+
+    .o_rd_toggle {
+        display: inline-flex;
+        padding: 2px;
+        background: var(--rd-bg);
+        border: 1px solid var(--rd-border);
+        border-radius: var(--rd-r-sm);
+
+        button {
+            height: 24px;
+            padding: 0 10px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--rd-muted);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+
+            &.active {
+                background: var(--rd-surface);
+                color: var(--rd-primary);
+                box-shadow: var(--rd-shadow-sm);
+            }
+        }
+    }
+
+    // -- Tables -----------------------------------------------------------
+    .o_rd_tbl_wrap {
+        max-height: 420px;
+        overflow: auto;
+    }
+
+    .o_rd_tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            padding: 9px 16px;
+            background: var(--rd-surface);
+            border-bottom: 1px solid var(--rd-border);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--rd-subtle);
+            white-space: nowrap;
+
+            .yr {
+                display: block;
+                text-transform: none;
+                letter-spacing: 0;
+                font-weight: 600;
+                color: var(--rd-muted);
+                font-variant-numeric: tabular-nums;
+            }
+        }
+
+        tbody td {
+            position: relative;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--rd-divider);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover td { background: var(--rd-bg); }
+
+        tbody tr.click { cursor: pointer; }
+
+        tbody tr.o_rd_current td { background: var(--rd-primary-50); }
+    }
+
+    // Share-of-peak bar behind the hour label. Painted under the text rather
+    // than in a column of its own so the table stays four columns wide.
+    .o_rd_bar {
+        position: absolute;
+        left: 0;
+        top: 4px;
+        bottom: 4px;
+        background: var(--rd-primary-100);
+        border-radius: 0 4px 4px 0;
+        opacity: .7;
+        z-index: 0;
+    }
+
+    // The label has to climb back on top of its own bar.
+    .o_rd_bar + span { position: relative; z-index: 1; }
+
+    .o_rd_tag {
+        margin-left: 8px;
+        padding: 1px 7px;
+        border-radius: var(--rd-r-pill);
+        background: var(--rd-primary-100);
+        color: var(--rd-primary);
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+    }
+
+    .o_rd_trend {
+        display: inline-block;
+        min-width: 74px;
+        padding: 2px 8px;
+        border-radius: var(--rd-r-pill);
+        font-weight: 700;
+        font-size: 12px;
+        text-align: right;
+
+        &.up { background: var(--rd-green-bg); color: var(--rd-green); }
+        &.down { background: var(--rd-red-bg); color: var(--rd-red); }
+        &.flat { background: var(--rd-bg); color: var(--rd-subtle); }
+    }
+
+    .o_rd_empty {
+        padding: 28px 16px !important;
+        text-align: center;
+        color: var(--rd-subtle);
+        font-size: 13px;
+    }
+
+    // -- Narrow screens ---------------------------------------------------
+    @media (max-width: 1180px) {
+        .o_rd_kpis { grid-template-columns: repeat(2, 1fr); }
+        .o_rd_grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+        .o_rd_topbar { padding: 10px 14px; }
+        .o_rd_content { padding: 14px; }
+        .o_rd_kpis { grid-template-columns: 1fr; }
+        .o_rd_topright { margin-left: 0; }
+    }
+}

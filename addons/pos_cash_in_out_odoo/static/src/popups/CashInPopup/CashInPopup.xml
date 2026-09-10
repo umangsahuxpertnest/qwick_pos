@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_cash_in_out_odoo.CashInPopup">
+        <Dialog title="'Put Money In (Cash In)'" size="'md'">
+            <div class="mb-3 row">
+                <label for="bi_amount" class="col-sm-2 col-form-label fw-bold fs-4 ">Amount</label>
+                <div class="col-sm-10">
+                  <input type="text"  class="form-control" placeholder="Enter The Amount"  t-model="state.amount" id="bi_amount"/>
+                </div>
+              </div>
+              <div class="mb-3 row">
+                <label for="bi_reason" class="col-sm-2 col-form-label fw-bold fs-4 ">Reason:</label>
+                <div class="col-sm-10">
+                  <textarea t-model="state.reason" placeholder="Enter The Reason...."  class="form-control" id="bi_reason"/>
+                </div>
+              </div>
+              <div class="mb-3 row">
+                <span id="error1" class="text-center text-danger fw-bold fs-4 d-none" t-ref="error1">
+                    Please enter amount to withdraw
+                </span>
+              </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="this.props.close">Cancel</button>
+                <button class="btn btn-primary " t-on-click="()=>this.CashInClick()">Put Money In</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+   <t t-name="xp_pos_order_reservation.ControlButtons"
+      t-inherit="point_of_sale.ControlButtons"
+      t-inherit-mode="extension">
+
+      <xpath expr="//t[@t-if='props.showRemainingButtons']/div/OrderlineNoteButton" position="after">
+          <button type="button" class="button" t-on-click="reserveOrder">
+              <span>Reserve Order</span>
+          </button>
+      </xpath>
+   </t>
+</templates>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- <t t-name="pw_pos_item_count.OrderWidget" t-inherit="point_of_sale.OrderWidget" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('order-summary')]" position="replace">
+            <div t-if="props.total or props.tax" class="order-summary w-100 py-2 px-3 bg-100 text-end fw-bolder fs-2 lh-sm">
+                <div class='line' style="position: absolute;" t-if="pos.config.pw_allow_product_cost and show_cost">
+                    <t t-set="_productCost" t-value="getProductCost"/>
+                    <b style="background-color: bisque;padding: 10px;font-size: 15px;">Product Cost: <span t-esc="_productCost"/></b>
+                </div>
+                Total:
+                <span t-esc="props.total" class="total"/>
+                <div t-if="props.tax" class="fs-6 text-muted subentry">
+                    Taxes: <span t-esc="props.tax" class="tax"/>
+                </div>
+            </div>
+        </xpath>
+    </t> -->
+    <t t-name="pw_pos_item_count.OrderWidget" t-inherit="point_of_sale.OrderWidget" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('order-summary')]" position="after">
+            <div t-if="(props.total or props.tax) and showCost" class="order-summary d-flex flex-column gap-1 px-3 py-2 fw-bolder lh-sm">
+                <t t-set="_productCost" t-value="getProductCost"/>
+                <div t-if="showCost" style="padding: 5px 0px 5px 0px;">
+                    <t t-set="_productCost" t-value="getProductCost"/>
+                    <b style="background-color: bisque;padding: 10px;font-size: 15px;">Product Cost: <span t-esc="_productCost"/></b>
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>

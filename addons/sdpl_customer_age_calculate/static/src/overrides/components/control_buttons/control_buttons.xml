@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- <t t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='props.showRemainingButtons']" position="after">
+            <t t-if="pos.config.enable_customer_age">
+          <button id="check_age_button" class="check_age_button btn btn-light btn-lg flex-shrink-0 ms-auto" t-on-click="display_cal_age">
+        <img src="../sdpl_customer_age_calculate/static/src/image/1694755433709.png"
+             style="height:22px;margin-right: 0.7em !important;"/>
+        <span>Check Age</span>
+    </button>
+            </t>
+            <t t-else="">
+            </t>
+
+        </xpath>
+    </t> -->
+
+
+    <!-- <t t-inherit="point_of_sale.ActionpadWidget" t-inherit-mode="extension" owl="1">
+        <xpath expr="//button[hasclass('pay')]" position="before">
+              <button id="check_at_case_button" class="check_at_case_button control-button m-1 p-2" t-on-click="pos.display_at_case">
+                <i class="fa fa-money" aria-hidden="true"></i>
+               <span>At Case</span>
+            </button>
+        </xpath>
+    </t> -->
+    <t t-name="pos_sale.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='props.showRemainingButtons']/div" position="inside">
+            <button t-att-class="buttonClass" id="check_at_case_button" t-on-click="display_at_case">
+                <i class="fa fa-money me-1" role="img" aria-label="At Case" title="Set Sale Order" /> At Case
+            </button>
+            <button t-att-class="buttonClass" t-on-click="display_cal_age">
+                <img src="../sdpl_customer_age_calculate/static/src/image/1694755433709.png"
+             style="height:22px;margin-right: 0.7em !important;"/> Check Age
+            </button>
+        </xpath>
+    </t>
+</templates>
+

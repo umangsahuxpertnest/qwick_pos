@@ -1,0 +1,59 @@
+<!-- views/pos_config_views.xml -->
+<odoo>
+    <data>
+        <record id="view_pos_config_product_category_form" model="ir.ui.view">
+            <field name="name">product.category.form</field>
+            <field name="model">product.category</field>
+            <field name="inherit_id" ref="product.product_category_form_view"/>
+                        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='parent_id']" position="after">
+                <field name="qwik_items"/>
+            </xpath>
+                        </field>
+        </record>
+        <record id="view_pos_config_pos_category_form" model="ir.ui.view">
+            <field name="name">pos.category.form</field>
+            <field name="model">pos.category</field>
+            <field name="inherit_id" ref="point_of_sale.product_pos_category_form_view"/>
+                        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='parent_id']" position="after">
+                <field name="qwik_items"/>
+            </xpath>
+                        </field>
+        </record>
+
+
+        <record id="view_pos_config_form_inherit_ui_label_csv" model="ir.ui.view">
+            <field name="name">pos.config.form.ui.label.csv</field>
+            <field name="model">pos.config</field>
+            <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+            <field name="arch" type="xml">
+                <!-- <xpath expr="//group[@name='iface']" position="after"> -->
+                <xpath expr="//setting[@id='other_devices']" position="after">
+
+                    <notebook>
+
+                        <page string="UI Button Settings">
+                            <field name="button_mapping_ids">
+                                <list editable="bottom" delete="0">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="original_name"/>
+                                    <field name="updated_name"/>
+                                    <!--                                <field name="color"/>-->
+                                    <field name="color_name"/>
+                                    <field name="logo" invisible="0"/>
+
+                                    <field name="hide_button"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

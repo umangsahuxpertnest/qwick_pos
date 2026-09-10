@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <t t-name="OrderlineNoteButton" t-inherit="point_of_sale.OrderlineNoteButton" t-inherit-mode="extension">
+        <xpath expr="//button" position="attributes">
+            <attribute name="t-if">false</attribute>
+        </xpath>
+
+    </t>
+</odoo> 

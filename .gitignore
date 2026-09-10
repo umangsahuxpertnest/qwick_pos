@@ -1,0 +1,42 @@
+# --- Live Postgres data volume (never commit; also root-owned) ---
+db/
+
+# --- Python build artifacts ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+venv/
+.venv/
+
+# --- Editor / OS ---
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Odoo runtime ---
+*.log
+sessions/
+filestore/
+
+# --- Large binaries: exceed GitHub's 100 MB/file limit ---
+# Windows cash-drawer / print agent builds and their archives.
+# Build these from source instead of committing them.
+EXE for printout/
+EXE for printout.zip
+*.exe
+*.rar
+*.msi
+*.dll
+
+# --- Local backups ---
+*.bak-*
+
+# --- Secrets: real config with live master password (see odoo.conf.example) ---
+config/odoo.conf
+
+# --- Internal infra runbooks: live host IPs, SSH/pem paths, incident detail ---
+SAAS_SERVER_SETUP.md
+INCIDENT-2026-08-23.md

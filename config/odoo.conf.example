@@ -1,0 +1,7 @@
+[options]
+addons_path = /mnt/extra-addons
+admin_passwd = CHANGE_ME_SET_A_STRONG_MASTER_PASSWORD
+db_port = 5432
+xmlrpc_port = 2222
+db_user = odoo
+db_password = odoo

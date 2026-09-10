@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Template for Monthly report -->
+<templates>
+    <t t-name="MonthlyReport">
+        <!-- <div class="" t-ref="root-MonthlyReport" style="overflow-y: scroll;height:840px"> -->
+        <div class="" t-ref="root-MonthlyReport" style="overflow-y: scroll;height:-webkit-fill-available">
+            <div>
+                <center>
+                    <h1 style="margin: 20px;">Monthly Weekly Movement Report</h1>
+                </center>
+            </div>
+            <div class="container mt-4" style="overflow:auto; max-height: 900px;">
+                <div class="search-filters row mb-3 p-3 border rounded bg-light">
+                    <div class="col-md-2">
+                        <label class="" for="date_from">Start Date
+                            :
+                        </label>
+                        <div class="input-group date"
+                            data-target-input="nearest">
+                            <input type="date" name="date_from"
+                                class="form-control date_from datetimepicker-input"
+                                data-target="#date_from" t-att-name="prefix"
+                                id="date_from" />
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="" for="date_to">End Date :
+                        </label>
+                        <div class="input-group date"
+                            data-target-input="nearest">
+                            <input type="date" name="date_to"
+                                class="form-control date_to datetimepicker-input"
+                                data-target="#date_to" t-att-name="prefix" id="date_to" />
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="view-type">View By:</label>
+                        <select t-ref="viewType" id="view-type" class="view-selector form-select">
+                            <option value="week">Week</option>
+                            <option value="month">Month</option>
+                        </select>
+                    </div>
+                   
+
+                    <div class="report_print row" style="padding-top:5px">
+                        <div class="col-md-2 col-2">
+                            <button type="button" class="btn btn-primary" id="pdf"
+                                t-on-click="print_pdf"
+                                style="top: 0px; height: 42px; color: white; background-color: #7c7bad; border-color: #7c7bad; width: 127px;">
+                                Print (PDF)
+                            </button>
+                        </div>
+                        <div class="col-md-2 col-2">
+                            <button type="button" id="apply_filter" t-on-click="apply_filter"
+                                class="btn btn-primary"
+                                style="top: 0px; height: 42px; color: white; background-color: #7c7bad; border-color: #7c7bad; width: 100px;">
+                                Apply
+                            </button>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <div>
+
+                <div id="columnlist"></div>
+
+                
+                <div class="table_main_view" style="overflow:auto; max-height: 600px;width:100%">
+                    <table id="dt-report" cellspacing="3" width="100%" class='table table-striped'>
+                        <thead>
+                            <tr class="table_pos_head">
+                                <th>Vendor</th>
+                                <th class="mon_fld">Item</th>
+                                <th class="mon_fld">On Hand</th>
+                                <th class="mon_fld">Sale</th>
+                                <th class="mon_fld">Price</th>
+                                <t t-if="weeks">
+                                    <t t-foreach="weeks" t-as="week" t-key="week">
+                                        <th class="mon_fld week-column">
+                                            <t t-esc="week" />
+                                        </th>
+                                    </t>
+                                </t>
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <td style="text-align:right"></td>
+                                <td style="text-align:right"></td>
+                                <td style="text-align:right"><strong>Total</strong></td>
+                            </tr>
+                        </tfoot>
+                        <tbody class="table_view_pr"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

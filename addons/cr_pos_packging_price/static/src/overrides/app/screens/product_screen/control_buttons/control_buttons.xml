@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_discount.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//i[hasclass('fa-trash')]/.." position="replace">
+            <button type="button" class="button"
+                    t-on-click="() => this.pos.onDeleteOrder(this.pos.get_order())">
+                    <i class="fa fa-trash me-1" role="img"/>
+                    Void Sales
+            </button>
+               <button type="button" class="button"
+                      t-on-click="crRemoveOrderLine">
+                    Void Item
+            </button>
+
+            <button type="button" class="button"
+                    t-on-click="() => this.pos.showScreen('SplitBillScreen')">
+                    Split new
+                </button>
+        </xpath>
+    </t>
+</templates>
+
+

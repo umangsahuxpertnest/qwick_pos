@@ -1,0 +1,96 @@
+==========================================================
+  VALOR TERMINAL - COUNTER PC SETUP
+  (do this once on every till that has a Valor terminal)
+==========================================================
+
+WHAT IS THIS?
+Your POS runs in a web browser. A browser is not allowed to
+talk to a USB cable. This small program sits in between, so
+the POS can send the sale amount to the Valor terminal.
+It is the same idea as the cash-drawer program you already
+have. It runs only on this PC - nothing is sent anywhere.
+
+
+STEP 1 - PLUG IN THE TERMINAL
+  Connect the Valor terminal to this PC with the USB cable
+  and switch the terminal on.
+
+STEP 2 - COPY THIS FOLDER TO THE PC
+  Copy both files into:   C:\QwikPOS\ValorAgent\
+  (any folder is fine, but keep the two files together)
+
+STEP 3 - RUN THE SETUP ONCE
+  Double-click:   Install-Startup.bat
+  If Windows shows a blue "Windows protected your PC" box,
+  click "More info" then "Run anyway" - this happens with
+  any program that is not sold in a shop.
+
+  A small black window opens. LEAVE IT OPEN. That window is
+  the program doing its job. From now on it will start by
+  itself whenever the PC is switched on.
+
+STEP 4 - CHECK IT IS WORKING
+  Open a browser on this PC and go to:
+      http://localhost:8090/valor/ping
+  You should see:   {"ok": true, ... "serial": true}
+  If you see that, you are done here.
+
+STEP 5 - SETTINGS IN ODOO (done once, by the office)
+  Valor Terminal record:
+      Connection Mode ....  USB (Direct Serial)
+      Serial Port ........  leave BLANK (found automatically)
+      Baud Rate ..........  9600
+      Agent URL ..........  http://localhost:8090
+
+STEP 6 - TEST A SALE
+  Ring up a small item, pay by card. The amount should show
+  on the Valor terminal within a second or two. Tap a card -
+  the approval comes straight back into the POS.
+
+
+IF SOMETHING GOES WRONG
+  "Cannot reach the terminal" in the POS?
+    - Someone closed the black window, or the PC restarted
+      before setup was done. Double-click valor-agent.exe
+      again to bring it back.
+    - Check the USB cable is in, and the terminal is on.
+    - Re-check http://localhost:8090/valor/ping in a browser.
+
+  Terminal is on but nothing appears on its screen?
+    - The terminal itself must be set to USB mode in the
+      Valor portal (Device Management -> Edit Parameters ->
+      Valor Connect -> Connection Mode = USB, then do a
+      Parameter Download on the terminal).
+    - The Valor USB driver must be installed on this PC.
+
+  POS says "Could not reach the Valor bridge agent ...
+  (Failed to fetch)" but the ping page above works fine?
+    - The POS must be open ON THIS PC. "localhost" means
+      "this computer" - an agent on a different PC cannot
+      be reached, by design.
+    - Check the version on the ping page says 1.1.1 or
+      higher. Version 1.1.0 is refused by Chrome and Edge
+      when Odoo is on https. Replace the .exe and restart it.
+
+  Card machine screen says "wrong data format"?
+    - The machine IS receiving us, so the cable and driver
+      are fine. A technician can run this in a command
+      window from the folder holding the program:
+          valor-agent.exe --probe
+      Or try the other wire format directly:
+          valor-agent.exe --framing ctrl
+
+  IMPORTANT - check the card machine's app version:
+    Valor requires app version 3.0.46 or higher for USB.
+    Valor Portal -> Device Management -> your device shows
+    it. If it is lower, ask Valor to push an update and do
+    a Parameter Download. Nothing here will work until then.
+      It prints which wire format the machine accepts.
+      Send that output to your Odoo support contact.
+
+  Still stuck - call your Odoo support contact and tell them
+  what the /valor/ping page showed.
+
+----------------------------------------------------------
+  valor-agent  version 1.6.0     listens on localhost:8090
+----------------------------------------------------------

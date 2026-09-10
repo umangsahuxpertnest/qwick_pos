@@ -1,0 +1,1408 @@
+// Receipt Master page.
+//
+// Same design language as the Product Master page (pos_product_master) and the
+// Purchase Master page (purchase_master): same palette, same card/drawer/KPI
+// vocabulary, so the three back-office pages read as one system. Everything is
+// scoped under `.o_rmx_app` so the palette cannot leak into the rest of the
+// backend, and the last block re-skins `.o_field_widget` locally rather than
+// globally.
+
+.o_rmx_app {
+    --rmx-primary: #08805F;
+    --rmx-primary-hover: #067050;
+    --rmx-primary-press: #05563F;
+    --rmx-primary-50: #EFFBF7;
+    --rmx-primary-100: #D6F5EA;
+    --rmx-primary-200: #A9EBD5;
+
+    --rmx-bg: #F6F7F9;
+    --rmx-surface: #FFFFFF;
+    --rmx-border: #ECEEF2;
+    --rmx-border-strong: #E1E4EA;
+    --rmx-divider: #F0F1F4;
+    --rmx-text: #0F1728;
+    --rmx-muted: #667085;
+    --rmx-subtle: #98A2B3;
+
+    --rmx-green: #067647;
+    --rmx-green-bg: #ECFDF3;
+    --rmx-green-br: #ABEFC6;
+    --rmx-amber: #B54708;
+    --rmx-amber-bg: #FFFAEB;
+    --rmx-amber-br: #FEDF89;
+    --rmx-red: #B42318;
+    --rmx-red-bg: #FEF3F2;
+    --rmx-red-br: #FECDCA;
+    --rmx-blue: #175CD3;
+    --rmx-blue-bg: #EFF8FF;
+    --rmx-blue-br: #B2DDFF;
+
+    --rmx-shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+    --rmx-shadow-md: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+    --rmx-shadow-lg: 0 12px 32px rgba(16, 24, 40, .10), 0 4px 8px rgba(16, 24, 40, .05);
+    --rmx-shadow-pop: 0 10px 28px rgba(16, 24, 40, .14), 0 2px 6px rgba(16, 24, 40, .06);
+    --rmx-shadow-drawer: -16px 0 40px rgba(16, 24, 40, .14);
+
+    --rmx-r-sm: 8px;
+    --rmx-r-md: 12px;
+    --rmx-r-lg: 16px;
+    --rmx-r-pill: 999px;
+
+    position: relative;
+    height: 100%;
+    overflow: auto;
+    background: var(--rmx-bg);
+    color: var(--rmx-text);
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: -.006em;
+
+    .num { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+    .muted { color: var(--rmx-subtle); }
+    .pos { color: var(--rmx-green); }
+    .neg { color: var(--rmx-red); }
+    .warn { color: var(--rmx-amber); }
+
+    // The backend theme (bi_pos_theme) paints every anchor with
+    // `a { color: #4db588 !important }`, which outranks any selector this file
+    // can write. So the handful of anchors the page owns - its own links, the
+    // breadcrumb, and the record links a readonly many2one renders - have to be
+    // restated with the same weapon, or they all come out in the theme's green:
+    // wrong against the violet accent, and on a card it promises a click the
+    // card does not offer.
+    .lnk { color: var(--rmx-primary) !important; cursor: pointer; font-weight: 600; }
+    .lnk:hover { text-decoration: underline; }
+
+    .o_rmx_icon { width: 18px; height: 18px; flex: none; }
+
+    .o_rmx_loading,
+    .o_rmx_muted_block {
+        padding: 20px 2px;
+        color: var(--rmx-subtle);
+        font-size: 13px;
+    }
+
+    // -- Topbar ----------------------------------------------------------
+    .o_rmx_topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 56px;
+        padding: 8px 24px;
+        background: var(--rmx-surface);
+        border-bottom: 1px solid var(--rmx-border);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+    }
+
+    .o_rmx_crumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--rmx-muted);
+        white-space: nowrap;
+
+        a { cursor: pointer; color: inherit !important; }
+        a:hover { color: var(--rmx-primary) !important; }
+        .sep { color: var(--rmx-subtle); }
+        .cur { color: var(--rmx-text); font-weight: 600; }
+    }
+
+    .o_rmx_search {
+        margin-left: 8px;
+        flex: 1;
+        max-width: 520px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 38px;
+        padding: 0 12px;
+        background: var(--rmx-bg);
+        border: 1px solid var(--rmx-border);
+        border-radius: var(--rmx-r-sm);
+
+        &:focus-within {
+            background: #fff;
+            border-color: var(--rmx-primary-200);
+            box-shadow: 0 0 0 4px var(--rmx-primary-50);
+        }
+        .o_rmx_icon { color: var(--rmx-subtle); width: 17px; height: 17px; }
+        input {
+            border: 0;
+            outline: 0;
+            background: transparent;
+            flex: 1;
+            font-size: 13.5px;
+            color: var(--rmx-text);
+        }
+    }
+
+    .o_rmx_topright {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .o_rmx_dirty {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--rmx-amber);
+        background: var(--rmx-amber-bg);
+        border: 1px solid var(--rmx-amber-br);
+        border-radius: var(--rmx-r-pill);
+        padding: 3px 10px;
+    }
+
+    .o_rmx_iconbtn {
+        width: 36px;
+        height: 36px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: var(--rmx-r-sm);
+        border: 1px solid var(--rmx-border);
+        background: var(--rmx-surface);
+        color: var(--rmx-muted);
+        cursor: pointer;
+
+        &:hover { background: var(--rmx-bg); color: var(--rmx-text); }
+    }
+
+    // -- Buttons ---------------------------------------------------------
+    .o_rmx_btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: var(--rmx-r-sm);
+        border: 1px solid transparent;
+        font-weight: 600;
+        font-size: 13px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: .14s;
+
+        .o_rmx_icon { width: 16px; height: 16px; }
+
+        &.sm { height: 34px; padding: 0 12px; font-size: 12.5px; }
+
+        &.primary {
+            background: var(--rmx-primary);
+            color: #fff;
+            box-shadow: var(--rmx-shadow-sm);
+            &:hover { background: var(--rmx-primary-hover); }
+            &:active { background: var(--rmx-primary-press); }
+        }
+        &.ghost {
+            background: var(--rmx-surface);
+            color: var(--rmx-text);
+            border-color: var(--rmx-border-strong);
+            &:hover { background: var(--rmx-bg); }
+        }
+        &[disabled] { opacity: .6; cursor: default; }
+    }
+
+    // -- Popovers (overflow menu, column chooser) ------------------------
+    .o_rmx_pop { position: relative; }
+
+    .o_rmx_pop_panel {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        min-width: 216px;
+        padding: 6px;
+        background: var(--rmx-surface);
+        border: 1px solid var(--rmx-border-strong);
+        border-radius: var(--rmx-r-md);
+        box-shadow: var(--rmx-shadow-pop);
+        z-index: 40;
+
+        &.right { left: auto; right: 0; }
+        &.scroll { max-height: 320px; overflow-y: auto; }
+    }
+
+    .o_rmx_pop_item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: var(--rmx-r-sm);
+        background: transparent;
+        color: var(--rmx-text);
+        font-size: 13px;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+
+        .o_rmx_icon { width: 16px; height: 16px; color: var(--rmx-muted); }
+        &:hover { background: var(--rmx-bg); }
+        &.danger { color: var(--rmx-red); }
+        &.danger:hover { background: var(--rmx-red-bg); }
+        &.danger .o_rmx_icon { color: var(--rmx-red); }
+    }
+
+    .o_rmx_pop_sep {
+        height: 1px;
+        margin: 5px 4px;
+        background: var(--rmx-divider);
+    }
+
+    .o_rmx_pop_check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 10px;
+        margin: 0;
+        border-radius: var(--rmx-r-sm);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover { background: var(--rmx-bg); }
+        input { width: 15px; height: 15px; accent-color: var(--rmx-primary); }
+    }
+
+    // -- Content ---------------------------------------------------------
+    .o_rmx_content {
+        padding: 20px 24px 48px;
+        max-width: 1720px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    // -- Receipt header --------------------------------------------------
+    .o_rmx_head {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 16px 18px;
+        background: var(--rmx-surface);
+        border: 1px solid var(--rmx-border);
+        border-radius: var(--rmx-r-lg);
+        box-shadow: var(--rmx-shadow-md);
+    }
+
+    .o_rmx_avatar {
+        width: 64px;
+        height: 64px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: var(--rmx-r-md);
+        border: 1px solid var(--rmx-primary-100);
+        background: linear-gradient(160deg, #EFFBF7, #D6F5EA);
+        color: var(--rmx-primary);
+
+        .o_rmx_icon { width: 28px; height: 28px; }
+    }
+
+    .o_rmx_core {
+        min-width: 0;
+        flex: 1;
+        padding-right: 20px;
+        border-right: 1px solid var(--rmx-divider);
+    }
+
+    .o_rmx_titlerow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .o_rmx_name { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+    .o_rmx_star { display: inline-flex; align-items: center; }
+
+    .o_rmx_meta {
+        display: flex;
+        gap: 16px;
+        margin-top: 7px;
+        flex-wrap: wrap;
+
+        .m { font-size: 12px; color: var(--rmx-muted); }
+        .m b { color: var(--rmx-text); font-weight: 600; }
+    }
+
+    // The three fields a brand new receipt needs before it is worth saving.
+    .o_rmx_newhead {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 12px;
+        max-width: 820px;
+
+        .nf { min-width: 0; }
+    }
+
+    .o_rmx_headstats {
+        display: flex;
+        gap: 26px;
+        padding-left: 20px;
+        flex: none;
+
+        .pstat .k {
+            font-size: 11px;
+            color: var(--rmx-subtle);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            margin-bottom: 3px;
+        }
+        .pstat .v { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+        .pstat .v.big { font-size: 21px; color: var(--rmx-primary); }
+    }
+
+    // -- Badges ----------------------------------------------------------
+    .o_rmx_badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: var(--rmx-r-pill);
+        border: 1px solid transparent;
+        white-space: nowrap;
+
+        .d { width: 6px; height: 6px; border-radius: 50%; }
+        &.ms { margin-left: 6px; }
+
+        &.ok { background: var(--rmx-green-bg); color: var(--rmx-green); border-color: var(--rmx-green-br); }
+        &.ok .d { background: var(--rmx-green); }
+        &.warn { background: var(--rmx-amber-bg); color: var(--rmx-amber); border-color: var(--rmx-amber-br); }
+        &.warn .d { background: var(--rmx-amber); }
+        &.info { background: var(--rmx-blue-bg); color: var(--rmx-blue); border-color: var(--rmx-blue-br); }
+        &.info .d { background: var(--rmx-blue); }
+        &.bad { background: var(--rmx-red-bg); color: var(--rmx-red); border-color: var(--rmx-red-br); }
+        &.bad .d { background: var(--rmx-red); }
+        &.neutral { background: var(--rmx-bg); color: var(--rmx-muted); border-color: var(--rmx-border-strong); }
+        &.neutral .d { background: var(--rmx-subtle); }
+    }
+
+    // -- Status rail -----------------------------------------------------
+    .o_rmx_rail {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin-top: 14px;
+        padding: 12px 18px;
+        background: var(--rmx-surface);
+        border: 1px solid var(--rmx-border);
+        border-radius: var(--rmx-r-md);
+        box-shadow: var(--rmx-shadow-sm);
+        overflow-x: auto;
+    }
+
+    .o_rmx_step {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding-right: 18px;
+        margin-right: 18px;
+        border-right: 1px solid var(--rmx-divider);
+        white-space: nowrap;
+
+        &:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+
+        .dot {
+            width: 22px;
+            height: 22px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            border: 2px solid var(--rmx-border-strong);
+            background: var(--rmx-surface);
+            color: #fff;
+
+            .o_rmx_icon { width: 13px; height: 13px; stroke-width: 3; }
+        }
+        .lb { font-size: 12.5px; font-weight: 600; color: var(--rmx-subtle); }
+
+        &.done .dot { background: var(--rmx-green); border-color: var(--rmx-green); }
+        &.done .lb { color: var(--rmx-muted); }
+
+        &.on .dot {
+            background: var(--rmx-primary);
+            border-color: var(--rmx-primary);
+            box-shadow: 0 0 0 4px var(--rmx-primary-50);
+        }
+        &.on .lb { color: var(--rmx-text); }
+    }
+
+    .o_rmx_cancelbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+        padding: 12px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--rmx-red);
+        background: var(--rmx-red-bg);
+        border: 1px solid var(--rmx-red-br);
+        border-radius: var(--rmx-r-md);
+    }
+
+    // Duplicate-product warning under the grid.
+    .o_rmx_warnbar {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding: 11px 14px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--rmx-amber);
+        background: var(--rmx-amber-bg);
+        border: 1px solid var(--rmx-amber-br);
+        border-radius: var(--rmx-r-sm);
+
+        .o_rmx_icon { margin-top: 1px; }
+    }
+
+    // -- Scan to receive -------------------------------------------------
+    //
+    // Sits directly above the grid because that is the reading order of the
+    // job: beep, watch the line move. The field is deliberately the loudest
+    // control on the page - a receiving desk works from it for twenty minutes
+    // at a time and should never have to look for it.
+    .o_rmx_scanbar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 14px;
+        align-items: center;
+        padding: 15px 18px;
+        border-bottom: 1px solid var(--rmx-divider);
+    }
+
+    .o_rmx_scanfield {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        height: 52px;
+        padding: 0 15px;
+        background: var(--rmx-surface);
+        border: 2px solid var(--rmx-primary-200);
+        border-radius: var(--rmx-r-md);
+        box-shadow: 0 0 0 4px var(--rmx-primary-50);
+        transition: border-color .14s, box-shadow .14s;
+
+        &:focus-within {
+            border-color: var(--rmx-primary);
+            box-shadow: 0 0 0 4px var(--rmx-primary-100);
+        }
+
+        .o_rmx_icon { color: var(--rmx-primary); }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            background: none;
+            outline: none;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: .02em;
+            font-variant-numeric: tabular-nums;
+            color: var(--rmx-text);
+
+            &::placeholder {
+                font-size: 14px;
+                font-weight: 400;
+                letter-spacing: 0;
+                color: var(--rmx-subtle);
+            }
+        }
+
+        // A live cue that the field is armed, which is the one thing a clerk
+        // checks before starting a pallet.
+        .pulse {
+            flex: none;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--rmx-primary);
+            animation: o_rmx_pulse 1.8s ease-in-out infinite;
+        }
+    }
+
+    @keyframes o_rmx_pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: .35; transform: scale(.75); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .o_rmx_scanfield .pulse { animation: none; }
+    }
+
+    .o_rmx_scanprog {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+
+        .cnt {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -.03em;
+
+            small {
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--rmx-subtle);
+                letter-spacing: 0;
+            }
+        }
+
+        .meter {
+            width: 128px;
+            height: 7px;
+            border-radius: var(--rmx-r-pill);
+            background: var(--rmx-border);
+            overflow: hidden;
+
+            i {
+                display: block;
+                height: 100%;
+                border-radius: var(--rmx-r-pill);
+                background: var(--rmx-primary);
+                transition: width .3s ease;
+            }
+        }
+    }
+
+    .o_rmx_scanlog {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 22px;
+        font-size: 12.5px;
+        color: var(--rmx-muted);
+
+        .tag {
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .04em;
+            color: var(--rmx-green);
+            background: var(--rmx-green-bg);
+        }
+
+        b { color: var(--rmx-text); }
+    }
+
+    // Beeps that hit nothing. Loud on purpose: a scan that vanishes silently
+    // is how stock goes wrong.
+    .o_rmx_unmatched {
+        margin: 0 18px 14px;
+        padding: 12px 14px;
+        background: var(--rmx-red-bg);
+        border: 1px solid var(--rmx-red-br);
+        border-radius: var(--rmx-r-sm);
+
+        h4 {
+            margin: 0 0 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--rmx-red);
+        }
+
+        .u {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 0;
+            font-size: 12.5px;
+
+            .code { font-weight: 600; font-variant-numeric: tabular-nums; }
+            .muted { flex: 1; }
+        }
+    }
+
+    // -- Variance --------------------------------------------------------
+    .o_rmx_var {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        border-radius: var(--rmx-r-pill);
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+
+        &.zero { color: var(--rmx-subtle); }
+        &.short { color: var(--rmx-red); background: var(--rmx-red-bg); }
+        &.over { color: var(--rmx-amber); background: var(--rmx-amber-bg); }
+        &.none {
+            color: var(--rmx-red);
+            background: var(--rmx-red-bg);
+            border: 1px dashed var(--rmx-red-br);
+        }
+    }
+
+    .o_rmx_discrep {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 12px 18px;
+        border-top: 1px solid var(--rmx-divider);
+
+        .dtile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 158px;
+            padding: 10px 13px;
+            background: var(--rmx-surface);
+            border: 1px solid var(--rmx-border);
+            border-radius: var(--rmx-r-sm);
+
+            .n {
+                font-size: 19px;
+                font-weight: 700;
+                letter-spacing: -.03em;
+            }
+
+            .l {
+                font-size: 11.5px;
+                line-height: 1.3;
+                color: var(--rmx-muted);
+            }
+
+            &.ok { border-color: var(--rmx-green-br); background: var(--rmx-green-bg); .n { color: var(--rmx-green); } }
+            &.short { border-color: var(--rmx-red-br); background: var(--rmx-red-bg); .n { color: var(--rmx-red); } }
+            &.over { border-color: var(--rmx-amber-br); background: var(--rmx-amber-bg); .n { color: var(--rmx-amber); } }
+        }
+    }
+
+    // -- KPI strip -------------------------------------------------------
+    .o_rmx_kpis {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .o_rmx_kpi {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: var(--rmx-surface);
+        border: 1px solid var(--rmx-border);
+        border-radius: var(--rmx-r-md);
+        box-shadow: var(--rmx-shadow-sm);
+
+        &:hover { border-color: var(--rmx-border-strong); }
+
+        .kpi_ic {
+            width: 34px;
+            height: 34px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+
+            .o_rmx_icon { width: 17px; height: 17px; }
+
+            &.v { background: var(--rmx-primary-50); color: var(--rmx-primary); }
+            &.g { background: var(--rmx-green-bg); color: var(--rmx-green); }
+            &.b { background: var(--rmx-blue-bg); color: var(--rmx-blue); }
+            &.a { background: var(--rmx-amber-bg); color: var(--rmx-amber); }
+        }
+
+        // Scoped to `.kpi_body`, not to `.o_rmx_kpi`: the icon box carries the
+        // tone as a class of the same name (`.kpi_ic.v`), so an unscoped `.v`
+        // rule would style the icon wrapper as well.
+        .kpi_body { min-width: 0; }
+        .kpi_body .k { font-size: 11px; color: var(--rmx-muted); font-weight: 600; }
+        .kpi_body .v { font-size: 16px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+        .kpi_body .v small { font-size: 11px; font-weight: 600; margin-left: 4px; color: var(--rmx-subtle); }
+
+        .trend-up { color: var(--rmx-green); }
+        .trend-dn { color: var(--rmx-red); }
+    }
+
+    // -- Status chips ----------------------------------------------------
+    .o_rmx_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0 14px;
+    }
+
+    .o_rmx_chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: var(--rmx-r-pill);
+        border: 1px solid var(--rmx-border-strong);
+        background: var(--rmx-surface);
+        color: var(--rmx-muted);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .14s;
+
+        .n {
+            font-size: 11px;
+            padding: 1px 6px;
+            border-radius: var(--rmx-r-pill);
+            background: var(--rmx-bg);
+            color: var(--rmx-muted);
+        }
+
+        &:hover { background: var(--rmx-bg); color: var(--rmx-text); }
+
+        &.on {
+            background: var(--rmx-primary);
+            border-color: var(--rmx-primary);
+            color: #fff;
+            .n { background: rgba(255, 255, 255, .22); color: #fff; }
+        }
+    }
+
+    // -- Cards -----------------------------------------------------------
+    .o_rmx_section {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--rmx-subtle);
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        margin: 26px 2px 12px;
+    }
+
+    .o_rmx_cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .o_rmx_card {
+        display: flex;
+        flex-direction: column;
+        padding: 18px 20px;
+        background: var(--rmx-surface);
+        border: 1px solid var(--rmx-border);
+        border-radius: var(--rmx-r-lg);
+        box-shadow: var(--rmx-shadow-md);
+        transition: .16s;
+        min-width: 0;
+
+        &:hover { box-shadow: var(--rmx-shadow-lg); border-color: var(--rmx-border-strong); }
+        &.wide { grid-column: 1 / -1; }
+
+        .card_head { display: flex; align-items: center; gap: 11px; margin-bottom: 16px; flex-wrap: wrap; }
+
+        .card_ic {
+            width: 36px;
+            height: 36px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--rmx-primary-50);
+            color: var(--rmx-primary);
+
+            .o_rmx_icon { width: 19px; height: 19px; }
+        }
+
+        .card_titles { flex: 1; min-width: 160px; }
+        .card_titles h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+        .card_titles p { margin: 2px 0 0; font-size: 12px; color: var(--rmx-subtle); }
+
+        .fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px 20px;
+            margin-bottom: 16px;
+
+            &.two { grid-template-columns: 1fr 1fr; }
+        }
+
+        .field .fk { font-size: 11.5px; color: var(--rmx-muted); font-weight: 500; margin-bottom: 3px; }
+        .field .fv {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+
+        .card_foot {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-top: 14px;
+            border-top: 1px solid var(--rmx-divider);
+
+            .o_rmx_btn { margin-left: auto; }
+            &.totals { align-items: flex-end; }
+        }
+        .foot_note { font-size: 12px; color: var(--rmx-subtle); }
+    }
+
+    // Grid totals, right-aligned in the operations card footer.
+    .o_rmx_totals {
+        margin-left: auto;
+        display: flex;
+        gap: 22px;
+
+        .t { text-align: right; }
+        .k {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--rmx-subtle);
+        }
+        .v { font-size: 15px; font-weight: 700; }
+        .v.big { font-size: 19px; color: var(--rmx-primary); }
+    }
+
+    // -- Compact record lists (backorders, returns, source PO) -----------
+    .o_rmx_list {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 16px;
+        border: 1px solid var(--rmx-border);
+        border-radius: var(--rmx-r-md);
+        overflow: hidden;
+    }
+
+    .o_rmx_listrow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--rmx-divider);
+        cursor: pointer;
+
+        &:last-child { border-bottom: 0; }
+        &:hover { background: var(--rmx-primary-50); }
+
+        .l { flex: 1; min-width: 0; }
+        .l b { display: block; font-size: 13px; font-weight: 600; }
+        .l .s { font-size: 11.5px; color: var(--rmx-subtle); }
+        .num { font-size: 13px; font-weight: 600; }
+    }
+
+    .o_rmx_notes {
+        margin-bottom: 16px;
+        padding: 12px 14px;
+        min-height: 76px;
+        font-size: 13px;
+        background: var(--rmx-bg);
+        border: 1px solid var(--rmx-border);
+        border-radius: var(--rmx-r-md);
+    }
+
+    // -- Tables ----------------------------------------------------------
+    .o_rmx_tbl_wrap {
+        overflow-x: auto;
+        margin-bottom: 14px;
+        border: 1px solid var(--rmx-border);
+        border-radius: var(--rmx-r-md);
+    }
+
+    .o_rmx_tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+
+        th {
+            text-align: left;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--rmx-subtle);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            padding: 10px 12px;
+            background: var(--rmx-bg);
+            border-bottom: 1px solid var(--rmx-border);
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        td {
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--rmx-divider);
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: var(--rmx-primary-50); }
+
+        .r { text-align: right; }
+        .c { text-align: center; }
+        .r .o_field_widget { justify-content: flex-end; }
+        .c .o_field_widget { justify-content: center; }
+    }
+
+    .o_rmx_row_click { cursor: pointer; }
+    .o_rmx_tbl tbody tr.late td:first-child { box-shadow: inset 3px 0 0 var(--rmx-red); }
+
+    // -- The editable operations grid ------------------------------------
+    // The product is the one column a receiving clerk reads the grid by, so it
+    // runs a size above the quantity columns beside it. The compound selector
+    // keeps it ahead of `.o_rmx_tbl` regardless of rule order.
+    .o_rmx_tbl.o_rmx_grid td.c_product_id {
+        .o_field_widget,
+        .o_field_widget * {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .o_field_widget input.o_input { height: 34px; }
+    }
+
+    .o_rmx_grid {
+        td { padding: 4px 8px; }
+
+        // Column sizing: everything shrinks to its `min-width` except the
+        // `grow` columns, which split whatever is left. Without this the
+        // browser hands equal slices to twelve columns and the product name -
+        // the one column that actually needs room - ends up clipped at the
+        // same width as "Demand".
+        th, td { width: 1%; }
+        th.grow, td.grow { width: auto; }
+
+        // The internal-link arrow beside a many2one costs a third of a narrow
+        // cell and duplicates what the row already offers. The standard list
+        // view hides it for the same reason.
+        .o_external_button { display: none; }
+
+        // A product that shows up on two lines is nearly always a double scan.
+        tbody tr.dup td:first-child { box-shadow: inset 3px 0 0 var(--rmx-amber); }
+        tbody tr.dup td { background: var(--rmx-amber-bg); }
+        tbody tr.dup:hover td { background: #FEF6E0; }
+
+        th.act, td.act { width: 40px; padding-left: 4px; padding-right: 6px; }
+    }
+
+    .o_rmx_rowdel {
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        border-radius: 7px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--rmx-subtle);
+        cursor: pointer;
+        opacity: 0;
+        transition: .14s;
+
+        .o_rmx_icon { width: 15px; height: 15px; }
+        &:hover { background: var(--rmx-red-bg); color: var(--rmx-red); border-color: var(--rmx-red-br); }
+    }
+    .o_rmx_grid tbody tr:hover .o_rmx_rowdel { opacity: 1; }
+
+    .o_rmx_addrow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .o_rmx_add {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 16px;
+        border: 1px dashed var(--rmx-primary-200);
+        border-radius: var(--rmx-r-sm);
+        background: var(--rmx-primary-50);
+        color: var(--rmx-primary);
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+
+        .o_rmx_icon { width: 16px; height: 16px; }
+        &:hover { background: var(--rmx-primary-100); }
+
+        &.ghost {
+            border-color: var(--rmx-border-strong);
+            background: var(--rmx-surface);
+            color: var(--rmx-muted);
+            &:hover { background: var(--rmx-bg); color: var(--rmx-text); }
+        }
+    }
+
+    // -- Drawer ----------------------------------------------------------
+    // Both layers sit *below* Odoo's overlay container ($zindex-modal, 1055).
+    // Everything a field opens - the many2one "Search More" dialog, the create
+    // confirmation, a ValidationError raised by Save - renders in that
+    // container, so a drawer above it would swallow them.
+    .o_rmx_backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(16, 24, 40, .32);
+        opacity: 0;
+        visibility: hidden;
+        transition: .22s;
+        z-index: 1040;
+
+        &.open { opacity: 1; visibility: visible; }
+    }
+
+    .o_rmx_drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100vh;
+        width: 38%;
+        min-width: 460px;
+        max-width: 640px;
+        display: flex;
+        flex-direction: column;
+        background: var(--rmx-surface);
+        box-shadow: var(--rmx-shadow-drawer);
+        transform: translateX(100%);
+        transition: transform .28s cubic-bezier(.4, 0, .15, 1);
+        z-index: 1045;
+
+        // `transform: none`, NOT translateX(0). Any transform other than none
+        // makes this element the containing block for its position:fixed
+        // descendants, and Odoo positions every autocomplete dropdown by
+        // writing viewport coordinates onto a position:fixed element
+        // (core/position/utils.js). With a transform still applied, those
+        // coordinates get re-based on the drawer and the dropdown lands far off
+        // screen.
+        &.open { transform: none; }
+
+        .drawer_head {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--rmx-border);
+
+            .d_ic {
+                width: 40px;
+                height: 40px;
+                flex: none;
+                display: grid;
+                place-items: center;
+                border-radius: 11px;
+                background: var(--rmx-primary-50);
+                color: var(--rmx-primary);
+                .o_rmx_icon { width: 20px; height: 20px; }
+            }
+
+            h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+            p { margin: 3px 0 0; font-size: 12.5px; color: var(--rmx-muted); }
+        }
+
+        .drawer_close {
+            margin-left: auto;
+            width: 34px;
+            height: 34px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: var(--rmx-r-sm);
+            border: 1px solid var(--rmx-border);
+            background: var(--rmx-surface);
+            color: var(--rmx-muted);
+            cursor: pointer;
+
+            &:hover { background: var(--rmx-bg); color: var(--rmx-text); }
+        }
+
+        .drawer_body { flex: 1; overflow-y: auto; padding: 22px 24px; }
+
+        .drawer_foot {
+            display: flex;
+            gap: 10px;
+            padding: 16px 24px;
+            border-top: 1px solid var(--rmx-border);
+            background: var(--rmx-surface);
+
+            .o_rmx_btn { flex: 1; justify-content: center; height: 42px; }
+        }
+    }
+
+    // -- Drawer forms ----------------------------------------------------
+    .o_rmx_form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px 14px;
+    }
+
+    .form_row {
+        min-width: 0;
+        &.full { grid-column: 1 / -1; }
+    }
+
+    label.fl {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--rmx-text);
+        margin-bottom: 7px;
+    }
+
+    .o_rmx_callout {
+        display: flex;
+        gap: 10px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        border-radius: var(--rmx-r-sm);
+        background: var(--rmx-primary-50);
+        border: 1px solid var(--rmx-primary-100);
+
+        .o_rmx_icon { color: var(--rmx-primary); margin-top: 1px; }
+        p { margin: 0; font-size: 12.5px; line-height: 1.5; }
+        b { color: var(--rmx-primary); }
+    }
+
+    // -- Odoo field widgets, re-skinned locally --------------------------
+    .o_field_widget {
+        display: inline-flex;
+        // `flex-direction: row` is not the redundant default it looks like:
+        // the backend theme sets `.o_field_widget { flex-direction: column }`,
+        // which quietly turns `align-items: center` into *horizontal* centring
+        // and leaves `justify-content` controlling the vertical axis. The
+        // symptom is a product name floating in the middle of the widest grid
+        // cell while `.r` columns stay left-aligned no matter what
+        // `justify-content` says.
+        flex-direction: row;
+        align-items: center;
+        min-width: 0;
+        max-width: 100%;
+
+        input.o_input,
+        textarea.o_input,
+        select.o_input {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--rmx-border-strong);
+            border-radius: var(--rmx-r-sm);
+            background: #fff;
+            font-size: 14px;
+            color: var(--rmx-text);
+            outline: 0;
+            transition: .14s;
+
+            &:focus {
+                border-color: var(--rmx-primary);
+                box-shadow: 0 0 0 4px var(--rmx-primary-50);
+            }
+        }
+        textarea.o_input { height: auto; padding: 10px 12px; }
+    }
+
+    // Core paints invalid fields through --o-input-border-color, which the
+    // hard-coded border above wins against, so restate it locally. Without it
+    // a blocked Save gives no clue which line is missing a required value.
+    .o_field_widget.o_field_invalid {
+        input.o_input,
+        textarea.o_input,
+        select.o_input {
+            border-color: var(--rmx-red);
+            background: var(--rmx-red-bg);
+
+            &:focus { box-shadow: 0 0 0 4px var(--rmx-red-bg); }
+        }
+    }
+
+    // MonetaryField paints the currency symbol through a second, absolutely
+    // positioned `span.o_input` layered over the real input. Both pick up the
+    // bordered input look above, so the overlay draws a stray line across the
+    // amount - offset from the box, because the input has a fixed height while
+    // the overlay sits at the top of the content area. Put the box on the flex
+    // wrapper instead and let the two children render bare on identical
+    // metrics, so the symbol lands on its own value.
+    .o_field_widget.o_field_monetary > div {
+        padding: 8px 12px;
+        border: 1px solid var(--rmx-border-strong);
+        border-radius: var(--rmx-r-sm);
+        background: #fff;
+        transition: .14s;
+
+        &:focus-within {
+            border-color: var(--rmx-primary);
+            box-shadow: 0 0 0 4px var(--rmx-primary-50);
+        }
+
+        input.o_input,
+        span.o_input {
+            height: auto;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            font-size: 14px;
+            line-height: 22px;
+        }
+    }
+
+    .o_field_widget.o_field_monetary.o_field_invalid > div {
+        border-color: var(--rmx-red);
+        background: var(--rmx-red-bg);
+
+        &:focus-within { box-shadow: 0 0 0 4px var(--rmx-red-bg); }
+    }
+
+    // Read-only card cells keep the plain text look.
+    .field .fv .o_field_widget,
+    .o_rmx_notes .o_field_widget {
+        input.o_input,
+        textarea.o_input,
+        select.o_input {
+            height: auto;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+            font-size: inherit;
+            font-weight: inherit;
+            color: inherit;
+        }
+
+        // A readonly many2one still renders as a record link and picks up the
+        // app theme's green, which fights the violet accent and promises a
+        // click the card does not offer. Read it as data instead. The
+        // descendant selector is deliberate: the theme colours the inner span
+        // as well as the anchor, so inheriting on the wrapper alone is not
+        // enough.
+        &,
+        * {
+            color: inherit;
+        }
+        a,
+        .o_form_uri {
+            text-decoration: none;
+            pointer-events: none;
+        }
+        // `color: inherit` alone loses to the theme's `a { … !important }`.
+        a.o_form_uri,
+        a.o_form_uri span { color: inherit !important; }
+        .o_external_button { display: none; }
+    }
+
+    // Grid cells behave like a spreadsheet: no chrome until you point at them.
+    .o_rmx_grid {
+        // Text columns start at the left edge of their cell. Stated explicitly
+        // because the backend theme centres field content, which in a grid
+        // whose product column takes all the slack leaves the product name
+        // floating in the middle of an otherwise empty cell. `.r` / `.c`
+        // columns are excluded so their own alignment still wins.
+        td:not(.r):not(.c) {
+            .o_field_widget { justify-content: flex-start; }
+            .o_field_widget input.o_input,
+            .o_field_widget textarea.o_input,
+            .o_field_widget select.o_input { text-align: left; }
+        }
+
+        .o_field_widget {
+            width: 100%;
+
+            input.o_input,
+            textarea.o_input,
+            select.o_input {
+                height: 30px;
+                padding: 0 7px;
+                font-size: 12.5px;
+                font-weight: 500;
+                border-color: transparent;
+                background: transparent;
+                border-radius: 6px;
+            }
+            textarea.o_input { height: auto; padding: 5px 7px; resize: vertical; }
+
+            input.o_input:hover,
+            textarea.o_input:hover,
+            select.o_input:hover { border-color: var(--rmx-border-strong); background: #fff; }
+
+            input.o_input:focus,
+            textarea.o_input:focus,
+            select.o_input:focus {
+                border-color: var(--rmx-primary);
+                background: #fff;
+                box-shadow: 0 0 0 3px var(--rmx-primary-50);
+            }
+        }
+
+        // Readonly cells read as reference data, not as an input someone forgot
+        // to enable - and specifically not in the app theme's green, which in a
+        // grid full of quantities reads as a value judgement.
+        .o_field_widget input.o_input[readonly],
+        .o_field_widget.o_readonly_modifier,
+        .o_field_widget.o_readonly_modifier * {
+            color: var(--rmx-muted);
+            font-weight: 600;
+        }
+
+        // A readonly many2one renders as a plain record link and carries no
+        // `o_readonly_modifier` class (the page passes readonly through props,
+        // not through a fieldInfo), so the rule above never reaches it. The
+        // product name is the one thing a receiving clerk reads off this grid -
+        // keep it in body text, not the theme's green.
+        .o_field_widget a.o_form_uri,
+        .o_field_widget a.o_form_uri span {
+            color: var(--rmx-text) !important;
+            font-weight: 500;
+        }
+
+        .o_field_widget.o_field_monetary > div {
+            padding: 3px 7px;
+            border-color: transparent;
+            background: transparent;
+
+            input.o_input, span.o_input { font-size: 12.5px; line-height: 18px; }
+            &:hover { border-color: var(--rmx-border-strong); background: #fff; }
+            &:focus-within { background: #fff; box-shadow: 0 0 0 3px var(--rmx-primary-50); }
+        }
+
+        .neg input.o_input, .neg span { color: var(--rmx-red); }
+        .pos input.o_input, .pos span { color: var(--rmx-green); }
+        .warn input.o_input, .warn span { color: var(--rmx-amber); }
+
+        .o_field_many2many_tags { flex-wrap: wrap; gap: 3px; }
+    }
+
+    // Checkboxes stay compact wherever they appear.
+    .o_field_boolean {
+        input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--rmx-primary); }
+    }
+
+    // -- Responsive ------------------------------------------------------
+    @media (max-width: 1400px) {
+        .o_rmx_kpis { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 1100px) {
+        .o_rmx_cards { grid-template-columns: 1fr; }
+        .o_rmx_card .fields { grid-template-columns: 1fr 1fr; }
+        .o_rmx_headstats { display: none; }
+        .o_rmx_core { border-right: 0; }
+        .o_rmx_newhead { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 800px) {
+        .o_rmx_kpis { grid-template-columns: repeat(2, 1fr); }
+        .o_rmx_drawer { width: 100%; min-width: 0; max-width: none; }
+        .o_rmx_form { grid-template-columns: 1fr; }
+        .o_rmx_totals { flex-wrap: wrap; gap: 12px; }
+        .o_rmx_newhead { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+    }
+}

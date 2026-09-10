@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The Product Master page itself. It reads the product to open from
+         ``active_id`` in the context; without one it shows its own product
+         picker, so the same action serves both the menu and record links. -->
+    <record id="action_product_master_page" model="ir.actions.client">
+        <field name="name">Product Master</field>
+        <field name="tag">pos_product_master.product_master</field>
+    </record>
+
+    <!-- Point the existing "Product Master > Products" menu at the new page.
+         pos_normal_user's simplified form view and its act_window are left in
+         place and untouched, so the classic form stays reachable (and stays
+         the fallback if this module is ever uninstalled). -->
+    <record id="pos_normal_user.menu_product_master_products" model="ir.ui.menu">
+        <field name="action"
+               eval="'ir.actions.client,%d' % ref('pos_product_master.action_product_master_page')"/>
+    </record>
+
+    <!-- Same page for POS managers, who never see the Normal User root menu:
+         point "Point of Sale > Products > Products" at it as well.
+         ``point_of_sale.product_template_action_pos_product`` is an
+         ``ir.actions.act_window`` and cannot be turned into a client action, so
+         the menu is repointed instead. The act_window and its kanban/list/form
+         views stay in place and untouched, so the classic screen remains
+         reachable (the page's "Full form" button opens it) and stays the
+         fallback if this module is ever uninstalled. -->
+    <record id="point_of_sale.menu_pos_products" model="ir.ui.menu">
+        <field name="action"
+               eval="'ir.actions.client,%d' % ref('pos_product_master.action_product_master_page')"/>
+    </record>
+
+    <!-- Same page under "Purchase > Products > Products".
+         ``purchase.product_normal_action_puchased`` is an ``ir.actions.act_window``
+         (product.template, pre-filtered on "Can be Purchased"), so as above the
+         menu is repointed rather than the action rewritten. The act_window stays
+         in place and untouched: it remains the fallback if this module is
+         uninstalled, and the purchase-only filter it carried is not reproduced
+         here - the page opens its own product picker instead. -->
+    <record id="purchase.menu_procurement_partner_contact_form" model="ir.ui.menu">
+        <field name="action"
+               eval="'ir.actions.client,%d' % ref('pos_product_master.action_product_master_page')"/>
+    </record>
+
+</odoo>

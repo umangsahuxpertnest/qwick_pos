@@ -1,0 +1,849 @@
+// QwikPOS - Orders (ticket) screen.
+//
+// Same design language as bi_pos_theme/static/src/scss/qwikpos_theme.scss and
+// the Product Master page: violet accent, neutral grey scale, 8/12/16px radii,
+// soft elevation ramp. The `--qp-*` custom properties come from that file,
+// which is why this module depends on `bi_pos_theme`.
+//
+// Purely presentational, with one exception noted in orders_screen.xml: the
+// filter chips and the status pills are new markup. Nothing here changes what
+// an existing control does.
+//
+// !important is used deliberately and often. The POS markup is Bootstrap
+// utility classes all the way down (`bg-300`, `text-bg-700`, `bg-primary`,
+// `btn-light`), which are themselves !important, and core's own ticket_screen
+// stylesheet paints `.order-row:hover` with `background-color: $primary
+// !important`.
+
+// ---------------------------------------------------------------------------
+// Shell - the two panes
+//
+// Core gives both panes `flex-grow-1 w-100`, so the order list and the detail
+// pane split the screen 50/50. The list is the thing being read and the detail
+// pane only ever holds a receipt preview plus the refund pad, so the split is
+// 60/40 in the list's favour - as a ratio, not a pixel cap, so it holds on a
+// 1024px tablet and a 1920px till alike.
+// ---------------------------------------------------------------------------
+
+.pos .ticket-screen {
+    background-color: var(--qp-bg) !important;
+
+    .rightpane,
+    .leftpane {
+        background-color: var(--qp-bg) !important;
+    }
+
+    .rightpane {
+        min-width: 0;
+    }
+
+    .pane-border {
+        border-right: 1px solid var(--qp-border) !important;
+    }
+}
+
+// Below 768px core stacks the panes and shows one at a time, so the ratio only
+// applies once they sit side by side.
+@media (min-width: 768px) {
+    .pos .ticket-screen .rightpane {
+        flex: 0 0 60% !important;
+        width: 60% !important;
+        max-width: 60% !important;
+    }
+
+    .pos .ticket-screen .leftpane {
+        flex: 0 0 40% !important;
+        width: 40% !important;
+        max-width: 40% !important;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Top controls - Back, search, pagination
+// ---------------------------------------------------------------------------
+
+.pos .ticket-screen .controls {
+    padding: 10px 12px !important;
+    background-color: var(--qp-surface) !important;
+    border-bottom: 1px solid var(--qp-border);
+
+    .discard {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 42px;
+        padding: 0 14px !important;
+        border: 1px solid var(--qp-border-strong) !important;
+        border-radius: var(--qp-r-sm) !important;
+        background-color: var(--qp-surface) !important;
+        color: var(--qp-text) !important;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: var(--qp-shadow-sm);
+        transition: background-color .12s, border-color .12s;
+
+        &:hover {
+            background-color: var(--qp-bg) !important;
+            border-color: var(--qp-subtle) !important;
+        }
+    }
+
+    // Search input: one calm field rather than a bordered box with a button
+    // glued to its right edge.
+    .pos-search-bar .form-control {
+        min-height: 42px;
+        border: 1px solid var(--qp-border-strong) !important;
+        border-radius: var(--qp-r-sm) !important;
+        background-color: var(--qp-surface) !important;
+        font-size: 14px;
+        color: var(--qp-text);
+        box-shadow: var(--qp-shadow-sm);
+
+        &::placeholder {
+            color: var(--qp-subtle);
+        }
+        &:focus {
+            border-color: var(--qp-primary) !important;
+            box-shadow: 0 0 0 3px var(--qp-primary-100) !important;
+        }
+    }
+
+    .pos-search-bar .search-icon {
+        color: var(--qp-subtle);
+    }
+
+    // Search-field suggestions ("Receipt Number: 123").
+    .pos-search-bar .fields ul {
+        margin-top: 4px;
+        padding: 4px !important;
+        border: 1px solid var(--qp-border) !important;
+        border-radius: var(--qp-r-md) !important;
+        background-color: var(--qp-surface) !important;
+        box-shadow: var(--qp-shadow-lg) !important;
+        overflow: hidden;
+
+        li {
+            padding: 8px 10px !important;
+            border-radius: var(--qp-r-sm);
+            font-size: 13px;
+            cursor: pointer;
+
+            &:hover,
+            &.highlight {
+                background-color: var(--qp-primary-50) !important;
+                color: var(--qp-text) !important;
+            }
+        }
+
+        .field {
+            color: var(--qp-muted);
+        }
+        .term {
+            color: var(--qp-primary) !important;
+        }
+    }
+
+    .page {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--qp-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .page-controls .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        padding: 0 !important;
+        border: 1px solid var(--qp-border-strong) !important;
+        border-radius: var(--qp-r-sm) !important;
+        background-color: var(--qp-surface) !important;
+        color: var(--qp-text) !important;
+        box-shadow: var(--qp-shadow-sm);
+
+        &:hover {
+            background-color: var(--qp-bg) !important;
+            border-color: var(--qp-subtle) !important;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Filter chips
+//
+// The states core hid behind a dropdown inside the search input. Paid first -
+// it is the default view - then All active with a live count of parked carts,
+// then the three sub-states of "active", which are drawn lighter so the bar
+// reads as two primary choices with detail behind them.
+// ---------------------------------------------------------------------------
+
+.pos .ticket-screen .qp-order-filters {
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    background-color: var(--qp-surface);
+    border-bottom: 1px solid var(--qp-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.pos .ticket-screen .qp-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--qp-border-strong);
+    border-radius: var(--qp-r-pill);
+    background-color: var(--qp-surface);
+    color: var(--qp-text);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .12s, border-color .12s, color .12s;
+
+    &:hover {
+        background-color: var(--qp-bg);
+        border-color: var(--qp-subtle);
+    }
+
+    &--sub {
+        color: var(--qp-muted);
+        font-weight: 500;
+    }
+
+    &--active,
+    &--active:hover {
+        background-color: var(--qp-primary) !important;
+        border-color: var(--qp-primary) !important;
+        color: #fff !important;
+        font-weight: 600;
+        box-shadow: var(--qp-shadow-sm);
+    }
+
+    &__count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: var(--qp-r-pill);
+        background-color: var(--qp-border);
+        color: var(--qp-muted);
+        font-size: 11.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &--active &__count {
+        background-color: rgba(255, 255, 255, .24);
+        color: #fff;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The list
+// ---------------------------------------------------------------------------
+
+.pos .ticket-screen .orders {
+    padding: 0 0 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--qp-border-strong) transparent;
+
+    &::-webkit-scrollbar {
+        width: 8px;
+    }
+    &::-webkit-scrollbar-thumb {
+        border-radius: var(--qp-r-pill);
+        background-color: var(--qp-border-strong);
+    }
+
+    // Column headers: a quiet micro-label strip that stays put while the list
+    // scrolls, instead of core's dark bar that scrolled away with the first
+    // ten rows.
+    .header-row {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        padding: 0 4px;
+        background-color: var(--qp-bg) !important;
+        color: var(--qp-muted) !important;
+        border-bottom: 1px solid var(--qp-border);
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+
+        .col {
+            padding: 10px 12px !important;
+        }
+    }
+}
+
+// From `md` up core renders the table markup (`ui.isSmall` flips at 768px) but
+// only turns the rows into flex containers at `lg`, so 768-991px got table
+// markup in a stacked card. Flex from 768px up instead.
+@media (min-width: 768px) {
+    .pos .ticket-screen .orders .order-row {
+        display: flex !important;
+        align-items: center;
+        margin: 0 !important;
+        border: 0 !important;
+        cursor: pointer;
+    }
+}
+
+.pos .ticket-screen .orders .order-row {
+    position: relative;
+    background-color: var(--qp-surface) !important;
+    border-bottom: 1px solid var(--qp-divider) !important;
+    color: var(--qp-text) !important;
+    font-size: 13.5px;
+    transition: background-color .1s;
+
+    .col {
+        padding: 12px !important;
+        min-width: 0;
+
+        > div {
+            min-width: 0;
+        }
+    }
+
+    .qp-ellipsis {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Receipt number, order number and totals are read by digit, so they must
+    // not reflow as the numbers change.
+    .col.wide,
+    .col.end {
+        font-variant-numeric: tabular-nums;
+    }
+
+    // The total is the number the cashier is scanning for.
+    .col.end {
+        font-weight: 700;
+        font-size: 14.5px;
+    }
+
+    &:hover {
+        background-color: var(--qp-primary-50) !important;
+        color: var(--qp-text) !important;
+    }
+
+    // Selected. Core paints this `bg-primary text-white`, which at this row
+    // height is a slab of violet; a wash plus an accent rail on the leading
+    // edge marks it just as clearly and keeps the row readable.
+    &.highlight,
+    &.highlight:hover {
+        background-color: var(--qp-primary-100) !important;
+        color: var(--qp-text) !important;
+        font-weight: 600;
+    }
+
+    &.highlight::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: 3px;
+        background-color: var(--qp-primary);
+    }
+
+    // Trash can: a real target that only shows its intent on approach, rather
+    // than a permanently red icon inviting a mis-tap.
+    .delete-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--qp-subtle);
+        border-radius: var(--qp-r-sm);
+        transition: background-color .12s, color .12s;
+
+        &:hover {
+            background-color: var(--qp-red-bg) !important;
+            color: var(--qp-red) !important;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Status pills and tags
+// ---------------------------------------------------------------------------
+
+.pos .ticket-screen {
+    .qp-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border: 1px solid transparent;
+        border-radius: var(--qp-r-pill);
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1.5;
+        white-space: nowrap;
+
+        // Paid.
+        &--SYNCED {
+            background-color: var(--qp-green-bg);
+            border-color: var(--qp-green-br);
+            color: var(--qp-green);
+        }
+        // Still on the product screen.
+        &--ONGOING {
+            background-color: var(--qp-amber-bg);
+            border-color: var(--qp-amber-br);
+            color: var(--qp-amber);
+        }
+        // Sitting on the payment screen.
+        &--PAYMENT {
+            background-color: var(--qp-blue-bg);
+            border-color: var(--qp-blue-br);
+            color: var(--qp-blue);
+        }
+        // Paid, receipt not yet dismissed.
+        &--RECEIPT,
+        &--BIRECEIPT {
+            background-color: var(--qp-primary-50);
+            border-color: var(--qp-primary-200);
+            color: var(--qp-primary);
+        }
+        &--UNKNOWN {
+            background-color: var(--qp-bg);
+            border-color: var(--qp-border-strong);
+            color: var(--qp-muted);
+        }
+    }
+
+    // Status pill and any tag beside it sit on one line; core's `narrow`
+    // column is widened below so they have the room to.
+    .orders .col.narrow > div {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .qp-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: var(--qp-r-pill);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+        white-space: nowrap;
+
+        &--refund {
+            background-color: var(--qp-red-bg);
+            border: 1px solid var(--qp-red-br);
+            color: var(--qp-red);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Detail pane - receipt preview, refund pad
+//
+// Height budget, top to bottom:
+//
+//     hint banner    ~30px            - "Select the product(s) to refund"
+//     ticket card    flex: 1 1 auto   - order lines, scrolling, plus the total
+//     Details row    38px             - Details / Invoice / Print Receipt
+//     keypad         ~178px           - 4 rows of 40px
+//     Refund row     52px             - Refund + Open Cash Drawer, theme-sized
+//
+// Only the ticket card grows. Core sizes the pad off `btn-lg fs-3 lh-lg`, which
+// on a till comes to roughly 60px a key: the three fixed blocks were taking
+// close to 300px of a ~660px pane, leaving room for four order lines. A
+// ten-line order then scrolled inside a third of the pane while two thirds sat
+// under a keypad whose only job on this screen is a refund quantity.
+// ---------------------------------------------------------------------------
+
+.pos .ticket-screen .leftpane {
+    padding: 12px !important;
+    gap: 8px !important;
+    min-height: 0;
+
+    // The ticket card - OrderWidget's wrapper around the scrolling line list
+    // and the totals. It is the one block that should absorb the pane's spare
+    // height, and `min-height: 0` is what lets it give height back instead of
+    // growing past the pane and pushing the pad off screen.
+    > div:has(> .order-container) {
+        flex: 1 1 auto !important;
+        min-height: 0;
+    }
+
+    // Everything below the card keeps its intrinsic height. Without this a long
+    // order squeezes the keys rather than scrolling the list - the failure the
+    // product screen hit first, fixed there the same way.
+    > .pads,
+    > .pads > .subpads {
+        flex: 0 0 auto !important;
+        min-height: 0;
+    }
+
+    > .pads {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    > .pads > .control-buttons {
+        padding-bottom: 0 !important;
+    }
+
+    > .pads > .subpads {
+        gap: 8px;
+    }
+
+    // "Select the product(s) to refund and set the quantity".
+    > .rounded-3.bg-100 {
+        background-color: var(--qp-primary-50) !important;
+        border: 1px solid var(--qp-primary-200);
+        border-radius: var(--qp-r-md) !important;
+        color: var(--qp-primary) !important;
+        font-size: 12.5px;
+        font-weight: 600;
+
+        &.text-danger {
+            background-color: var(--qp-amber-bg) !important;
+            border-color: var(--qp-amber-br);
+            color: var(--qp-amber) !important;
+        }
+    }
+
+    .order-container,
+    .order-summary {
+        border-radius: var(--qp-r-md);
+    }
+
+    .control-buttons .btn,
+    .control-button {
+        min-height: 38px;
+        height: 38px;
+        padding: 0 10px !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--qp-border-strong) !important;
+        border-radius: var(--qp-r-sm) !important;
+        background-color: var(--qp-surface) !important;
+        color: var(--qp-text) !important;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1 !important;
+        white-space: nowrap;
+        box-shadow: var(--qp-shadow-sm);
+
+        &:hover {
+            background-color: var(--qp-bg) !important;
+            border-color: var(--qp-subtle) !important;
+        }
+    }
+
+    .load-order-button {
+        min-height: 52px;
+        border-radius: var(--qp-r-md) !important;
+        background-color: var(--qp-primary) !important;
+        border-color: var(--qp-primary) !important;
+        font-size: 15px;
+        font-weight: 700;
+
+        &:hover {
+            background-color: var(--qp-primary-hover) !important;
+            border-color: var(--qp-primary-hover) !important;
+        }
+        &:disabled {
+            background-color: var(--qp-border-strong) !important;
+            border-color: var(--qp-border-strong) !important;
+            color: var(--qp-surface) !important;
+        }
+    }
+
+    .to-refund-highlight {
+        color: var(--qp-primary) !important;
+    }
+
+    // -----------------------------------------------------------------------
+    // Refund keypad
+    //
+    // `orders_screen.js` drops the four keys that were disabled or inert here,
+    // so this is a 12-key 3x4 pad. Left at full pane width its keys would be
+    // ~200px across for a single digit, so it is capped and centred: a keypad
+    // shape rather than a wall of buttons, and every key still a comfortable
+    // touch target at 40x~100px.
+    // -----------------------------------------------------------------------
+
+    .numpad {
+        width: 100%;
+        max-width: 340px;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        gap: 6px !important;
+        overflow: visible !important;
+    }
+
+    // Core spaces the grid with negative container margins and per-button
+    // margins, and gives every 4th key an extra left margin to open a gutter
+    // before the mode column. With three columns that gutter lands mid-grid,
+    // so the margins go and `gap` does the spacing.
+    .numpad .numpad-button,
+    .numpad .numpad-button:nth-child(4n) {
+        height: 40px;
+        min-height: 40px;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 1px solid var(--qp-border-strong) !important;
+        border-radius: var(--qp-r-sm) !important;
+        background-color: var(--qp-surface) !important;
+        color: var(--qp-text) !important;
+        font-size: 17px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        box-shadow: var(--qp-shadow-sm);
+        transition: filter .12s, border-color .12s, box-shadow .12s;
+
+        &:hover {
+            filter: brightness(.96);
+            border-color: var(--qp-primary-200) !important;
+        }
+        &:active {
+            filter: brightness(.92);
+            box-shadow: none;
+        }
+    }
+
+    // The action pad's primary button is green everywhere else because
+    // everywhere else it says "Payment". Here it says "Refund", and money
+    // going back out of the till should not wear the colour of money coming
+    // in.
+    //
+    // Geometry is deliberately left alone: bi_pos_theme already sizes Refund
+    // and the Open Cash Drawer button beside it to a matching 52px with
+    // `!important` (which is also what neutralises the 108px `<style>` block
+    // em_pos_open_cash_drawer injects into ActionpadWidget). Restating a height
+    // here would win on Refund and lose on the drawer button, leaving the row
+    // uneven - the two have to be changed together or not at all, and 52px is a
+    // reasonable target for the button that commits the refund.
+    .actionpad .pay-order-button {
+        background-color: var(--qp-primary) !important;
+        border-color: var(--qp-primary) !important;
+        color: #fff !important;
+
+        &:hover {
+            background-color: var(--qp-primary-hover) !important;
+            border-color: var(--qp-primary-hover) !important;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Empty states
+//
+// `CenteredIcon` renders an anonymous div carrying only the classes the caller
+// passes, so these are addressed by the class the two call sites use: `h-100`
+// in the list, `bg-100 h-100` in the detail pane.
+// ---------------------------------------------------------------------------
+
+.pos .ticket-screen .orders > .h-100,
+.pos .ticket-screen .leftpane > .bg-100.h-100 {
+    color: var(--qp-muted);
+
+    .fa {
+        color: var(--qp-border-strong);
+    }
+
+    h3 {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--qp-muted);
+    }
+}
+
+.pos .ticket-screen .leftpane > .bg-100.h-100 {
+    border: 1px dashed var(--qp-border-strong);
+    border-radius: var(--qp-r-lg);
+    background-color: var(--qp-surface) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Column widths
+//
+// Core buckets the nine columns into three widths (`wide` 1.5, plain 1,
+// `narrow` 0.5), which puts "805" on the same width as "08/12/2026 13:14:38"
+// and gives the status pill half of what it needs. With the list at 60% there
+// is no slack left for that, so each column is sized for what it actually
+// holds. The first three are addressed by position - they all sit before the
+// conditional Cardholder Name cell, so their indexes are stable - and the card
+// list is excluded, its third `.col` being the delete button.
+// ---------------------------------------------------------------------------
+
+@media (min-width: 768px) {
+    .pos .ticket-screen .orders {
+        // Date - the widest fixed string on the row.
+        .header-row > .col:nth-child(1),
+        .order-row:not(.mobileOrderList) > .col:nth-child(1) {
+            flex: 1.55;
+        }
+        // Receipt Number.
+        .header-row > .col:nth-child(2),
+        .order-row:not(.mobileOrderList) > .col:nth-child(2) {
+            flex: 1.6;
+        }
+        // Order number - three digits.
+        .header-row > .col:nth-child(3),
+        .order-row:not(.mobileOrderList) > .col:nth-child(3) {
+            flex: 0.65;
+        }
+        .col.end {
+            flex: 0.85;
+        }
+        // Carries a pill and, on a refund, a tag beside it.
+        .col.narrow {
+            flex: 1.3;
+        }
+        .col.very-narrow {
+            flex: 0.35;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Dropping columns as the list narrows
+//
+// Cardholder Name goes first: it only renders at all when a payment terminal is
+// configured and is blank unless that terminal filled it in. Order number goes
+// next - it repeats what Receipt Number already says.
+// ---------------------------------------------------------------------------
+
+@media (max-width: 1799px) {
+    .pos .ticket-screen .qp-col-cardholder {
+        display: none !important;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1399px) {
+    .pos .ticket-screen .orders .header-row > .col:nth-child(3),
+    .pos .ticket-screen .orders .order-row:not(.mobileOrderList) > .col:nth-child(3) {
+        display: none !important;
+    }
+
+    .pos .ticket-screen .orders {
+        .header-row .col,
+        .order-row .col {
+            padding: 9px 8px !important;
+        }
+
+        .header-row {
+            font-size: 10px !important;
+        }
+
+        .order-row {
+            font-size: 12.5px;
+
+            .col.end {
+                font-size: 13px;
+            }
+        }
+    }
+
+    .pos .ticket-screen .qp-status {
+        padding: 2px 8px;
+        font-size: 10.5px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+    .pos .ticket-screen .orders {
+        .header-row .col,
+        .order-row .col {
+            padding: 8px 6px !important;
+        }
+
+        .order-row {
+            font-size: 11.5px;
+
+            .col.end {
+                font-size: 12.5px;
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Phones - core swaps the table for a card list below 768px
+// ---------------------------------------------------------------------------
+
+@media (max-width: 767px) {
+    .pos .ticket-screen .controls {
+        padding: 8px 10px !important;
+        gap: 8px !important;
+    }
+
+    .pos .ticket-screen .qp-order-filters {
+        padding: 8px 10px;
+        gap: 6px !important;
+    }
+
+    .pos .ticket-screen .qp-filter-chip {
+        min-height: 34px;
+        padding: 0 13px;
+        font-size: 12.5px;
+    }
+
+    .pos .ticket-screen .orders {
+        padding: 8px 10px 12px;
+    }
+
+    .pos .ticket-screen .orders .order-row.mobileOrderList {
+        margin: 0 0 8px !important;
+        padding: 4px 2px;
+        border: 1px solid var(--qp-border) !important;
+        border-radius: var(--qp-r-md) !important;
+        background-color: var(--qp-surface) !important;
+        box-shadow: var(--qp-shadow-sm);
+
+        // First line of a card is the receipt number and the total.
+        > .col:first-child {
+            font-size: 14.5px;
+            font-weight: 700;
+        }
+
+        > .col:nth-child(2) {
+            color: var(--qp-muted);
+            font-size: 12.5px;
+        }
+
+        &.highlight {
+            border-color: var(--qp-primary) !important;
+            background-color: var(--qp-primary-50) !important;
+        }
+
+        .delete-button {
+            justify-content: center;
+            min-height: 40px;
+            border-radius: var(--qp-r-sm) !important;
+            background-color: var(--qp-red-bg) !important;
+            color: var(--qp-red) !important;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    }
+}

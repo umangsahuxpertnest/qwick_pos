@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- POS config form: a dedicated "Open Cash Drawer" setting in the
+             Connected Devices section. -->
+        <record id="pos_config_view_form_cashdrawer" model="ir.ui.view">
+            <field name="name">pos.config.form.cash.drawer</field>
+            <field name="model">pos.config</field>
+            <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//setting[@id='other_devices']" position="after">
+                    <setting id="em_open_cash_drawer" string="Open Cash Drawer"
+                             help="Show a one-click 'Open Cash Drawer' button on the POS screens. It triggers the cash-drawer agent on the cashier's own counter PC.">
+                        <field name="allow_open_cash_d"/>
+                        <div class="content-group mt16" invisible="not allow_open_cash_d">
+                            <label for="cash_drawer_agent_url" class="o_light_label"/>
+                            <field name="cash_drawer_agent_url"
+                                   placeholder="http://localhost:8080/open"/>
+                            <div class="mt8">
+                                <field name="auto_open_cash_drawer_on_cash"/>
+                                <label for="auto_open_cash_drawer_on_cash" class="o_light_label"
+                                       string="Auto-open drawer when a Cash payment method is selected"/>
+                            </div>
+                        </div>
+                    </setting>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Settings > Point of Sale: same dedicated setting. -->
+        <record id="res_config_settings_view_form_cashdrawer" model="ir.ui.view">
+            <field name="name">res.config.settings.form.cash.drawer</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//setting[@id='pos_other_devices']" position="after">
+                    <setting id="em_pos_open_cash_drawer" string="Open Cash Drawer"
+                             help="Show a one-click 'Open Cash Drawer' button on the POS screens. It triggers the cash-drawer agent on the cashier's own counter PC.">
+                        <field name="allow_open_cash_d"/>
+                        <div class="content-group mt16" invisible="not allow_open_cash_d">
+                            <label for="cash_drawer_agent_url" class="o_light_label"/>
+                            <field name="cash_drawer_agent_url"
+                                   placeholder="http://localhost:8080/open"/>
+                            <div class="mt8">
+                                <field name="auto_open_cash_drawer_on_cash"/>
+                                <label for="auto_open_cash_drawer_on_cash" class="o_light_label"
+                                       string="Auto-open drawer when a Cash payment method is selected"/>
+                            </div>
+                        </div>
+                    </setting>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

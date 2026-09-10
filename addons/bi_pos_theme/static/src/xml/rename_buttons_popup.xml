@@ -1,0 +1,63 @@
+<!-- static/src/xml/rename_buttons_popup.xml -->
+<templates id="template" xml:space="preserve">
+    <t t-name="RenameButtonsPopup" owl="1">
+        <Dialog title="Rename Control Buttons">
+            <div class="rename-list">
+                <t t-foreach="state.buttons" t-as="btn" t-key="btn.index">
+                    <div class="rename-item">
+                        <span class="original-label" t-esc="btn.original"/>
+                        <input t-att-value="btn.updated"
+                               t-on-input="(ev) => updateLabel(btn.index, ev.target.value)"/>
+                    </div>
+                </t>
+            </div>
+            <div class="footer">
+                <button class="button confirm" t-on-click="applyChanges">Save</button>
+                <button class="button cancel" t-on-click="() => env.services.popup.close()">Cancel</button>
+            </div>
+        </Dialog>
+    </t>
+
+    <!-- <t t-name="point_of_sale.Navbar"> -->
+
+    <t t-name="TopBar" t-inherit="point_of_sale.Navbar" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[contains(@class, 'pos-burger-menu-items')]" position="replace">
+            <div class="p-2 pos-burger-menu-items">
+                <DropdownItem t-if="!isDisplayStandalone" onSelected="() => window.open(this.appUrl)">
+                    Install App
+                </DropdownItem>
+                <DropdownItem onSelected="() => this.clickRefund()">
+                    Orders <span t-if="orderCount gt 0" class="badge text-bg-info rounded-pill py-1 ms-2 float-end" t-esc="orderCount"/>
+                </DropdownItem>
+                <DropdownItem t-if="showCashMoveButton" onSelected="() => this.pos.cashMove()">
+                    Cash In/Out
+                </DropdownItem>
+                <DropdownItem t-if="showToggleProductView" onSelected="() => this.toggleProductView()">
+                    Switch Product View
+                </DropdownItem>
+                <DropdownItem t-if="showCreateProductButton" onSelected="() => this.pos.editProduct()">
+                    Create Product
+                </DropdownItem>
+                <DropdownItem t-if="hardwareProxy.printer" onSelected="() => this.showSaleDetails()">
+                    Print Report
+                </DropdownItem>
+                <DropdownItem onSelected="() => pos.closePos()">
+                    Backend
+                </DropdownItem>
+                <DropdownItem onSelected="() => this.pos.closeSession()">
+                    Close Register
+                </DropdownItem>
+                <DropdownItem t-if="this.env.debug" onSelected="() => debug.toggleWidget()">
+                    Debug Window
+                </DropdownItem>
+                <DropdownItem>
+                    <t t-name="RenameUIButton" owl="1">
+                        <button class="control-button">Rename Buttons</button>
+                    </t>
+                </DropdownItem>
+            </div>
+        </xpath>
+    </t>
+
+    
+</templates>

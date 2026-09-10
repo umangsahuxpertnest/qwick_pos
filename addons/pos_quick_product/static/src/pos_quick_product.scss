@@ -1,0 +1,56 @@
+// Two-column layout for the POS Create/Edit Product dialog.
+.o_pqp_form {
+    .o_pqp_body {
+        row-gap: 1rem;
+    }
+
+    .o_pqp_col {
+        padding: 0 0.75rem;
+    }
+
+    .o_pqp_name_label {
+        display: block;
+        margin-bottom: 0.15rem;
+    }
+
+    .o_pqp_image img {
+        width: 96px;
+        height: 96px;
+        object-fit: contain;
+    }
+
+    // The two x2many lists read as cards so the dialog does not look like one
+    // long undifferentiated form.
+    .o_pqp_card {
+        border: 1px solid $border-color;
+        border-radius: 0.5rem;
+        overflow: hidden;
+
+        + .o_pqp_card {
+            margin-top: 1rem;
+        }
+
+        .o_pqp_card_title {
+            padding: 0.4rem 0.75rem;
+            font-weight: 600;
+            background-color: rgba(0, 0, 0, 0.03);
+            border-bottom: 1px solid $border-color;
+        }
+
+        // Keep a product with many barcodes from pushing Save off-screen.
+        .o_field_x2many_list {
+            margin: 0;
+
+            .o_list_renderer {
+                max-height: 190px;
+                overflow-y: auto;
+            }
+
+            // Nothing here is summed, so the aggregates row is just an empty
+            // grey band under "Add a line".
+            .o_list_table > tfoot {
+                display: none;
+            }
+        }
+    }
+}

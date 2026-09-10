@@ -1,0 +1,561 @@
+// Purchase Receipts page.
+//
+// Scoped under `.o_prx_app` so the palette cannot leak into the rest of the
+// backend, and the tokens mirror `pos_reports_dashboard` / `receipt_master` so
+// the back-office pages read as one product.
+//
+// Deliberately no `<a>` and no `.o_field_widget` anywhere in this page's
+// markup: the backend theme (`bi_pos_theme`) paints every anchor green with
+// `!important` and turns field widgets into column flex containers, both of
+// which look like bugs in a page that uses them.
+
+.o_prx_app {
+    --prx-primary: #08805F;
+    --prx-primary-50: #EFFBF7;
+    --prx-primary-100: #D6F5EA;
+    --prx-primary-200: #A9EBD5;
+    --prx-primary-600: #06694D;
+
+    --prx-bg: #F6F7F9;
+    --prx-surface: #FFFFFF;
+    --prx-border: #ECEEF2;
+    --prx-border-strong: #E1E4EA;
+    --prx-text: #0F1728;
+    --prx-muted: #667085;
+    --prx-subtle: #98A2B3;
+
+    --prx-blue: #175CD3;
+    --prx-blue-bg: #EFF4FF;
+    --prx-blue-br: #B2CCFF;
+    --prx-amber: #B54708;
+    --prx-amber-bg: #FFFAEB;
+    --prx-amber-br: #FEDF89;
+    --prx-green: #067647;
+    --prx-green-bg: #ECFDF3;
+    --prx-green-br: #ABEFC6;
+    --prx-red: #B42318;
+    --prx-red-bg: #FEF3F2;
+    --prx-red-br: #FECDCA;
+
+    --prx-shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+    --prx-shadow-md: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+
+    --prx-r-sm: 8px;
+    --prx-r-md: 12px;
+    --prx-r-lg: 16px;
+    --prx-r-pill: 999px;
+
+    position: relative;
+    height: 100%;
+    overflow: auto;
+    background: var(--prx-bg);
+    color: var(--prx-text);
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: -.006em;
+
+    .num { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+    .muted { color: var(--prx-muted); }
+    .strong { font-weight: 600; }
+    .r { text-align: right; }
+
+    .o_prx_icon { width: 18px; height: 18px; flex: none; }
+
+    .o_prx_loading,
+    .o_prx_empty {
+        padding: 28px 24px;
+        color: var(--prx-subtle);
+        font-size: 13px;
+        text-align: center;
+    }
+
+    // -- Topbar -----------------------------------------------------------
+    .o_prx_topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 56px;
+        padding: 10px 24px;
+        background: var(--prx-surface);
+        border-bottom: 1px solid var(--prx-border);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+    }
+
+    .o_prx_title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -.02em;
+
+        .o_prx_icon { color: var(--prx-primary); width: 19px; height: 19px; }
+    }
+
+    .o_prx_topright {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    // -- Buttons ----------------------------------------------------------
+    .o_prx_btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 36px;
+        padding: 0 14px;
+        border: 1px solid var(--prx-border-strong);
+        border-radius: var(--prx-r-sm);
+        background: var(--prx-surface);
+        color: var(--prx-text);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+
+        &:hover { background: var(--prx-bg); }
+
+        &.sm { height: 32px; padding: 0 11px; font-size: 12.5px; }
+
+        &.primary {
+            background: var(--prx-primary);
+            border-color: var(--prx-primary);
+            color: #fff;
+
+            &:hover { background: var(--prx-primary-600); border-color: var(--prx-primary-600); }
+        }
+
+        &.ghost {
+            background: transparent;
+            border-color: transparent;
+            color: var(--prx-muted);
+
+            &:hover { background: var(--prx-bg); color: var(--prx-text); }
+        }
+
+        .o_prx_icon { width: 15px; height: 15px; }
+    }
+
+    .o_prx_iconbtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--prx-border-strong);
+        border-radius: var(--prx-r-sm);
+        background: var(--prx-surface);
+        color: var(--prx-muted);
+        cursor: pointer;
+
+        &:hover { background: var(--prx-bg); color: var(--prx-text); }
+
+        &.xs {
+            width: 26px;
+            height: 26px;
+            border-color: transparent;
+            background: transparent;
+
+            .o_prx_icon { width: 15px; height: 15px; }
+        }
+    }
+
+    // -- Body -------------------------------------------------------------
+    .o_prx_content { padding: 20px 24px 32px; }
+
+    .o_prx_error {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding: 12px 14px;
+        background: var(--prx-red-bg);
+        border: 1px solid var(--prx-red-br);
+        border-radius: var(--prx-r-md);
+        color: var(--prx-red);
+        font-size: 13px;
+    }
+
+    // -- "How receiving works" --------------------------------------------
+    .o_prx_flow {
+        margin-bottom: 16px;
+        padding: 14px 16px 16px;
+        background: var(--prx-primary-50);
+        border: 1px solid var(--prx-primary-200);
+        border-radius: var(--prx-r-md);
+    }
+
+    .o_prx_flow_head {
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+
+        .lbl {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--prx-primary);
+        }
+
+        .o_prx_iconbtn { margin-left: auto; color: var(--prx-primary); }
+    }
+
+    .o_prx_steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+    }
+
+    .o_prx_step {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+
+        .n {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            width: 22px;
+            height: 22px;
+            border-radius: var(--prx-r-pill);
+            background: var(--prx-primary);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .t { font-weight: 600; font-size: 13.5px; }
+        .d { margin-top: 1px; color: var(--prx-muted); font-size: 12.5px; }
+    }
+
+    // -- The two ways in --------------------------------------------------
+    .o_prx_choices {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .o_prx_choice {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        padding: 18px;
+        text-align: left;
+        background: var(--prx-surface);
+        border: 1px solid var(--prx-border-strong);
+        border-radius: var(--prx-r-lg);
+        box-shadow: var(--prx-shadow-sm);
+        cursor: pointer;
+        transition: border-color .12s ease, box-shadow .12s ease, transform .12s ease;
+
+        &:hover {
+            border-color: var(--prx-primary-200);
+            box-shadow: var(--prx-shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .ic {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            width: 44px;
+            height: 44px;
+            border-radius: var(--prx-r-md);
+            background: var(--prx-bg);
+            color: var(--prx-muted);
+
+            .o_prx_icon { width: 22px; height: 22px; }
+        }
+
+        .body { display: flex; flex-direction: column; min-width: 0; }
+        .t { font-size: 15px; font-weight: 700; letter-spacing: -.015em; }
+        .d { margin-top: 2px; color: var(--prx-muted); font-size: 12.5px; }
+
+        .tail {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--prx-subtle);
+        }
+
+        .count {
+            min-width: 26px;
+            height: 24px;
+            padding: 0 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--prx-r-pill);
+            background: var(--prx-bg);
+            color: var(--prx-muted);
+            font-size: 12.5px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        // The PO path is the one the store uses all day; it should look it.
+        &.primary {
+            border-color: var(--prx-primary-200);
+            background: linear-gradient(180deg, var(--prx-primary-50), var(--prx-surface) 62%);
+
+            .ic { background: var(--prx-primary); color: #fff; }
+            .tail { color: var(--prx-primary); }
+            .count { background: var(--prx-primary-100); color: var(--prx-primary); }
+        }
+    }
+
+    // -- Cards ------------------------------------------------------------
+    .o_prx_card {
+        background: var(--prx-surface);
+        border: 1px solid var(--prx-border);
+        border-radius: var(--prx-r-md);
+        box-shadow: var(--prx-shadow-sm);
+        overflow: hidden;
+    }
+
+    .o_prx_card_head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--prx-border);
+
+        .h {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+
+            .o_prx_icon { width: 17px; height: 17px; color: var(--prx-subtle); }
+        }
+
+        .badge {
+            min-width: 22px;
+            padding: 1px 7px;
+            border-radius: var(--prx-r-pill);
+            background: var(--prx-bg);
+            color: var(--prx-muted);
+            font-size: 12px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .o_prx_search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+        min-width: 260px;
+        height: 34px;
+        padding: 0 10px;
+        background: var(--prx-bg);
+        border: 1px solid var(--prx-border);
+        border-radius: var(--prx-r-sm);
+        color: var(--prx-subtle);
+
+        &.grow { margin-left: 0; flex: 1 1 260px; }
+
+        &:focus-within {
+            background: #fff;
+            border-color: var(--prx-primary-200);
+            box-shadow: 0 0 0 4px var(--prx-primary-50);
+        }
+
+        .o_prx_icon { width: 15px; height: 15px; }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            padding: 0;
+            background: transparent;
+            color: var(--prx-text);
+            font-size: 13px;
+        }
+    }
+
+    .o_prx_toggle {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0;
+        color: var(--prx-muted);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+
+        input { margin: 0; cursor: pointer; accent-color: var(--prx-primary); }
+    }
+
+    // -- Tables -----------------------------------------------------------
+    .o_prx_table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+
+        th {
+            padding: 9px 16px;
+            background: var(--prx-bg);
+            border-bottom: 1px solid var(--prx-border);
+            color: var(--prx-subtle);
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 11px 16px;
+            border-bottom: 1px solid var(--prx-border);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+
+        tbody tr.clickable {
+            cursor: pointer;
+
+            &:hover { background: var(--prx-primary-50); }
+        }
+
+        tbody tr.expanded { background: var(--prx-primary-50); }
+
+        .link {
+            color: var(--prx-primary);
+            cursor: pointer;
+
+            &:hover { text-decoration: underline; }
+        }
+
+        .o_prx_go { color: var(--prx-subtle); }
+    }
+
+    // -- Split-delivery chooser -------------------------------------------
+    .o_prx_sub td {
+        padding: 0 16px 14px;
+        background: var(--prx-primary-50);
+    }
+
+    .o_prx_sub_head {
+        padding: 4px 0 8px;
+        color: var(--prx-muted);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    .o_prx_sub_rows { display: flex; flex-direction: column; gap: 8px; }
+
+    .o_prx_sub_row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 12px;
+        text-align: left;
+        background: var(--prx-surface);
+        border: 1px solid var(--prx-border-strong);
+        border-radius: var(--prx-r-sm);
+        font-size: 13px;
+        cursor: pointer;
+
+        &:hover { border-color: var(--prx-primary-200); }
+
+        .o_prx_go { margin-left: auto; color: var(--prx-subtle); }
+    }
+
+    // -- Pills, tags, notes -----------------------------------------------
+    .o_prx_pill {
+        display: inline-flex;
+        align-items: center;
+        height: 22px;
+        padding: 0 9px;
+        border-radius: var(--prx-r-pill);
+        border: 1px solid var(--prx-border-strong);
+        background: var(--prx-bg);
+        color: var(--prx-muted);
+        font-size: 11.5px;
+        font-weight: 700;
+        white-space: nowrap;
+
+        &.blue { background: var(--prx-blue-bg); border-color: var(--prx-blue-br); color: var(--prx-blue); }
+        &.amber { background: var(--prx-amber-bg); border-color: var(--prx-amber-br); color: var(--prx-amber); }
+        &.green { background: var(--prx-green-bg); border-color: var(--prx-green-br); color: var(--prx-green); }
+        &.red { background: var(--prx-red-bg); border-color: var(--prx-red-br); color: var(--prx-red); }
+    }
+
+    .o_prx_tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 7px;
+        padding: 1px 7px;
+        border-radius: var(--prx-r-pill);
+        background: var(--prx-bg);
+        color: var(--prx-muted);
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+
+        .o_prx_icon { width: 12px; height: 12px; }
+
+        &.amber { background: var(--prx-amber-bg); color: var(--prx-amber); }
+        &.red { background: var(--prx-red-bg); color: var(--prx-red); }
+    }
+
+    .o_prx_warn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--prx-red);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: help;
+
+        .o_prx_icon { width: 15px; height: 15px; }
+    }
+
+    .o_prx_note {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin-top: 14px;
+        padding: 12px 14px;
+        background: var(--prx-surface);
+        border: 1px solid var(--prx-border);
+        border-radius: var(--prx-r-md);
+        color: var(--prx-muted);
+        font-size: 12.5px;
+
+        .o_prx_icon { width: 16px; height: 16px; color: var(--prx-subtle); margin-top: 1px; }
+        b { color: var(--prx-text); }
+    }
+
+    // -- Narrow screens ---------------------------------------------------
+    // The receiving desk is often a small laptop or a till screen.
+    @media (max-width: 900px) {
+        .o_prx_content { padding: 16px 12px 24px; }
+        .o_prx_topbar { padding: 10px 12px; }
+        .o_prx_steps,
+        .o_prx_choices { grid-template-columns: 1fr; }
+        .o_prx_search { min-width: 0; width: 100%; margin-left: 0; }
+        .o_prx_table { display: block; overflow-x: auto; white-space: nowrap; }
+    }
+}

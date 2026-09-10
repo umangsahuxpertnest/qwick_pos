@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Template for Monthly report -->
+<templates>
+    <t t-name="dailyactivityreport">
+        <!-- <div class="" t-ref="root-dailyactivityreport" style="overflow-y: scroll;height:840px"> -->
+        <div class="" t-ref="root-dailyactivityreport" style="overflow-y: scroll;height:-webkit-fill-available; padding: 20px">
+            <div>
+                <center>
+                    <h1 style="margin: 20px;">Daily Activity Report</h1>
+                </center>
+            </div>
+            <div class="container mt-4" style="overflow:auto; max-height: 900px;">
+                <div class="search-filters row mb-3 p-3 border rounded bg-light">
+                    <div class="col-md-4">
+                        <label class="" for="date_from">Start Date
+                            :
+                        </label>
+                        <div class="input-group">
+                            <input type="datetime-local"
+                                name="date_from"
+                                class="form-control date_from"
+                                id="date_from"
+                                placeholder="Select date and time" />
+                            
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="" for="date_to">End Date :
+                        </label>
+                        <div class="input-group">
+                            <input type="datetime-local"
+                                name="date_to"
+                                class="form-control date_to"
+                                id="date_to"
+                                placeholder="Select date and time" />
+                            
+                        </div>
+                    </div>
+
+
+                    <div class="report_print row" style="padding-top:10px">
+                        <div class="col-md-2 col-2">
+                            <button type="button" class="btn btn-primary" id="pdf"
+                                t-on-click="print_pdf"
+                                style="top: 0px; height: 42px; color: white; background-color: #7c7bad; border-color: #7c7bad; width: 127px;">
+                                Print (PDF)
+                            </button>
+                        </div>
+                        <div class="col-md-2 col-2">
+                            <button type="button" id="apply_filter" t-on-click="apply_filter"
+                                class="btn btn-primary"
+                                style="top: 0px; height: 42px; color: white; background-color: #7c7bad; border-color: #7c7bad; width: 100px;">
+                                Apply
+                            </button>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+
+            <div class="table_main_view" id="maintable">
+
+                 <div class="row center" style="padding-top:10px">
+                    <div class="col-md-2 col-2">
+                       
+                    </div>
+                    <div class="col-md-2 col-2">
+                        
+                    </div>
+                </div>
+                
+                <!-- <div>
+                    Toggle column: <a class="toggle-vis" data-column="0">Name</a> - <a class="toggle-vis" data-column="1">Position</a> - <a class="toggle-vis" data-column="2">Office</a> - <a class="toggle-vis" data-column="3">Age</a> - <a class="toggle-vis" data-column="4">Start date</a> - <a class="toggle-vis" data-column="5">Salary</a>
+                </div> -->
+                <div id="columnlist"></div>
+
+                <table id="dt-report" cellspacing="3" width="100%" class='table table-striped'
+                    style="text-align: center;">
+                    <thead>
+                        <tr class="table_pos_head">
+                            <th class="mon_fld">POS Session</th>
+                            <th class="mon_fld">Start At</th>
+                            <th class="mon_fld">Stop At</th>
+                            <th class="mon_fld">POS</th>
+                            <th class="mon_fld">User Name</th>
+                            <th class="mon_fld">Opening</th>
+                            <th class="mon_fld">Cash Sale</th>
+                            <th class="mon_fld">Cash In</th>
+                            <th class="mon_fld">Cash Out</th>
+                            <th class="mon_fld">Closing</th>
+                            <th class="mon_fld">Expected Cash</th>
+                            <th class="mon_fld">Cash Difference</th>
+                            <th class="mon_fld">Bank Sale</th>
+                            <th class="mon_fld">Credit Sale</th>
+                            <th class="mon_fld">Sale</th>
+                        </tr>
+                    </thead>
+                   <tfoot>
+                        <tr>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"><strong>Total</strong></td>
+                            <td style="text-align:right"></td>
+                        </tr>
+                    </tfoot>
+                  
+                    <tbody>
+                        <t t-foreach="state.records" t-as="record" t-key="record.id">
+                            <tr>
+                                <td>
+                                    <t t-esc="record.session_name" />
+                                </td>
+                                <td>
+                                    <t t-esc="record.start_at" />
+                                </td>
+                                <td>
+                                    <t t-esc="record.stop_at" />
+                                </td>
+                                <td>
+                                    <t t-esc="record.pos" />
+                                </td>
+                                <td>
+                                    <t t-esc="record.user" />
+                                </td>
+                                <td style="text-align:right"> $<t t-esc="record.opening" />
+                                </td>
+                                <td style="text-align:right"> $<t t-esc="record.cashsale" />
+                                </td>
+                                <td style="text-align:right"> $<t t-esc="record.cash_in" />
+                                </td>
+                                <td style="text-align:right"> $<t t-esc="record.cash_out" />
+                                </td>
+                                <td style="text-align:right"> $<t t-esc="record.closing" />
+                                </td>
+                                <td style="text-align:right"> $<t t-esc="record.expected_cash" />
+                                </td>
+                                <td style="text-align:right"> $<t t-esc="record.cashdiff" />
+                                </td>
+                                <td style="text-align:right"> $<t t-esc="record.banksale" />
+                                </td>
+                                <td style="text-align:right"> $<t t-esc="record.creditsale" />
+                                </td>
+                                <td style="text-align:right"> $<t t-esc="record.sale" />
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                    
+
+                </table>
+            </div>
+        </div>
+
+    </t>
+
+</templates>

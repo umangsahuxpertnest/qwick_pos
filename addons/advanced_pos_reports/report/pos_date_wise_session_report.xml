@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="pos_date_session_report_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="text-center">
+                        <h2>Daily Sale Report</h2>
+                    </div>
+                    <table class="table table-lg">
+                        <tbody>
+                            <tr>
+                                <td>Report Date:</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="current_date"
+                                       t-options='{"widget": "date"}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Sales:</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_sale"
+                                       />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Sales Product:</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_product_sale"
+                                    />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Sales Amount:</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_sale_amount" t-options='{"widget": "float", "precision": 2}'
+                                    />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Tax Amount:</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_amount_tax" t-options='{"widget": "float", "precision": 2}'
+                                       />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Cash Payment:</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_count_cash_payment"
+                                      />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Cash Amount Payment:</td>
+                                <td style="text-align: right;">
+<!--                                    <t t-esc="total_cash_payment" t-options='{"widget": "float", "precision": 2}'-->
+<!--                                      />-->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Card Payment:</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_count_card_payment"
+                                      />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Card Amount Payment:</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_card_payment" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Void Sale:</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_void_sale"
+                                    />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Void Sale Item:</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_void_sale_item"
+                                    />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Refund order :</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_refund_order"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Refund Amount :</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_refund_amount"
+                                    />
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>In House :</td>
+                                <td style="text-align: right;">
+                                    <t t-esc="total_in_house"
+                                       />
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

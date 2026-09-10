@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+   <template t-name="cr_restock_barcode.SearchBar" t-inherit="web.SearchBar" t-inherit-mode="extension">
+        <xpath expr="//div[@t-if='visibilityState.showSearchBar']" position="after">
+            <t t-if="showProduct">
+                <button type="button" class="btn btn-primary ms-5" t-on-click="onClickCustomButton">
+                        <i class="fa fa-fw fa-lg fa-barcode"/>
+                </button>
+            </t>
+            <t t-if="showRestock">
+                <button type="button" class="btn btn-primary ms-5" t-on-click="onclickBarcode">
+                        <i class="fa fa-fw fa-lg fa-barcode"/>
+                </button>
+            </t>
+        </xpath>
+    </template>
+    <template t-name="cr_restock_barcode.ControlPanel" t-inherit="web.ControlPanel" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_control_panel_navigation')]" position="before">
+            <t t-if="showProduct">
+               <button type="button" class="btn btn-primary ms-5" t-on-click="onClickCustomButton">
+                        <i class="fa fa-fw fa-lg fa-barcode"/>
+                </button>
+            </t>
+            <t t-if="showRestock">
+               <button type="button" class="btn btn-primary ms-5" t-on-click="onclickBarcode">
+                        <i class="fa fa-fw fa-lg fa-barcode"/>
+                </button>
+            </t>
+
+<!--            <t> </t>-->
+        </xpath>
+    </template>
+</templates>

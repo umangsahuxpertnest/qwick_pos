@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="CheckAtCaseButtons" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('control-buttons')]" position="inside">
+            <div id="check_at_case_button" class="check_at_case_button control-button" t-on-click="display_at_case">
+                <i class="fa fa-money" aria-hidden="true"></i>
+               <span>At Case</span>
+            </div>
+       </xpath>
+    </t>
+</templates>

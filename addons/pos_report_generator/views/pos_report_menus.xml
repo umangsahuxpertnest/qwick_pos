@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Define an action for the "POS Report Generator" -->
+    <record id="action_pos_report_generator" model="ir.actions.client">
+        <field name="name">Pos Report</field>
+        <field name="tag">pos_r</field>
+    </record>
+
+    <record id="action_pos_report_monthly_weakly" model="ir.actions.client">
+        <field name="name">monthly_weakly_report</field>
+        <field name="tag">pos_month_r</field>
+    </record>
+
+    <record id="action_pos_report_hourly" model="ir.actions.client">
+        <field name="name">hourly_report</field>
+        <field name="tag">pos_hour_r</field>
+    </record>
+
+    <record id="action_pos_vendor_report" model="ir.actions.client">
+        <field name="name">vendor_report</field>
+        <field name="tag">pos_vendor_r</field>
+    </record>
+    <record id="action_pos_tax_report" model="ir.actions.client">
+        <field name="name">monthly_tax_report</field>
+        <field name="tag">pos_tax_r</field>
+    </record>
+    <record id="action_daily_sales_report" model="ir.actions.client">
+        <field name="name">daily_sales_report</field>
+        <field name="tag">pos_daily_r</field>
+    </record>
+    <record id="action_daily_activity_report" model="ir.actions.client">
+        <field name="name">daily_activity_report</field>
+        <field name="tag">pos_activity_r</field>
+    </record>
+     <!-- Define a root menu item for POS Report in the POS module -->
+    <menuitem parent="point_of_sale.menu_point_rep"
+              id="pos_report_menu"
+              name="PoS Report"/>
+
+    <menuitem action="action_pos_report_generator"
+              parent="pos_report_menu"
+              id="pos_report_sub_menu"
+              name="PoS Report"/>
+
+    <menuitem action="action_pos_report_monthly_weakly"
+              parent="pos_report_menu"
+              id="pos_report_monthly_weakly_report"
+              name="Monthly Weekly Movement Report"/>
+
+    <menuitem action="action_pos_report_hourly"
+              parent="pos_report_menu"
+              id="pos_report_hourly_report"
+              name="Hourly Report"/>
+    
+    <menuitem action="action_pos_vendor_report"
+              parent="pos_report_menu"
+              id="pos_report_vendor_report"
+              name="Vendor Purchase Report"/>
+    
+    <menuitem action="action_pos_tax_report"
+              parent="pos_report_menu"
+              id="pos_report_tax_report"
+              name="Monthly Tax Report"/>
+    <menuitem action="action_daily_sales_report"
+              parent="pos_report_menu"
+              id="pos_daily_sales_report"
+              name="Daily Sales Report"/>
+    <menuitem action="action_daily_activity_report"
+              parent="pos_report_menu"
+              id="pos_daily_activity_report"
+              name="Daily Activity Report"/>
+
+ <record id="action_pos_top_report_generator" model="ir.actions.client">
+        <field name="name">Pos Report</field>
+        <field name="tag">top_menu</field>
+    </record>
+    <record id="action_pos_report_generator" model="ir.actions.client">
+        <field name="name">Pos Report</field>
+        <field name="tag">pos_r</field>
+    </record>
+   
+    <record id="action_sale_profit_report" model="ir.actions.client">
+        <field name="name">Sales Profit Report</field>
+        <field name="tag">sales_profit</field>
+    </record>
+    <record id="action_inventory_report" model="ir.actions.client">
+        <field name="name">Inventory Report</field>
+        <field name="tag">inventory_report</field>
+    </record>
+
+     <!-- Define a root menu item for POS Report in the POS module -->
+    <menuitem action="action_pos_top_report_generator"
+              parent="point_of_sale.menu_point_rep"
+              id="top_pos_menu"
+              name="POS Reports"/>
+
+
+    <menuitem action="action_pos_report_generator"
+              parent="top_pos_menu"
+              id="pos_report_sub_menu"
+              name="Journel Report"/>
+
+    <menuitem action="action_sale_profit_report"
+              parent="top_pos_menu"
+              id="sale_profit_report_menu"
+              name="Sale Profit Report"/>
+
+    <menuitem action="action_inventory_report"
+              parent="top_pos_menu"
+              id="inventory_report_menu"
+              name="Inventory Report"/>
+
+</odoo>

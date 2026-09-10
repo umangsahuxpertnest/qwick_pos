@@ -1,0 +1,1183 @@
+// Purchase Master page.
+//
+// Same design language as the Product Master page (pos_product_master): same
+// palette, same card/drawer/KPI vocabulary, so the two back-office pages read
+// as one system. Everything is scoped under `.o_pmx_app` so the palette cannot
+// leak into the rest of the backend, and the last block re-skins
+// `.o_field_widget` locally rather than globally.
+
+.o_pmx_app {
+    --pmx-primary: #08805F;
+    --pmx-primary-hover: #067050;
+    --pmx-primary-press: #05563F;
+    --pmx-primary-50: #EFFBF7;
+    --pmx-primary-100: #D6F5EA;
+    --pmx-primary-200: #A9EBD5;
+
+    --pmx-bg: #F6F7F9;
+    --pmx-surface: #FFFFFF;
+    --pmx-border: #ECEEF2;
+    --pmx-border-strong: #E1E4EA;
+    --pmx-divider: #F0F1F4;
+    --pmx-text: #0F1728;
+    --pmx-muted: #667085;
+    --pmx-subtle: #98A2B3;
+
+    --pmx-green: #067647;
+    --pmx-green-bg: #ECFDF3;
+    --pmx-green-br: #ABEFC6;
+    --pmx-amber: #B54708;
+    --pmx-amber-bg: #FFFAEB;
+    --pmx-amber-br: #FEDF89;
+    --pmx-red: #B42318;
+    --pmx-red-bg: #FEF3F2;
+    --pmx-red-br: #FECDCA;
+    --pmx-blue: #175CD3;
+    --pmx-blue-bg: #EFF8FF;
+    --pmx-blue-br: #B2DDFF;
+
+    --pmx-shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+    --pmx-shadow-md: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+    --pmx-shadow-lg: 0 12px 32px rgba(16, 24, 40, .10), 0 4px 8px rgba(16, 24, 40, .05);
+    --pmx-shadow-pop: 0 10px 28px rgba(16, 24, 40, .14), 0 2px 6px rgba(16, 24, 40, .06);
+    --pmx-shadow-drawer: -16px 0 40px rgba(16, 24, 40, .14);
+
+    --pmx-r-sm: 8px;
+    --pmx-r-md: 12px;
+    --pmx-r-lg: 16px;
+    --pmx-r-pill: 999px;
+
+    position: relative;
+    height: 100%;
+    overflow: auto;
+    background: var(--pmx-bg);
+    color: var(--pmx-text);
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: -.006em;
+
+    .num { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+    .muted { color: var(--pmx-subtle); }
+    .suffix { color: var(--pmx-muted); margin-left: 2px; }
+    .pos { color: var(--pmx-green); }
+    .neg { color: var(--pmx-red); }
+
+    .lnk { color: var(--pmx-primary); cursor: pointer; font-weight: 600; }
+    .lnk:hover { text-decoration: underline; }
+
+    .o_pmx_icon { width: 18px; height: 18px; flex: none; }
+
+    .o_pmx_loading {
+        padding: 20px 2px;
+        color: var(--pmx-subtle);
+        font-size: 13px;
+    }
+
+    // Same placeholder inside a card, where it stands in for a list of two or
+    // three rows and should not cost more room than they would.
+    .o_pmx_muted_block {
+        padding: 10px 2px 14px;
+        color: var(--pmx-subtle);
+        font-size: 12px;
+    }
+
+    // -- Topbar ----------------------------------------------------------
+    .o_pmx_topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 56px;
+        padding: 8px 24px;
+        background: var(--pmx-surface);
+        border-bottom: 1px solid var(--pmx-border);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+    }
+
+    .o_pmx_crumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--pmx-muted);
+        white-space: nowrap;
+
+        a { cursor: pointer; }
+        a:hover { color: var(--pmx-primary); }
+        .sep { color: var(--pmx-subtle); }
+        .cur { color: var(--pmx-text); font-weight: 600; }
+    }
+
+    .o_pmx_search {
+        margin-left: 8px;
+        flex: 1;
+        max-width: 520px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 38px;
+        padding: 0 12px;
+        background: var(--pmx-bg);
+        border: 1px solid var(--pmx-border);
+        border-radius: var(--pmx-r-sm);
+
+        &:focus-within {
+            background: #fff;
+            border-color: var(--pmx-primary-200);
+            box-shadow: 0 0 0 4px var(--pmx-primary-50);
+        }
+        .o_pmx_icon { color: var(--pmx-subtle); width: 17px; height: 17px; }
+        input {
+            border: 0;
+            outline: 0;
+            background: transparent;
+            flex: 1;
+            font-size: 13.5px;
+            color: var(--pmx-text);
+        }
+    }
+
+    .o_pmx_topright {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .o_pmx_dirty {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--pmx-amber);
+        background: var(--pmx-amber-bg);
+        border: 1px solid var(--pmx-amber-br);
+        border-radius: var(--pmx-r-pill);
+        padding: 3px 10px;
+    }
+
+    .o_pmx_iconbtn {
+        width: 36px;
+        height: 36px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: var(--pmx-r-sm);
+        border: 1px solid var(--pmx-border);
+        background: var(--pmx-surface);
+        color: var(--pmx-muted);
+        cursor: pointer;
+
+        &:hover { background: var(--pmx-bg); color: var(--pmx-text); }
+    }
+
+    // -- Buttons ---------------------------------------------------------
+    .o_pmx_btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: var(--pmx-r-sm);
+        border: 1px solid transparent;
+        font-weight: 600;
+        font-size: 13px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: .14s;
+
+        .o_pmx_icon { width: 16px; height: 16px; }
+
+        &.sm { height: 34px; padding: 0 12px; font-size: 12.5px; }
+
+        &.primary {
+            background: var(--pmx-primary);
+            color: #fff;
+            box-shadow: var(--pmx-shadow-sm);
+            &:hover { background: var(--pmx-primary-hover); }
+            &:active { background: var(--pmx-primary-press); }
+        }
+        &.ghost {
+            background: var(--pmx-surface);
+            color: var(--pmx-text);
+            border-color: var(--pmx-border-strong);
+            &:hover { background: var(--pmx-bg); }
+        }
+        &[disabled] { opacity: .6; cursor: default; }
+    }
+
+    // -- Popovers (overflow menu, column chooser) ------------------------
+    .o_pmx_pop { position: relative; }
+
+    .o_pmx_pop_panel {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        min-width: 216px;
+        padding: 6px;
+        background: var(--pmx-surface);
+        border: 1px solid var(--pmx-border-strong);
+        border-radius: var(--pmx-r-md);
+        box-shadow: var(--pmx-shadow-pop);
+        z-index: 40;
+
+        &.right { left: auto; right: 0; }
+        &.scroll { max-height: 320px; overflow-y: auto; }
+    }
+
+    .o_pmx_pop_item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: var(--pmx-r-sm);
+        background: transparent;
+        color: var(--pmx-text);
+        font-size: 13px;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+
+        .o_pmx_icon { width: 16px; height: 16px; color: var(--pmx-muted); }
+        &:hover { background: var(--pmx-bg); }
+        &.danger { color: var(--pmx-red); }
+        &.danger:hover { background: var(--pmx-red-bg); }
+        &.danger .o_pmx_icon { color: var(--pmx-red); }
+    }
+
+    .o_pmx_pop_sep {
+        height: 1px;
+        margin: 5px 4px;
+        background: var(--pmx-divider);
+    }
+
+    .o_pmx_pop_check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 10px;
+        margin: 0;
+        border-radius: var(--pmx-r-sm);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover { background: var(--pmx-bg); }
+        input { width: 15px; height: 15px; accent-color: var(--pmx-primary); }
+    }
+
+    // -- Content ---------------------------------------------------------
+    .o_pmx_content {
+        padding: 20px 24px 48px;
+        max-width: 1720px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    // -- Order header ----------------------------------------------------
+    .o_pmx_head {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 16px 18px;
+        background: var(--pmx-surface);
+        border: 1px solid var(--pmx-border);
+        border-radius: var(--pmx-r-lg);
+        box-shadow: var(--pmx-shadow-md);
+
+        // The status rail lives in this card now, under the order number, so
+        // it drops the card chrome of its own and reads as a plain row of
+        // steps. Same for the cancelled banner that replaces it.
+        .o_pmx_rail {
+            margin: 10px 0 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+        .o_pmx_step { padding-right: 14px; margin-right: 14px; }
+
+        .o_pmx_cancelbar {
+            margin: 10px 0 0;
+            padding: 8px 12px;
+            font-size: 12.5px;
+        }
+    }
+
+    .o_pmx_avatar {
+        width: 64px;
+        height: 64px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: var(--pmx-r-md);
+        border: 1px solid var(--pmx-primary-100);
+        background: linear-gradient(160deg, #EFFBF7, #D6F5EA);
+        color: var(--pmx-primary);
+
+        .o_pmx_icon { width: 28px; height: 28px; }
+    }
+
+    .o_pmx_core {
+        min-width: 0;
+        flex: 1;
+        padding-right: 20px;
+        border-right: 1px solid var(--pmx-divider);
+    }
+
+    .o_pmx_titlerow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .o_pmx_name { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+    .o_pmx_star { display: inline-flex; align-items: center; }
+
+    .o_pmx_meta {
+        display: flex;
+        gap: 16px;
+        margin-top: 7px;
+        flex-wrap: wrap;
+
+        .m { font-size: 12px; color: var(--pmx-muted); }
+        .m b { color: var(--pmx-text); font-weight: 600; }
+    }
+
+    .o_pmx_newvendor {
+        margin-top: 10px;
+        max-width: 420px;
+    }
+
+    .o_pmx_headstats {
+        display: flex;
+        gap: 26px;
+        padding-left: 20px;
+        flex: none;
+
+        .pstat .k {
+            font-size: 11px;
+            color: var(--pmx-subtle);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            margin-bottom: 3px;
+        }
+        .pstat .v { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+        .pstat .v.big { font-size: 21px; color: var(--pmx-primary); }
+    }
+
+    // -- Badges ----------------------------------------------------------
+    .o_pmx_badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: var(--pmx-r-pill);
+        border: 1px solid transparent;
+        white-space: nowrap;
+
+        .d { width: 6px; height: 6px; border-radius: 50%; }
+
+        &.ok { background: var(--pmx-green-bg); color: var(--pmx-green); border-color: var(--pmx-green-br); }
+        &.ok .d { background: var(--pmx-green); }
+        &.warn { background: var(--pmx-amber-bg); color: var(--pmx-amber); border-color: var(--pmx-amber-br); }
+        &.warn .d { background: var(--pmx-amber); }
+        &.info { background: var(--pmx-blue-bg); color: var(--pmx-blue); border-color: var(--pmx-blue-br); }
+        &.info .d { background: var(--pmx-blue); }
+        &.bad { background: var(--pmx-red-bg); color: var(--pmx-red); border-color: var(--pmx-red-br); }
+        &.bad .d { background: var(--pmx-red); }
+        &.neutral { background: var(--pmx-bg); color: var(--pmx-muted); border-color: var(--pmx-border-strong); }
+        &.neutral .d { background: var(--pmx-subtle); }
+    }
+
+    // -- Status rail -----------------------------------------------------
+    .o_pmx_rail {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin-top: 14px;
+        padding: 12px 18px;
+        background: var(--pmx-surface);
+        border: 1px solid var(--pmx-border);
+        border-radius: var(--pmx-r-md);
+        box-shadow: var(--pmx-shadow-sm);
+        overflow-x: auto;
+    }
+
+    .o_pmx_step {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding-right: 18px;
+        margin-right: 18px;
+        border-right: 1px solid var(--pmx-divider);
+        white-space: nowrap;
+
+        &:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+
+        .dot {
+            width: 22px;
+            height: 22px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            border: 2px solid var(--pmx-border-strong);
+            background: var(--pmx-surface);
+            color: #fff;
+
+            .o_pmx_icon { width: 13px; height: 13px; stroke-width: 3; }
+        }
+        .lb { font-size: 12.5px; font-weight: 600; color: var(--pmx-subtle); }
+
+        &.done .dot { background: var(--pmx-green); border-color: var(--pmx-green); }
+        &.done .lb { color: var(--pmx-muted); }
+
+        &.on .dot {
+            background: var(--pmx-primary);
+            border-color: var(--pmx-primary);
+            box-shadow: 0 0 0 4px var(--pmx-primary-50);
+        }
+        &.on .lb { color: var(--pmx-text); }
+    }
+
+    .o_pmx_cancelbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+        padding: 12px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--pmx-red);
+        background: var(--pmx-red-bg);
+        border: 1px solid var(--pmx-red-br);
+        border-radius: var(--pmx-r-md);
+    }
+
+    // -- KPI strip -------------------------------------------------------
+    .o_pmx_kpis {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .o_pmx_kpi {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: var(--pmx-surface);
+        border: 1px solid var(--pmx-border);
+        border-radius: var(--pmx-r-md);
+        box-shadow: var(--pmx-shadow-sm);
+
+        &:hover { border-color: var(--pmx-border-strong); }
+
+        .kpi_ic {
+            width: 34px;
+            height: 34px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+
+            .o_pmx_icon { width: 17px; height: 17px; }
+
+            &.v { background: var(--pmx-primary-50); color: var(--pmx-primary); }
+            &.g { background: var(--pmx-green-bg); color: var(--pmx-green); }
+            &.b { background: var(--pmx-blue-bg); color: var(--pmx-blue); }
+            &.a { background: var(--pmx-amber-bg); color: var(--pmx-amber); }
+        }
+
+        // Scoped to `.kpi_body`, not to `.o_pmx_kpi`: the icon box carries the
+        // tone as a class of the same name (`.kpi_ic.v`), so an unscoped `.v`
+        // rule would style the icon wrapper as well.
+        .kpi_body { min-width: 0; }
+        .kpi_body .k { font-size: 11px; color: var(--pmx-muted); font-weight: 600; }
+        .kpi_body .v { font-size: 16px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+        .kpi_body .v small { font-size: 11px; font-weight: 600; margin-left: 4px; color: var(--pmx-subtle); }
+
+        .trend-up { color: var(--pmx-green); }
+        .trend-dn { color: var(--pmx-red); }
+    }
+
+    // -- Status chips ----------------------------------------------------
+    .o_pmx_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0 14px;
+    }
+
+    .o_pmx_chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: var(--pmx-r-pill);
+        border: 1px solid var(--pmx-border-strong);
+        background: var(--pmx-surface);
+        color: var(--pmx-muted);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .14s;
+
+        .n {
+            font-size: 11px;
+            padding: 1px 6px;
+            border-radius: var(--pmx-r-pill);
+            background: var(--pmx-bg);
+            color: var(--pmx-muted);
+        }
+
+        &:hover { background: var(--pmx-bg); color: var(--pmx-text); }
+
+        &.on {
+            background: var(--pmx-primary);
+            border-color: var(--pmx-primary);
+            color: #fff;
+            .n { background: rgba(255, 255, 255, .22); color: #fff; }
+        }
+    }
+
+    // -- Cards -----------------------------------------------------------
+    .o_pmx_section {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--pmx-subtle);
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        margin: 26px 2px 12px;
+    }
+
+    .o_pmx_cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    // The reference cards (receipts, scheduling, vendor & terms, billing…) are
+    // there to be glanced at, not read line by line, so they run compact - the
+    // page is meant to end on the order lines, not scroll past them.
+    .o_pmx_card {
+        display: flex;
+        flex-direction: column;
+        padding: 14px 16px;
+        background: var(--pmx-surface);
+        border: 1px solid var(--pmx-border);
+        border-radius: var(--pmx-r-lg);
+        box-shadow: var(--pmx-shadow-md);
+        transition: .16s;
+        min-width: 0;
+
+        &:hover { box-shadow: var(--pmx-shadow-lg); border-color: var(--pmx-border-strong); }
+        &.wide { grid-column: 1 / -1; }
+
+        .card_head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+
+        .card_ic {
+            width: 30px;
+            height: 30px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--pmx-primary-50);
+            color: var(--pmx-primary);
+
+            .o_pmx_icon { width: 16px; height: 16px; }
+        }
+
+        .card_titles { flex: 1; min-width: 160px; }
+        .card_titles h3 { margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; }
+        .card_titles p { margin: 1px 0 0; font-size: 11px; color: var(--pmx-subtle); }
+
+        .fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px 16px;
+            margin-bottom: 12px;
+
+            &.two { grid-template-columns: 1fr 1fr; }
+        }
+
+        .field .fk { font-size: 10.5px; color: var(--pmx-muted); font-weight: 500; margin-bottom: 1px; }
+        .field .fv {
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex-wrap: wrap;
+            min-width: 0;
+
+            // MonetaryField hard-codes its own size a few blocks down; without
+            // this the billing amounts stay a size above their own labels.
+            .o_field_widget.o_field_monetary > div {
+                input.o_input,
+                span.o_input { font-size: inherit; }
+            }
+        }
+
+        .card_foot {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--pmx-divider);
+
+            .o_pmx_btn { margin-left: auto; }
+            &.totals { align-items: flex-end; }
+        }
+        .foot_note { font-size: 11px; color: var(--pmx-subtle); }
+    }
+
+    // Grid totals, right-aligned in the lines card footer.
+    .o_pmx_totals {
+        margin-left: auto;
+        display: flex;
+        gap: 22px;
+
+        .t { text-align: right; }
+        .k {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--pmx-subtle);
+        }
+        .v { font-size: 15px; font-weight: 700; }
+        .v.big { font-size: 19px; color: var(--pmx-primary); }
+    }
+
+    // -- Compact record lists (receipts, bills) --------------------------
+    .o_pmx_list {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 12px;
+        border: 1px solid var(--pmx-border);
+        border-radius: var(--pmx-r-md);
+        overflow: hidden;
+    }
+
+    .o_pmx_listrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 10px;
+        border-bottom: 1px solid var(--pmx-divider);
+        cursor: pointer;
+
+        &:last-child { border-bottom: 0; }
+        &:hover { background: var(--pmx-primary-50); }
+
+        .l { flex: 1; min-width: 0; }
+        .l b { display: block; font-size: 12.5px; font-weight: 600; }
+        .l .s { font-size: 10.5px; color: var(--pmx-subtle); }
+        .num { font-size: 12.5px; font-weight: 600; }
+    }
+
+    .o_pmx_notes {
+        margin-bottom: 12px;
+        padding: 10px 12px;
+        min-height: 60px;
+        font-size: 12.5px;
+        background: var(--pmx-bg);
+        border: 1px solid var(--pmx-border);
+        border-radius: var(--pmx-r-md);
+    }
+
+    // -- Tables ----------------------------------------------------------
+    .o_pmx_tbl_wrap {
+        overflow-x: auto;
+        margin-bottom: 14px;
+        border: 1px solid var(--pmx-border);
+        border-radius: var(--pmx-r-md);
+    }
+
+    .o_pmx_tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+
+        th {
+            text-align: left;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--pmx-subtle);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            padding: 10px 12px;
+            background: var(--pmx-bg);
+            border-bottom: 1px solid var(--pmx-border);
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        td {
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--pmx-divider);
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: var(--pmx-primary-50); }
+
+        .r { text-align: right; }
+        .c { text-align: center; }
+        .r .o_field_widget { justify-content: flex-end; }
+        .c .o_field_widget { justify-content: center; }
+    }
+
+    .o_pmx_row_click { cursor: pointer; }
+    .o_pmx_tbl tbody tr.late td:first-child { box-shadow: inset 3px 0 0 var(--pmx-red); }
+
+    // -- The editable line grid ------------------------------------------
+    // The grid runs a size larger than the board table. It is the one thing on
+    // this page you read row by row and type into, and at the board's 12.5px
+    // the packaging and price columns were hard to make out. The compound
+    // selector keeps it ahead of `.o_pmx_tbl` regardless of rule order.
+    .o_pmx_tbl.o_pmx_grid {
+        font-size: 14px;
+
+        th { font-size: 11.5px; padding: 11px 10px; }
+
+        // The product is what you scan the grid by, so it gets a size of its
+        // own - and the record-link colour the theme paints on a readonly
+        // many2one goes with it. In a grid of numbers that green reads as a
+        // status, and it is what made the name hard to pick out.
+        td.c_product_id {
+            .o_field_widget,
+            .o_field_widget * {
+                font-size: 15.5px;
+                font-weight: 600;
+                color: var(--pmx-text);
+            }
+            .o_field_widget input.o_input { height: 36px; }
+        }
+    }
+
+    .o_pmx_grid {
+        td { padding: 6px 10px; }
+
+        // Column sizing: everything shrinks to its `min-width` except the
+        // `grow` columns, which split whatever is left. Without this the
+        // browser hands equal slices to twelve columns and the product name -
+        // the one column that actually needs room - ends up clipped at the
+        // same width as "Qty".
+        th, td { width: 1%; }
+        th.grow, td.grow { width: auto; }
+
+        // The internal-link arrow beside a many2one costs a third of a narrow
+        // cell and duplicates what the row already offers. The standard list
+        // view hides it for the same reason.
+        .o_external_button { display: none; }
+
+        // Section / note rows read as dividers, not as products.
+        tr.o_pmx_line_section td { background: var(--pmx-bg); font-weight: 700; }
+        tr.o_pmx_line_note td { background: #FCFCFD; font-style: italic; }
+
+        .tag {
+            display: inline-block;
+            margin-right: 8px;
+            padding: 1px 7px;
+            border-radius: var(--pmx-r-pill);
+            background: var(--pmx-primary-100);
+            color: var(--pmx-primary);
+            font-size: 11.5px;
+            font-weight: 700;
+            font-style: normal;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        th.act, td.act { width: 44px; padding-left: 4px; padding-right: 6px; }
+    }
+
+    .o_pmx_rowdel {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border-radius: 7px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--pmx-subtle);
+        cursor: pointer;
+        opacity: 0;
+        transition: .14s;
+
+        .o_pmx_icon { width: 15px; height: 15px; }
+        &:hover { background: var(--pmx-red-bg); color: var(--pmx-red); border-color: var(--pmx-red-br); }
+    }
+    .o_pmx_grid tbody tr:hover .o_pmx_rowdel { opacity: 1; }
+
+    .o_pmx_addrow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .o_pmx_add {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 16px;
+        border: 1px dashed var(--pmx-primary-200);
+        border-radius: var(--pmx-r-sm);
+        background: var(--pmx-primary-50);
+        color: var(--pmx-primary);
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+
+        .o_pmx_icon { width: 16px; height: 16px; }
+        &:hover { background: var(--pmx-primary-100); }
+
+        &.ghost {
+            border-color: var(--pmx-border-strong);
+            background: var(--pmx-surface);
+            color: var(--pmx-muted);
+            &:hover { background: var(--pmx-bg); color: var(--pmx-text); }
+        }
+    }
+
+    // -- Drawer ----------------------------------------------------------
+    // Both layers sit *below* Odoo's overlay container ($zindex-modal, 1055).
+    // Everything a field opens - the many2one "Search More" dialog, the create
+    // confirmation, a ValidationError raised by Save - renders in that
+    // container, so a drawer above it would swallow them.
+    .o_pmx_backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(16, 24, 40, .32);
+        opacity: 0;
+        visibility: hidden;
+        transition: .22s;
+        z-index: 1040;
+
+        &.open { opacity: 1; visibility: visible; }
+    }
+
+    .o_pmx_drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100vh;
+        width: 38%;
+        min-width: 460px;
+        max-width: 640px;
+        display: flex;
+        flex-direction: column;
+        background: var(--pmx-surface);
+        box-shadow: var(--pmx-shadow-drawer);
+        transform: translateX(100%);
+        transition: transform .28s cubic-bezier(.4, 0, .15, 1);
+        z-index: 1045;
+
+        // `transform: none`, NOT translateX(0). Any transform other than none
+        // makes this element the containing block for its position:fixed
+        // descendants, and Odoo positions every autocomplete dropdown by
+        // writing viewport coordinates onto a position:fixed element
+        // (core/position/utils.js). With a transform still applied, those
+        // coordinates get re-based on the drawer and the dropdown lands far off
+        // screen.
+        &.open { transform: none; }
+
+        .drawer_head {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--pmx-border);
+
+            .d_ic {
+                width: 40px;
+                height: 40px;
+                flex: none;
+                display: grid;
+                place-items: center;
+                border-radius: 11px;
+                background: var(--pmx-primary-50);
+                color: var(--pmx-primary);
+                .o_pmx_icon { width: 20px; height: 20px; }
+            }
+
+            h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+            p { margin: 3px 0 0; font-size: 12.5px; color: var(--pmx-muted); }
+        }
+
+        .drawer_close {
+            margin-left: auto;
+            width: 34px;
+            height: 34px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: var(--pmx-r-sm);
+            border: 1px solid var(--pmx-border);
+            background: var(--pmx-surface);
+            color: var(--pmx-muted);
+            cursor: pointer;
+
+            &:hover { background: var(--pmx-bg); color: var(--pmx-text); }
+        }
+
+        .drawer_body { flex: 1; overflow-y: auto; padding: 22px 24px; }
+
+        .drawer_foot {
+            display: flex;
+            gap: 10px;
+            padding: 16px 24px;
+            border-top: 1px solid var(--pmx-border);
+            background: var(--pmx-surface);
+
+            .o_pmx_btn { flex: 1; justify-content: center; height: 42px; }
+        }
+    }
+
+    // -- Drawer forms ----------------------------------------------------
+    .o_pmx_form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px 14px;
+    }
+
+    .form_row {
+        min-width: 0;
+        &.full { grid-column: 1 / -1; }
+    }
+
+    label.fl {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--pmx-text);
+        margin-bottom: 7px;
+    }
+
+    .o_pmx_callout {
+        display: flex;
+        gap: 10px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        border-radius: var(--pmx-r-sm);
+        background: var(--pmx-primary-50);
+        border: 1px solid var(--pmx-primary-100);
+
+        .o_pmx_icon { color: var(--pmx-primary); margin-top: 1px; }
+        p { margin: 0; font-size: 12.5px; line-height: 1.5; }
+        b { color: var(--pmx-primary); }
+    }
+
+    // -- Odoo field widgets, re-skinned locally --------------------------
+    .o_field_widget {
+        display: inline-flex;
+        align-items: center;
+        min-width: 0;
+        max-width: 100%;
+
+        input.o_input,
+        textarea.o_input,
+        select.o_input {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--pmx-border-strong);
+            border-radius: var(--pmx-r-sm);
+            background: #fff;
+            font-size: 14px;
+            color: var(--pmx-text);
+            outline: 0;
+            transition: .14s;
+
+            &:focus {
+                border-color: var(--pmx-primary);
+                box-shadow: 0 0 0 4px var(--pmx-primary-50);
+            }
+        }
+        textarea.o_input { height: auto; padding: 10px 12px; }
+    }
+
+    // Core paints invalid fields through --o-input-border-color, which the
+    // hard-coded border above wins against, so restate it locally. Without it
+    // a blocked Save gives no clue which line is missing a required value.
+    .o_field_widget.o_field_invalid {
+        input.o_input,
+        textarea.o_input,
+        select.o_input {
+            border-color: var(--pmx-red);
+            background: var(--pmx-red-bg);
+
+            &:focus { box-shadow: 0 0 0 4px var(--pmx-red-bg); }
+        }
+    }
+
+    // MonetaryField paints the currency symbol through a second, absolutely
+    // positioned `span.o_input` layered over the real input. Both pick up the
+    // bordered input look above, so the overlay draws a stray line across the
+    // amount - offset from the box, because the input has a fixed height while
+    // the overlay sits at the top of the content area. Put the box on the flex
+    // wrapper instead and let the two children render bare on identical
+    // metrics, so the symbol lands on its own value.
+    .o_field_widget.o_field_monetary > div {
+        padding: 8px 12px;
+        border: 1px solid var(--pmx-border-strong);
+        border-radius: var(--pmx-r-sm);
+        background: #fff;
+        transition: .14s;
+
+        &:focus-within {
+            border-color: var(--pmx-primary);
+            box-shadow: 0 0 0 4px var(--pmx-primary-50);
+        }
+
+        input.o_input,
+        span.o_input {
+            height: auto;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            font-size: 14px;
+            line-height: 22px;
+        }
+    }
+
+    .o_field_widget.o_field_monetary.o_field_invalid > div {
+        border-color: var(--pmx-red);
+        background: var(--pmx-red-bg);
+
+        &:focus-within { box-shadow: 0 0 0 4px var(--pmx-red-bg); }
+    }
+
+    // Read-only card cells keep the plain text look.
+    .field .fv .o_field_widget,
+    .o_pmx_notes .o_field_widget {
+        input.o_input,
+        textarea.o_input,
+        select.o_input {
+            height: auto;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+            font-size: inherit;
+            font-weight: inherit;
+            color: inherit;
+        }
+
+        // A readonly many2one still renders as a record link and picks up the
+        // app theme's green, which fights the violet accent and promises a
+        // click the card does not offer. Read it as data instead. The
+        // descendant selector is deliberate: the theme colours the inner span
+        // as well as the anchor, so inheriting on the wrapper alone is not
+        // enough.
+        &,
+        * {
+            color: inherit;
+        }
+        a,
+        .o_form_uri {
+            text-decoration: none;
+            pointer-events: none;
+        }
+        .o_external_button { display: none; }
+    }
+
+    // Grid cells behave like a spreadsheet: no chrome until you point at them.
+    .o_pmx_grid {
+        .o_field_widget {
+            width: 100%;
+
+            input.o_input,
+            textarea.o_input,
+            select.o_input {
+                height: 34px;
+                padding: 0 8px;
+                font-size: 14px;
+                font-weight: 500;
+                border-color: transparent;
+                background: transparent;
+                border-radius: 6px;
+            }
+            textarea.o_input { height: auto; padding: 6px 8px; resize: vertical; }
+
+            input.o_input:hover,
+            textarea.o_input:hover,
+            select.o_input:hover { border-color: var(--pmx-border-strong); background: #fff; }
+
+            input.o_input:focus,
+            textarea.o_input:focus,
+            select.o_input:focus {
+                border-color: var(--pmx-primary);
+                background: #fff;
+                box-shadow: 0 0 0 3px var(--pmx-primary-50);
+            }
+        }
+
+        // Readonly cells read as reference data, not as an input someone forgot
+        // to enable - and specifically not in the app theme's green, which in a
+        // grid full of prices reads as a value judgement.
+        .o_field_widget input.o_input[readonly],
+        .o_field_widget.o_readonly_modifier,
+        .o_field_widget.o_readonly_modifier * {
+            color: var(--pmx-muted);
+            font-weight: 600;
+        }
+
+        .o_field_widget.o_field_monetary > div {
+            padding: 5px 8px;
+            border-color: transparent;
+            background: transparent;
+
+            input.o_input, span.o_input { font-size: 14px; line-height: 22px; }
+            &:hover { border-color: var(--pmx-border-strong); background: #fff; }
+            &:focus-within { background: #fff; box-shadow: 0 0 0 3px var(--pmx-primary-50); }
+        }
+
+        .neg input.o_input, .neg span { color: var(--pmx-red); }
+        .pos input.o_input, .pos span { color: var(--pmx-green); }
+
+        .o_field_many2many_tags { flex-wrap: wrap; gap: 3px; }
+    }
+
+    // Checkboxes stay compact wherever they appear.
+    .o_field_boolean {
+        input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--pmx-primary); }
+    }
+
+    // -- Responsive ------------------------------------------------------
+    @media (max-width: 1400px) {
+        .o_pmx_kpis { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 1100px) {
+        .o_pmx_cards { grid-template-columns: 1fr; }
+        .o_pmx_card .fields { grid-template-columns: 1fr 1fr; }
+        .o_pmx_headstats { display: none; }
+        .o_pmx_core { border-right: 0; }
+    }
+
+    @media (max-width: 800px) {
+        .o_pmx_kpis { grid-template-columns: repeat(2, 1fr); }
+        .o_pmx_drawer { width: 100%; min-width: 0; max-width: none; }
+        .o_pmx_form { grid-template-columns: 1fr; }
+        .o_pmx_totals { flex-wrap: wrap; gap: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+    }
+}

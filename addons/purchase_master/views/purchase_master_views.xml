@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The Purchase Master page itself. Without an ``active_id`` in the
+         context it shows its own order board, so the same action serves both
+         the menu and a direct record link. -->
+    <record id="action_purchase_master_page" model="ir.actions.client">
+        <field name="name">Purchase Orders</field>
+        <field name="tag">purchase_master.purchase_order</field>
+    </record>
+
+    <!-- Point "Purchase > Orders > Purchase Orders" at the new page.
+         ``purchase.purchase_form_action`` and the standard list/form views are
+         left in place and untouched, so the classic form stays reachable (the
+         page's "Full form" button opens it) and stays the fallback if this
+         module is ever uninstalled. -->
+    <record id="purchase.menu_purchase_form_action" model="ir.ui.menu">
+        <field name="action"
+               eval="'ir.actions.client,%d' % ref('purchase_master.action_purchase_master_page')"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_cash_in_out_odoo.CashInOutReceipt" owl="1">
+		<div class="pos-receipt">
+			<div >
+				<t t-esc="pos.company.name"/><br />
+				<div class="receipt-phone">
+					Phone: <t t-esc="pos.company.phone || ''"/><br />
+				</div>
+				<div class="receipt-user">
+					Cashier: <t t-esc="pos.get_cashier().name"/><br />
+				</div>
+				
+				<div class="receipt-user">
+					Email: <t t-esc="pos.company.email || ''"/><br />
+				</div>
+				<div class="receipt-user">
+					Operation: <t t-esc="props.operation"/><br />
+				</div>
+
+				<div class="receipt-user">
+					Purpose: <t t-esc="props.purpose || ''"/><br />
+				</div>
+
+				<div class="receipt-user">
+					Amount: <t t-esc="props.amount || ''"/><br />
+				</div>
+				<br/>
+				<div style="margin-top:70px;text-align: center;">
+				<p style="border-top: 2px dashed black;"></p>
+				<b><span>Signature</span></b>
+			</div>
+			</div>
+		</div>
+	</t>
+</templates>

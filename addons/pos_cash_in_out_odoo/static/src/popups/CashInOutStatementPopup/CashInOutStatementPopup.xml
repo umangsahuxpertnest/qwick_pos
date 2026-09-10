@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_cash_in_out_odoo.CashInOutStatementPopup" >
+        <Dialog size="'md'" title="'Print Statement'">
+            <div class="row mb-3">
+                <label for="bi_cashier" class="col-sm-2 col-form-label fw-bold fs-4 ">Cashier:</label>
+                <div class="col-sm-10">
+                    <select class="form-select form-select-lg mb-3"  for="bi_cashier"  id="bi_cashier">
+                        <option value="Select Cashier">Select Cashier</option>
+                        <t t-foreach="users" t-as="user" t-key="user.id">
+                            <option t-att-value="user.id"><t t-esc="user.name"/></option>
+                        </t>
+                      </select>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <label for="bi_start_date" class="col-sm-2 col-form-label fw-bold fs-4 ">Start Date</label>
+                <div class="col-sm-10">
+                  <input type="date"  class="form-control" placeholder="Start Date"  t-model="state.start_date" id="bi_start_date"/>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <label for="bi_end_date" class="col-sm-2 col-form-label fw-bold fs-4 ">End Date</label>
+                <div class="col-sm-10">
+                  <input type="date"  class="form-control" placeholder="End Date"  t-model="state.end_date" id="bi_end_date"/>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <span class="text-center text-danger fw-bold fs-4 d-none" t-ref="warning"/>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="this.props.close">Cancel</button>
+                <button class="btn btn-primary " t-on-click="()=>this.PrintStatement()">Print Statement</button>
+            </t>
+        </Dialog>
+	</t>
+</templates>

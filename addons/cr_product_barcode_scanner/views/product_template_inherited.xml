@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_template_form_inherit_reserved_qty" model="ir.ui.view">
+    <field name="name">product.template.product.form.inherit.reserved.qty</field>
+    <field name="model">product.template</field>
+    <field name="inherit_id" ref="product.product_template_only_form_view"/>
+    <field name="arch" type="xml">
+        <!-- Locate the "action_open_documents" button -->
+        <xpath expr="//button[@name='action_open_documents']/preceding-sibling::t[1]" position="inside">
+            <!-- Add the "Reserved Quantity" button -->
+            <button type="object"
+                    name="action_view_reserved_quantities"
+                    invisible="not show_on_hand_qty_status_button"
+                    class="oe_stat_button" icon="fa-calendar-check-o">
+                <div class="o_field_widget o_stat_info">
+                    <span class="o_stat_value d-flex gap-1">
+                        <field name="reserved_qty" nolabel="1" class="oe_inline"/>
+                        <field name="uom_name" class="oe_inline"/>
+                    </span>
+                    <span class="o_stat_text">Reserved</span>
+                </div>
+            </button>
+        </xpath>
+    </field>
+</record>
+    <record id="action_view_reserved_quantities_custom" model="ir.actions.act_window">
+    <field name="name">Reserved Quantities</field>
+    <field name="res_model">stock.quant</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('reserved_quantity', '>', 0)]</field>
+    <field name="context">{'search_default_groupby_product': 1}</field>
+</record>
+</odoo>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Role category so the role shows as a selectable option on the user form -->
+    <record id="module_category_pos_normal_user" model="ir.module.category">
+        <field name="name">POS Access</field>
+        <field name="description">Restricted access profiles for the Point of Sale deployment.</field>
+        <field name="sequence">25</field>
+    </record>
+
+    <!--
+        Normal User role.
+        implied_ids grants every functional permission the role needs:
+          - point_of_sale.group_pos_user : operate the POS (also implies base.group_user)
+          - purchase.group_purchase_user : create / manage purchase orders
+          - product.group_product_manager: full create/edit on products & categories
+          - product.group_product_variant: see and manage product variants
+        Menu visibility itself is restricted in models/ir_ui_menu.py.
+    -->
+    <record id="group_pos_normal_user" model="res.groups">
+        <field name="name">Normal User</field>
+        <field name="category_id" ref="module_category_pos_normal_user"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')),
+                                         (4, ref('point_of_sale.group_pos_user')),
+                                         (4, ref('purchase.group_purchase_user')),
+                                         (4, ref('product.group_product_manager')),
+                                         (4, ref('product.group_product_variant'))]"/>
+    </record>
+
+</odoo>

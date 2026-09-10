@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension" >
+        <xpath expr="//t[@t-if='props.showRemainingButtons']/div/OrderlineNoteButton" position="after">
+            <button class="control-button btn btn-secondary btn-lg rounded-0 fw-bold" t-on-click="openCashInPopUp" t-if="this.pos.config.is_cash_in_out">
+                <i class="fa fa-gift me-1" role="img" aria-label="Put Money In" title="Put Money In" />
+                Put Money In
+            </button>
+            <button class="control-button btn btn-secondary btn-lg rounded-0 fw-bold" t-on-click="()=>this.openCashOutPopUp()" t-if="this.pos.config.is_cash_in_out">
+                <i class="fa fa-gift me-1" role="img" aria-label="Take Money Out" title="Take Money Out" />
+                Take Money Out
+            </button>
+            <button class="control-button btn btn-secondary btn-lg rounded-0 fw-bold"  t-on-click="()=>this.openPrintStatementPopup()" t-if="this.pos.config.is_print_statement">
+                <i class="fa fa-gift me-1" role="img" aria-label="Cash In-Out Statement" title="Cash In-Out Statement" />
+                Cash In-Out Statement
+            </button>
+        </xpath>
+    </t>
+</templates>

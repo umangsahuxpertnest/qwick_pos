@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_packaging_tree_view_inherit" model="ir.ui.view">
+        <field name="name">product.packaging.list.view.inherit</field>
+        <field name="model">product.packaging</field>
+        <field name="inherit_id" ref="product.product_packaging_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='qty']" position="after">
+                <field name="cr_is_case" />
+                <field name="cost"/>
+                <field name="cost_markup_percentage" />
+                <field name="sale_markup_percentage" />
+                <field name="list_price" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="inventory_count_session_form_view_inherit" model="ir.ui.view">
+        <field name="name">inventory_count_session.form.inherit</field>
+        <field name="model">setu.inventory.count.session</field>
+        <field name="inherit_id" ref="setu_inventory_count_management.inventory_count_session_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='cancel_session']" position="after">
+                <button name="open_scan_barcode" type="object" string="Scan Barcode" class="oe_highlight"   style="font-size: 1rem; font-weight: bold;"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

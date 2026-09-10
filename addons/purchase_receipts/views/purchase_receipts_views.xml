@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The receiving page. One client action holds both screens (the landing
+         and the order picker), so there is no navigation to keep in sync. -->
+    <record id="action_purchase_receipts_page" model="ir.actions.client">
+        <field name="name">Purchase Receipts</field>
+        <field name="tag">purchase_receipts.receiving</field>
+    </record>
+
+    <!-- Receiving gets its own application rather than a section inside
+         Purchase or Inventory: the whole point of the request was that the
+         store could not find it under either of them. No group is set, so
+         every internal user with stock access sees it; the RPCs behind it
+         enforce the same rule server-side and each block falls back to empty
+         when the user lacks purchase access.
+
+         Sequence 136 puts it immediately after Purchase (135) and before
+         Inventory (140) in the navbar. The home page sorts its own cards
+         alphabetically within a section, so this only affects the app list. -->
+    <menuitem id="menu_purchase_receipts_root"
+              name="Purchase Receipts"
+              web_icon="purchase_receipts,static/description/icon.png"
+              sequence="136"/>
+
+    <menuitem id="menu_purchase_receipts_page"
+              name="Receive Stock"
+              parent="menu_purchase_receipts_root"
+              action="action_purchase_receipts_page"
+              sequence="10"/>
+
+</odoo>

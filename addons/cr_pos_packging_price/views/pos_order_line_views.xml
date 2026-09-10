@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <!-- pos.order.line inherit form view -->
+    <record id="view_pos_pos_form" model="ir.ui.view">
+        <field name="name">pos.order.inherit.view.form</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='lines']/list/field[@name='product_id']" position="after">
+                <field name="cr_package_id" domain="[('product_id','=',product_id)]" optional="show"/>
+                <field name="packing_type"/>
+                <field name="packing_type_not_in_product" column_invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

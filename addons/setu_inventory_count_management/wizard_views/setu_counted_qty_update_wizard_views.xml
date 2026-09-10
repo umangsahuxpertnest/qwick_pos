@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="setu_counted_qty_update_wizard_form_view" model="ir.ui.view">
+            <field name="name">setu.counted.qty.update.wizard.form.view</field>
+            <field name="model">setu.counted.qty.update.wizard</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="quantity_to_update"/>
+                            </group>
+                            <group>
+                                <field name="reason" required="quantity_to_update >= 1"/>
+                            </group>
+                        </group>
+                    </sheet>
+
+                    <footer>
+                        <button string="Update Quantity" name="update_counted_qty" type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel" special="cancel" class="btn-primary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="setu_counted_qty_update_wizard_action" model="ir.actions.act_window">
+            <field name="name">Set Counted Quantity</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">setu.counted.qty.update.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

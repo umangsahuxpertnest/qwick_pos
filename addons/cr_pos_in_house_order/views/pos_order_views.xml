@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+   <odoo>
+       <record id="pos_order_view_search_inherit_in_house" model="ir.ui.view">
+           <field name="name">pos.order.search.inherit.in.house</field>
+           <field name="model">pos.order</field>
+           <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+           <field name="arch" type="xml">
+               <xpath expr="//page[@name='notes']" position="after">
+                  <page name="Comments">
+                     <group>
+                        <field name="in_house_comment" string="In House Comment"/>
+                     </group>
+                  </page>
+               </xpath>
+               <!-- Replace the state field to include in_house -->
+            <xpath expr="//header/field[@name='state'][1]" position="replace">
+                <field name="state" widget="statusbar" invisible="state == 'cancel'" statusbar_visible="draft,paid,done,in_house"/>
+            </xpath>
+            <!-- Optionally, handle the second state field if needed -->
+            <xpath expr="//header/field[@name='state'][2]" position="replace">
+                <field name="state" widget="statusbar" statusbar_visible="draft,cancel,in_house" invisible="state != 'cancel'"/>
+            </xpath>
+           </field>
+       </record>
+    <record id="cr_view_pos_order_filter" model="ir.ui.view">
+        <field name="name">cr.pos.order.list.select</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter string="In House" name="in_house" domain="[('state', '=', 'in_house')]"/>
+            </xpath>
+        </field>
+    </record>
+   </odoo>

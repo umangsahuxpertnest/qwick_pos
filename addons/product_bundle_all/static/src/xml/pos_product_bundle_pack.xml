@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="pos_product_bundle_pack_template" inherit_id="point_of_sale.template" xml:space="preserve">
+	<t t-name="Product" t-inherit="point_of_sale.ProductCard" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('product-content')]" position="after">
+        	<t t-log="props.product.is_pack"/>
+			<t t-if="props.product.is_pack"> 
+				<div class="product-bundle-pack"
+					style="box-sizing: border-box;height: 25px;background: red;color: #fff;padding: 5px;font-size: 14px;">
+				Pack Product
+				</div>
+			</t> 
+		</xpath> 
+    </t>
+
+	
+
+	<t t-name="Orderlineextend" t-inherit="point_of_sale.Orderline" t-inherit-mode="extension" owl="1">
+        <xpath expr="//ul[hasclass('info-list')]" position="after">
+			<t t-if="line.get_product_bundle_pack">
+				<ul class="info-list" style="padding-left: 20px;">
+					<t t-log="line"/>
+					<t t-foreach="line.get_product_bundle_pack" t-as="orderline" t-key="orderline.id">
+						<t t-log="orderline"/>
+						<span class="product-name" style="font-weight: bold;">
+							<t t-esc='orderline.display_name' />
+						</span>
+						<li class="info" style="padding-left: 10px;">
+							<em style="font-weight: bold;">
+								<t t-esc='orderline.qty_uom' />
+							</em>
+							x
+							<t t-esc='orderline.uom_id' />
+							at
+							<t t-esc='orderline.price' />
+							/
+							<t t-esc='orderline.uom_id' />
+						</li>
+					</t>
+				</ul>
+			</t>
+		</xpath>
+    </t>
+</templates>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Inherit SaverScreen -->
+    <t t-name="bi_pos_theme.SaverScreenInherit" t-inherit="point_of_sale.SaverScreen" t-inherit-mode="primary">
+        <xpath expr="//img[@src='/web/static/img/odoo_logo.svg']" position="replace">
+            <img src="/bi_pos_theme/static/image/qwik-pos-logo.png" alt="Qwik POS Logo"/>
+        </xpath>
+    </t>
+
+</templates>

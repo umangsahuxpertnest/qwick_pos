@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+   <t t-name="pos_coupon_list.TextInputPopup" t-inherit="point_of_sale.TextInputPopup" t-inherit-mode="extension">
+        <xpath expr="//textarea" position="before">
+            <Input tModel="[state, 'query']"
+                class="'ms-auto'"
+                isSmall="ui.isSmall"
+                placeholder.translate="Search Coupons..."
+                icon="{type: 'fa', value: 'fa-search'}"
+                autofocus="true"
+                debounceMillis="100" />
+            <br/>
+            <div class="table-container" style="width:100%;max-height: calc(5 * 40px);overflow-y: auto;">
+                <table class="table table-borderless" style="width: 100%;border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th><strong>Coupon Code</strong></th>
+                            <th><strong>Program</strong></th>
+                            <th><strong>Action</strong></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="getCoupons()" t-as="item" t-key="item.id">
+                            <tr>
+                                <td>
+                                    <input class="form-control" type="text" t-att-value="item.code" readonly=""/>
+                                </td>
+                                <td>
+                                    <input class="form-control" type="text" t-att-value="item.program_id.name" readonly=""/>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-primary" t-on-click="() => applyCoupon(item.code)">Apply</button>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+            <br/>
+        </xpath>
+    </t>
+    <!-- <t t-name="pos_coupon_list.CouponPopup">
+        <Dialog title="props.title" footer="false" contentClass="'pb-5'" bodyClass="'d-flex flex-column gap-2 border-bottom'">
+        	<t t-foreach="props.list" t-as="item" t-key="item">
+                <input class="form-control" type="text" t-att-value="item" readonly=""/>
+            </t>
+            
+            
+        </Dialog>
+    </t>
+ -->
+</templates>

@@ -1,0 +1,23 @@
+Date : 27th Feb 2025
+Version : '3.0' (in __manifest__.py)
+Odoo Version : 18
+Done by : Devangi Pabari
+Tested By : Devangi Pabari
+Changes : Removed scanned functionality for manual scanning in session screen and dashboard
+	  
+Date : 27th Feb 2025
+Version : '2.0' (in __manifest__.py)
+Odoo Version : 18
+Done by : Yash Rathod
+Tested By : Devangi Pabari
+Changes : Allowed Multi Lines For No Tracking Products,
+	  Option To Edit Counted Quantity After Complete Counting
+	  Hide Tracking Fields In Session and Count 
+	  Cost Price For Quantity
+
+Date : 28th Nov 2024
+Version : '1.0' (in __manifest__.py)
+Odoo Version : 18
+Done by : Devangi Pabari
+Tested By : Payal Kheradiya
+Changes : Inventory count management

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="SuccessfulVerifyPopup" owl="1">
+        <div role="dialog" class="modal-dialog">
+            <div class="popup popup-textinput" style="border-radius:5px; height:259px">
+                <div class="cross-cancel" t-on-click="clickCancel">
+                    <i class="fa fa-times"/>
+                </div>
+                <div style="height: 80px; width: 80px; margin-top: 37px; border-color: rgb(92, 184, 92);" class="tag_status tag_done">
+                    <div class="show_tick draw" style="display: block;">
+                    </div>
+                </div>
+                <h4 style="color:#5cb85c">The Customer Is Valid.</h4>
+                <div class="button confirm" t-on-click="clickCancel">
+                    OK
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
+

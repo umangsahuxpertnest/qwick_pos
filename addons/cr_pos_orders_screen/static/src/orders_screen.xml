@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-inherit="point_of_sale.TicketScreen" t-inherit-mode="extension">
+
+        <!-- One-tap filter chips, replacing the dropdown buried in the search
+             bar (hidden by `getSearchBarConfig`). Paid is first because it is
+             now the default view. -->
+        <xpath expr="//div[hasclass('controls')]" position="after">
+            <div class="qp-order-filters d-flex align-items-center gap-2">
+                <t t-foreach="getQuickFilters()" t-as="qpFilter" t-key="qpFilter.key">
+                    <t t-set="qpCount" t-value="getQuickFilterCount(qpFilter.key)"/>
+                    <button type="button"
+                            class="qp-filter-chip"
+                            t-att-class="{
+                                'qp-filter-chip--active': isQuickFilterActive(qpFilter.key),
+                                'qp-filter-chip--sub': qpFilter.indented,
+                            }"
+                            t-on-click="() => this.onFilterSelected(qpFilter.key)">
+                        <t t-esc="qpFilter.text"/>
+                        <span t-if="qpCount" class="qp-filter-chip__count" t-esc="qpCount"/>
+                    </button>
+                </t>
+            </div>
+        </xpath>
+
+        <!-- Status as a colour-coded pill instead of bare text. The desktop
+             table always comes before the mobile card list in the source, so
+             [1] is the desktop cell; the mobile one is reached by its own class
+             below. -->
+        <xpath expr="(//t[@t-esc='getStatus(order)'])[1]" position="replace">
+            <span class="qp-status" t-att-class="'qp-status--' + getStatusKey(order)">
+                <t t-esc="getStatus(order)"/>
+            </span>
+            <span t-if="isRefundOrder(order)" class="qp-tag qp-tag--refund">Refund</span>
+        </xpath>
+
+        <xpath expr="//div[hasclass('orderStatus')]" position="replace">
+            <div class="orderStatus d-flex align-items-center gap-1">
+                <span t-if="isRefundOrder(order)" class="qp-tag qp-tag--refund">Refund</span>
+                <span class="qp-status" t-att-class="'qp-status--' + getStatusKey(order)">
+                    <t t-esc="getStatus(order)"/>
+                </span>
+            </div>
+        </xpath>
+
+        <!-- A customer or cashier name long enough to wrap makes one row twice
+             the height of its neighbours, which breaks the rhythm the eye
+             follows down the list. One line, ellipsis, full name on hover. -->
+        <xpath expr="//t[@t-esc='order.partner_id?.name']" position="replace">
+            <span class="qp-ellipsis" t-att-title="order.partner_id?.name">
+                <t t-esc="order.partner_id?.name"/>
+            </span>
+        </xpath>
+
+        <xpath expr="//t[@t-esc='getCashier(order)']" position="replace">
+            <span class="qp-ellipsis" t-att-title="getCashier(order)">
+                <t t-esc="getCashier(order)"/>
+            </span>
+        </xpath>
+
+        <!-- Cardholder Name is the first column dropped on a narrow till, and
+             it is only rendered at all when a payment terminal is configured -
+             so its cells need a handle the stylesheet can reach without
+             counting siblings. -->
+        <xpath expr="//div[hasclass('wide') and @t-if='showCardholderName()']" position="attributes">
+            <attribute name="class" add="qp-col-cardholder" separator=" "/>
+        </xpath>
+
+        <xpath expr="//div[hasclass('col') and @t-if='showCardholderName()' and not(hasclass('wide'))]" position="attributes">
+            <attribute name="class" add="qp-col-cardholder" separator=" "/>
+        </xpath>
+
+        <!-- The column holds three digits, so "Order number" was the only
+             header wrapping to two lines - visible for as long as the list is,
+             the header row being sticky. -->
+        <xpath expr="//div[hasclass('header-row')]/div[text()='Order number']" position="replace">
+            <div class="col wide p-2">Order #</div>
+        </xpath>
+
+        <!-- Core passes the label through `text.translate` already quoted, so
+             the empty pane reads 'Select an order' with the quotes showing. -->
+        <xpath expr="//CenteredIcon[@text.translate]" position="attributes">
+            <attribute name="text.translate">Select an order</attribute>
+        </xpath>
+
+    </t>
+
+</templates>

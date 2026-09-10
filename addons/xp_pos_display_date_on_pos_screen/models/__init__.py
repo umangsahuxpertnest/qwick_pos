@@ -1,0 +1,1 @@
+from . import xp_pos_config

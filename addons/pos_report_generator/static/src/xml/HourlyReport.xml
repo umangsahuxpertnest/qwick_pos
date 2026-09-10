@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Template for Monthly report -->
+<templates>
+    <t t-name="HourlyReport">
+        <!-- <div class="" t-ref="root-HourlyReport" style="overflow-y: scroll;height:840px"> -->
+        <div class="" t-ref="root-HourlyReport" style="overflow-y: scroll;height:-webkit-fill-available">
+            <div>
+                <center>
+                    <h1 style="margin: 20px;">Hourly Movement Report</h1>
+                </center>
+            </div>
+            <div class="container mt-4" style="overflow:auto; max-height: 900px;">
+                <div class="search-filters row mb-3 p-3 border rounded bg-light">
+                    <div class="col-md-4">
+                        <label class="" for="date_from">Start Date
+                            :
+                        </label>
+                        <div class="input-group date"
+                            data-target-input="nearest">
+                            <input type="date" name="date_from"
+                                class="form-control date_from datetimepicker-input"
+                                data-target="#date_from" t-att-name="prefix"
+                                id="date_from" />
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="" for="date_to">End Date :
+                        </label>
+                        <div class="input-group date"
+                            data-target-input="nearest">
+                            <input type="date" name="date_to"
+                                class="form-control date_to datetimepicker-input"
+                                data-target="#date_to" t-att-name="prefix" id="date_to" />
+                        </div>
+                    </div>
+
+
+                    <div class="report_print row" style="padding-top:10px">
+                        <div class="col-md-2 col-2">
+                            <button type="button" class="btn btn-primary" id="pdf"
+                                t-on-click="print_pdf"
+                                style="top: 0px; height: 42px; color: white; background-color: #7c7bad; border-color: #7c7bad; width: 127px;">
+                                Print (PDF)
+                            </button>
+                        </div>
+                        <div class="col-md-2 col-2">
+                            <button type="button" id="apply_filter" t-on-click="apply_filter"
+                                class="btn btn-primary"
+                                style="top: 0px; height: 42px; color: white; background-color: #7c7bad; border-color: #7c7bad; width: 100px;">
+                                Apply
+                            </button>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+            
+
+
+            <div>
+
+                <div id="columnlist"></div>
+
+
+                <div class="table_main_view" id="saletable">
+                    <table id="dt-report" cellspacing="3" width="100%" class='table table-bordered'>
+                        <thead>
+                            <tr class="table_pos_head" id='priceth'>
+                                <th>Hours/Sales</th>
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <td style="text-align:right"><strong>Total</strong></td>
+                            </tr>
+                        </tfoot>
+                        <tbody class="table_view_pr">
+                            <t
+                                t-foreach="[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]"
+                                t-as="hr" t-key='hr'>
+                                <tr>
+                                    <td>
+                                        <t t-out="hr" />
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            
+            <div>
+                <div id="columnlist2"></div>
+
+                <div class="table_main_view" id="qtytable" style="overflow:auto; max-height: 600px;width:100%">
+                    <table id="dt-report-2" cellspacing="3" width="100%" class='table table-bordered'>
+                        <thead>
+                            <tr class="table_pos_head" id='qntyth'>
+                                <th>Hours/Qty</th>
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <td style="text-align:right"><strong>Total</strong></td>
+                            </tr>
+                        </tfoot>
+                        <tbody class="table_view_pr_count">
+                            <t
+                                t-foreach="[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]"
+                                t-as="hr" t-key='hr'>
+                                <tr>
+                                    <td>
+                                        <t t-out="hr" />
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

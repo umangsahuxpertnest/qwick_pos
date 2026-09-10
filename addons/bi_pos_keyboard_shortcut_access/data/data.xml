@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<!-- Shortcut Values -->
+	<!-- For Product Screen -->
+	<record id="go_to_payment_screen" model="shortcut.value">
+		<field name="name">Go To Payment Screen</field>
+		<field name="product_flag">True</field>
+	</record>
+	<record id="select_quantity_mode" model="shortcut.value">
+		<field name="name">Select Quantity Mode</field>
+		<field name="product_flag">True</field>
+	</record>
+	<record id="select_disocunt_mode" model="shortcut.value">
+		<field name="name">Select Discount Mode</field>
+		<field name="product_flag">True</field>
+	</record>
+	<record id="select_price_mode" model="shortcut.value">
+		<field name="name">Select Price Mode</field>
+		<field name="product_flag">True</field>
+	</record>
+	<record id="search_product" model="shortcut.value">
+		<field name="name">Search Product</field>
+		<field name="product_flag">True</field>
+	</record>
+	<record id="select_up_orderline" model="shortcut.value">
+		<field name="name">Select Up OrderLine</field>
+		<field name="product_flag">True</field>
+	</record>
+	<record id="select_down_orderline" model="shortcut.value">
+		<field name="name">Select Down OrderLine</field>
+		<field name="product_flag">True</field>
+	</record>
+
+	<!-- For Payment Screen -->
+	<record id="validate_order" model="shortcut.value">
+		<field name="name">Validate Order</field>
+		<field name="payment_flag">True</field>
+	</record>
+	<record id="delete_paymentline" model="shortcut.value">
+		<field name="name">Delete paymentline</field>
+		<field name="payment_flag">True</field>
+	</record>
+	<record id="select_up_paymentline" model="shortcut.value">
+		<field name="name">Select up paymentline</field>
+		<field name="payment_flag">True</field>
+	</record>
+	<record id="select_down_paymentline" model="shortcut.value">
+		<field name="name">Select down paymentline</field>
+		<field name="payment_flag">True</field>
+	</record>
+	<record id="+10" model="shortcut.value">
+		<field name="name">+10</field>
+		<field name="payment_flag">True</field>
+	</record>
+	<record id="+20" model="shortcut.value">
+		<field name="name">+20</field>
+		<field name="payment_flag">True</field>
+	</record>
+	<record id="+50" model="shortcut.value">
+		<field name="name">+50</field>
+		<field name="payment_flag">True</field>
+	</record>
+
+	<!-- For Receipt Screen -->
+	<record id="next_order" model="shortcut.value">
+		<field name="name">Next Order</field>
+		<field name="receipt_flag">True</field>
+	</record>
+
+	<!-- For Customer Screen -->
+	<record id="search_customer" model="shortcut.value">
+		<field name="name">Search Customer</field>
+		<field name="customer_flag">True</field>
+	</record>
+	<record id="edit_customer" model="shortcut.value">
+		<field name="name">Edit Customer</field>
+		<field name="customer_flag">True</field>
+	</record>
+	<record id="save_customer" model="shortcut.value">
+		<field name="name">Save Customer</field>
+		<field name="customer_flag">True</field>
+	</record>
+	<record id="create_customer" model="shortcut.value">
+		<field name="name">Create Customer</field>
+		<field name="customer_flag">True</field>
+	</record>
+
+	<!-- For Order Screen-->
+	<record id="go_to_order_screen" model="shortcut.value">
+		<field name="name">Go to Order Screen</field>
+		<field name="order_flag">True</field>
+	</record>
+	<record id="search_order" model="shortcut.value">
+		<field name="name">Search Order</field>
+		<field name="order_flag">True</field>
+	</record>
+	<!-- <record id="select_up_order" model="shortcut.value">
+		<field name="name">Select Up Order</field>
+		<field name="order_flag">True</field>
+	</record>
+	<record id="select_down_order" model="shortcut.value">
+		<field name="name">Select Down Order</field>
+		<field name="order_flag">True</field>
+	</record>
+	<record id="select_order" model="shortcut.value">
+		<field name="name">Select Order</field>
+		<field name="order_flag">True</field>
+	</record>
+	<record id="add_new_order" model="shortcut.value">
+		<field name="name">Add New Order</field>
+		<field name="order_flag">True</field>
+	</record> -->
+	<record id="destory_current_order" model="shortcut.value">
+		<field name="name">Destory Current Order</field>
+		<field name="order_flag">True</field>
+	</record>
+
+	<!-- For All-->
+	<record id="go_to_customer_screen" model="shortcut.value">
+		<field name="name">Go To Customer Screen</field>
+		<field name="all_flag">True</field>
+	</record>
+	<record id="go_to_previous_screen" model="shortcut.value">
+		<field name="name">Go to Previous Screen</field>
+		<field name="all_flag">True</field>
+	</record>
+
+</odoo>

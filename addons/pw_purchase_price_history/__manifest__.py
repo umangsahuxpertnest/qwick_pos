@@ -1,0 +1,25 @@
+# -*- coding: utf-8 -*-
+{
+    'name': 'Product Purchase Price History | Product Cost Price History',
+    'version': '1.0',
+    'author': "Preway IT Solutions",
+    'category': 'Purchases',
+    'depends': ['purchase'],
+    'summary': 'This app helps you to show cost price history of the product | Past order price history | product cost price history | product past order odoo | Product purchase Price History',
+    'description': """This apps helps you to show cost price history of the product""",
+    'data': [
+        'security/ir.model.access.csv',
+        'security/purchase_security.xml',
+        'views/product_view.xml',
+        'views/res_config_setting_view.xml',
+        'report/product_history_template.xml',
+        'report/purchase_price_report.xml',
+    ],
+    'qweb':['static/src/xml/notification_template_view.xml'],
+    'price': 10.0,
+    'currency': "EUR",
+    "license": "LGPL-3",
+    'application': True,
+    'installable': True,
+    "images":["static/description/Banner.png"],
+}

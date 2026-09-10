@@ -1,0 +1,1974 @@
+<title>QwikPOS — Cart-first checkout redesign</title>
+
+<style>
+/* =====================================================================
+   PAGE TOKENS
+   Light on bare :root; dark redefines tokens only, twice, so the
+   un-stamped "system" state and an explicit toggle both resolve.
+   The accent is the product's own violet so page and screen read as
+   one system; neutrals carry a slight blue bias toward it.
+   ===================================================================== */
+:root{
+  --ground:#F3F4F8;
+  --surface:#FFFFFF;
+  --surface-2:#FAFAFC;
+  --sunken:#EAECF2;
+  --line:#E0E3EC;
+  --line-soft:#EDEFF5;
+  --ink:#0F1220;
+  --ink-2:#4E5568;
+  --ink-3:#7C8398;
+  --accent:#6D28D9;
+  --accent-soft:#F1ECFE;
+  --accent-line:#D9CCFB;
+  --good:#067647;
+  --good-soft:#E8F6EF;
+  --warn:#B54708;
+  --warn-soft:#FDF3E6;
+  --shadow:0 1px 2px rgba(16,20,40,.05);
+  --shadow-lg:0 12px 32px rgba(16,20,40,.10),0 2px 8px rgba(16,20,40,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D0F16;
+    --surface:#161A24;
+    --surface-2:#1B1F2B;
+    --sunken:#11141C;
+    --line:#272C3A;
+    --line-soft:#20242F;
+    --ink:#E9EBF2;
+    --ink-2:#A3AABC;
+    --ink-3:#767E93;
+    --accent:#A78BFA;
+    --accent-soft:#231C3B;
+    --accent-line:#3A2E64;
+    --good:#34D399;
+    --good-soft:#11291F;
+    --warn:#F59E0B;
+    --warn-soft:#2B1E0C;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+    --shadow-lg:0 12px 32px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D0F16;
+  --surface:#161A24;
+  --surface-2:#1B1F2B;
+  --sunken:#11141C;
+  --line:#272C3A;
+  --line-soft:#20242F;
+  --ink:#E9EBF2;
+  --ink-2:#A3AABC;
+  --ink-3:#767E93;
+  --accent:#A78BFA;
+  --accent-soft:#231C3B;
+  --accent-line:#3A2E64;
+  --good:#34D399;
+  --good-soft:#11291F;
+  --warn:#F59E0B;
+  --warn-soft:#2B1E0C;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35);
+}
+
+/* =====================================================================
+   PAGE SHELL
+   ===================================================================== */
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.wide{max-width:1440px;margin:0 auto;padding:0 24px}
+
+h1,h2,h3{text-wrap:balance;margin:0;letter-spacing:-.02em;line-height:1.15}
+h1{font-size:clamp(30px,4.2vw,46px);font-weight:800}
+h2{font-size:clamp(21px,2.4vw,27px);font-weight:750}
+h3{font-size:16px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+
+.eyebrow{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);
+}
+
+/* ---- masthead ---- */
+.masthead{
+  border-bottom:1px solid var(--line);
+  background:var(--surface);
+  padding:44px 0 36px;
+}
+.masthead .lede{
+  margin-top:16px;max-width:64ch;font-size:17.5px;color:var(--ink-2);
+}
+.meta{
+  margin-top:26px;display:flex;flex-wrap:wrap;gap:8px;
+}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:4px 11px;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface-2);color:var(--ink-2);
+  font-size:12.5px;font-weight:600;
+}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+section{padding:52px 0}
+section + section{border-top:1px solid var(--line-soft)}
+.sec-head{display:flex;flex-direction:column;gap:10px;margin-bottom:26px;max-width:72ch}
+.sec-head p{color:var(--ink-2);font-size:15.5px}
+
+/* ---- prototype control bar ---- */
+.stage{background:var(--sunken);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0}
+.controls{
+  position:sticky;top:0;z-index:20;
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;
+  padding:14px 24px;
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.ctl-group{display:flex;align-items:center;gap:9px}
+.ctl-label{
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);
+}
+.seg{display:inline-flex;padding:3px;gap:3px;background:var(--sunken);border:1px solid var(--line);border-radius:10px}
+.seg button{
+  appearance:none;border:0;background:transparent;cursor:pointer;
+  padding:6px 13px;border-radius:7px;
+  font-family:inherit;font-size:13px;font-weight:650;color:var(--ink-2);
+  transition:background .15s,color .15s;
+}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---- device frame ---- */
+.frame-outer{padding:28px 24px 34px;display:flex;justify-content:center}
+.frame-clip{position:relative}
+.frame{
+  transform-origin:top left;
+  background:#F6F7F9;
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:var(--shadow-lg);
+}
+.frame-caption{
+  margin-top:12px;text-align:center;color:var(--ink-3);font-size:12.5px;
+}
+
+/* ---- measured readout ---- */
+.readout{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:1px;background:var(--line);
+  border-top:1px solid var(--line);
+}
+.stat{background:var(--surface);padding:18px 22px;display:flex;flex-direction:column;gap:3px}
+.stat .k{
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);
+}
+.stat .v{
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:27px;font-weight:700;letter-spacing:-.02em;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.stat .v.up{color:var(--good)}
+.stat .n{font-size:12.5px;color:var(--ink-3)}
+
+/* ---- change list ---- */
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.change{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:20px 22px;display:flex;flex-direction:column;gap:9px;
+}
+.change h3{display:flex;align-items:center;gap:9px}
+.change .num{
+  flex:none;width:22px;height:22px;border-radius:6px;
+  display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent);
+  font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;
+}
+.change p{font-size:14px;color:var(--ink-2)}
+.delta{display:flex;align-items:center;gap:9px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.delta .was{color:var(--ink-3);text-decoration:line-through}
+.delta .arw{color:var(--ink-3)}
+.delta .now{color:var(--good);font-weight:700}
+
+/* ---- table ---- */
+.tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:600px}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line-soft)}
+thead th{
+  font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3);
+  background:var(--surface-2);border-bottom:1px solid var(--line);
+}
+tbody tr:last-child td{border-bottom:0}
+td.mono{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+
+/* ---- state flow ---- */
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.state{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:18px 20px;display:flex;flex-direction:column;gap:8px;
+}
+.state .trigger{
+  display:inline-flex;align-self:flex-start;align-items:center;gap:6px;
+  padding:3px 9px;border-radius:6px;
+  background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line);
+  font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;
+}
+.state .trigger.off{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+.state p{font-size:14px;color:var(--ink-2)}
+
+/* ---- files ---- */
+.files{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.file{background:var(--surface);padding:14px 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.file code{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--ink);
+}
+.file .tag{
+  font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:5px;
+}
+.tag.new{background:var(--good-soft);color:var(--good)}
+.tag.edit{background:var(--warn-soft);color:var(--warn)}
+.file .why{font-size:13.5px;color:var(--ink-2);flex:1 1 260px}
+
+pre.cmd{
+  margin:0;padding:16px 18px;border-radius:10px;
+  background:var(--sunken);border:1px solid var(--line);
+  overflow-x:auto;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.7;color:var(--ink-2);
+}
+pre.cmd b{color:var(--ink);font-weight:600}
+
+.notes{display:flex;flex-direction:column;gap:14px}
+.note{
+  display:flex;gap:14px;padding:16px 18px;
+  background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:10px;
+}
+.note .mark{
+  flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;
+  color:var(--warn);letter-spacing:.08em;text-transform:uppercase;padding-top:2px;
+}
+.note p{font-size:14px;color:var(--ink-2)}
+.note strong{color:var(--ink)}
+
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--ink-3);font-size:13px}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+</style>
+
+<!-- =====================================================================
+     SHIPPED STYLESHEET
+     bi_pos_theme/static/src/scss/qwikpos_theme.scss, compiled. The
+     preview below is driven by this and nothing else, so what you see
+     is what the till gets.
+     ===================================================================== -->
+<style>
+:root {
+  --qp-primary: #6D28D9;
+  --qp-primary-hover: #5B21B6;
+  --qp-primary-press: #4C1D95;
+  --qp-primary-50: #F5F3FF;
+  --qp-primary-100: #EDE9FE;
+  --qp-primary-200: #DDD6FE;
+  --qp-bg: #F6F7F9;
+  --qp-surface: #FFFFFF;
+  --qp-border: #ECEEF2;
+  --qp-border-strong: #E1E4EA;
+  --qp-divider: #F0F1F4;
+  --qp-text: #0F1728;
+  --qp-muted: #667085;
+  --qp-subtle: #98A2B3;
+  --qp-green: #067647;
+  --qp-green-hover: #05603A;
+  --qp-green-bg: #ECFDF3;
+  --qp-green-br: #ABEFC6;
+  --qp-amber: #B54708;
+  --qp-amber-bg: #FFFAEB;
+  --qp-amber-br: #FEDF89;
+  --qp-red: #B42318;
+  --qp-red-bg: #FEF3F2;
+  --qp-red-br: #FECDCA;
+  --qp-blue: #175CD3;
+  --qp-blue-bg: #EFF8FF;
+  --qp-blue-br: #B2DDFF;
+  --qp-shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+  --qp-shadow-md: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+  --qp-shadow-lg: 0 8px 24px rgba(16, 24, 40, .10), 0 2px 6px rgba(16, 24, 40, .05);
+  --qp-r-sm: 8px;
+  --qp-r-md: 12px;
+  --qp-r-lg: 16px;
+  --qp-r-pill: 999px; }
+
+.pos {
+  background-color: var(--qp-bg) !important;
+  color: var(--qp-text);
+  letter-spacing: -.006em; }
+  .pos .pos-content {
+    background-color: var(--qp-bg) !important; }
+  .pos .price,
+  .pos .total,
+  .pos .tax,
+  .pos .qty,
+  .pos .product-price,
+  .pos .order-summary {
+    font-variant-numeric: tabular-nums; }
+
+.pos .custom-scroll,
+.pos .order-container,
+.pos .product-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--qp-border-strong) transparent; }
+  .pos .custom-scroll::-webkit-scrollbar,
+  .pos .order-container::-webkit-scrollbar,
+  .pos .product-list::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+    background-color: transparent !important; }
+  .pos .custom-scroll::-webkit-scrollbar-track,
+  .pos .order-container::-webkit-scrollbar-track,
+  .pos .product-list::-webkit-scrollbar-track {
+    background-color: transparent !important; }
+  .pos .custom-scroll::-webkit-scrollbar-thumb,
+  .pos .order-container::-webkit-scrollbar-thumb,
+  .pos .product-list::-webkit-scrollbar-thumb {
+    border-radius: var(--qp-r-pill) !important;
+    background-color: var(--qp-border-strong) !important;
+    box-shadow: none !important; }
+    .pos .custom-scroll::-webkit-scrollbar-thumb:hover,
+    .pos .order-container::-webkit-scrollbar-thumb:hover,
+    .pos .product-list::-webkit-scrollbar-thumb:hover {
+      background-color: var(--qp-subtle) !important; }
+
+.pos .pos-topheader.pos-top-navbar {
+  justify-content: center !important;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px 16px !important;
+  background: var(--qp-red-bg) !important;
+  border-bottom: 1px solid var(--qp-red-br) !important; }
+  .pos .pos-topheader.pos-top-navbar .alcohol-cutoff-message,
+  .pos .pos-topheader.pos-top-navbar .tobacco-cutoff-message {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 !important;
+    padding: 1px 10px;
+    border-radius: var(--qp-r-pill);
+    border: 1px solid var(--qp-red-br);
+    background: var(--qp-surface);
+    color: var(--qp-red) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.55;
+    white-space: nowrap; }
+    .pos .pos-topheader.pos-top-navbar .alcohol-cutoff-message::before,
+    .pos .pos-topheader.pos-top-navbar .tobacco-cutoff-message::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      flex: none;
+      border-radius: 50%;
+      background: currentColor; }
+
+.pos .pos-topheader.navbar-height {
+  gap: 12px;
+  padding: 0 14px !important;
+  background: var(--qp-surface) !important;
+  border-bottom: 1px solid var(--qp-border) !important; }
+  .pos .pos-topheader.navbar-height .pos-logo {
+    height: 34px !important;
+    width: auto;
+    object-fit: contain; }
+  .pos .pos-topheader.navbar-height .btn {
+    height: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 12px !important;
+    border-radius: var(--qp-r-sm) !important;
+    border: 1px solid var(--qp-border) !important;
+    background-color: var(--qp-surface) !important;
+    color: var(--qp-muted) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+    transition: background-color .14s, color .14s, border-color .14s; }
+    .pos .pos-topheader.navbar-height .btn:hover {
+      background-color: var(--qp-bg) !important;
+      color: var(--qp-text) !important;
+      border-color: var(--qp-border-strong) !important; }
+    .pos .pos-topheader.navbar-height .btn:active {
+      background-color: var(--qp-border) !important; }
+  .pos .pos-topheader.navbar-height .list-plus-btn {
+    border-color: var(--qp-primary) !important;
+    background-color: var(--qp-primary) !important;
+    color: #fff !important; }
+    .pos .pos-topheader.navbar-height .list-plus-btn:hover {
+      background-color: var(--qp-primary-hover) !important;
+      border-color: var(--qp-primary-hover) !important;
+      color: #fff !important; }
+  .pos .pos-topheader.navbar-height .btn.active {
+    border-color: var(--qp-primary-200) !important;
+    background-color: var(--qp-primary-50) !important;
+    color: var(--qp-primary) !important;
+    font-weight: 700 !important; }
+  .pos .pos-topheader.navbar-height .cashier-name {
+    gap: 8px; }
+    .pos .pos-topheader.navbar-height .cashier-name .avatar {
+      height: 24px;
+      width: 24px;
+      border-radius: var(--qp-r-sm) !important;
+      object-fit: cover; }
+    .pos .pos-topheader.navbar-height .cashier-name .username {
+      color: var(--qp-text);
+      font-weight: 600; }
+  .pos .pos-topheader.navbar-height .oe_status {
+    border-radius: var(--qp-r-sm) !important; }
+
+.pos .pos-topheader .status-buttons .input-group {
+  min-width: 220px; }
+
+.pos .pos-topheader .status-buttons .input-container {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 12px !important;
+  border-radius: var(--qp-r-sm) !important;
+  border: 1px solid var(--qp-border-strong) !important;
+  background-color: var(--qp-bg) !important;
+  color: var(--qp-text);
+  font-size: 13.5px !important;
+  box-shadow: none !important;
+  transition: background-color .14s, border-color .14s, box-shadow .14s; }
+  .pos .pos-topheader .status-buttons .input-container .fa {
+    color: var(--qp-subtle); }
+  .pos .pos-topheader .status-buttons .input-container input {
+    background: transparent;
+    color: var(--qp-text);
+    font-size: 13.5px; }
+    .pos .pos-topheader .status-buttons .input-container input::placeholder {
+      color: var(--qp-subtle); }
+  .pos .pos-topheader .status-buttons .input-container:focus-within {
+    background-color: var(--qp-surface) !important;
+    border-color: var(--qp-primary-200) !important;
+    box-shadow: 0 0 0 4px var(--qp-primary-50) !important; }
+
+@media (min-width: 768px) {
+  .pos .product-screen .leftpane {
+    flex: 1 1 auto !important;
+    min-width: 0; }
+  .pos .product-screen .rightpane {
+    flex: 0 0 auto !important;
+    width: 460px !important;
+    max-width: 46%;
+    background-color: var(--qp-bg);
+    border-left: 1px solid var(--qp-border); } }
+
+.pos .product-screen .leftpane {
+  gap: 8px;
+  padding: 10px !important;
+  min-height: 0; }
+
+.pos .product-screen .leftpane div:has(> .order-container) {
+  flex: 1 1 auto !important;
+  min-height: 0;
+  border: 1px solid var(--qp-border);
+  border-radius: var(--qp-r-lg) !important;
+  box-shadow: var(--qp-shadow-md); }
+
+.pos .product-screen .leftpane .order-container {
+  padding: 6px !important;
+  gap: 4px !important;
+  background-color: var(--qp-surface) !important; }
+
+.pos .product-screen .leftpane .bg-100 {
+  border: 1px dashed var(--qp-border-strong);
+  border-radius: var(--qp-r-lg) !important;
+  background-color: var(--qp-surface) !important;
+  color: var(--qp-subtle); }
+
+.pos .product-screen .leftpane .pads,
+.pos .product-screen .leftpane .qp-pads {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  min-height: 0; }
+
+.pos .product-screen .leftpane .pads > .control-buttons:empty {
+  display: none !important; }
+
+.pos .orderline {
+  padding: 7px 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--qp-r-md) !important;
+  background-color: var(--qp-surface);
+  transition: background-color .14s, border-color .14s; }
+  .pos .orderline:hover {
+    background-color: var(--qp-bg) !important; }
+  .pos .orderline.selected {
+    background-color: var(--qp-primary-50) !important;
+    border-color: var(--qp-primary-200) !important;
+    box-shadow: inset 3px 0 0 var(--qp-primary); }
+  .pos .orderline .product-name {
+    font-size: 14px;
+    font-weight: 600 !important;
+    color: var(--qp-text);
+    letter-spacing: -.01em; }
+  .pos .orderline .product-price {
+    font-size: 14.5px;
+    font-weight: 700 !important;
+    color: var(--qp-text);
+    white-space: nowrap; }
+  .pos .orderline .info-list {
+    margin-top: 2px;
+    margin-bottom: 0 !important;
+    padding-left: 0 !important;
+    list-style: none !important;
+    color: var(--qp-muted);
+    font-size: 12.5px; }
+    .pos .orderline .info-list .price-per-unit {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap; }
+  .pos .orderline > .d-flex.flex-column.w-100 > .d-flex.justify-content-between {
+    min-width: 0;
+    gap: 8px; }
+  .pos .orderline .info-list .btn-success,
+  .pos .orderline .info-list .btn-danger {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px !important;
+    border: 1px solid transparent !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+    transition: background-color .12s, color .12s; }
+  .pos .orderline .info-list .btn-success {
+    background-color: var(--qp-green-bg) !important;
+    border-color: var(--qp-green-br) !important;
+    color: var(--qp-green) !important; }
+    .pos .orderline .info-list .btn-success:hover {
+      background-color: var(--qp-green) !important;
+      border-color: var(--qp-green) !important;
+      color: #fff !important; }
+  .pos .orderline .info-list .btn-danger {
+    background-color: var(--qp-red-bg) !important;
+    border-color: var(--qp-red-br) !important;
+    color: var(--qp-red) !important; }
+    .pos .orderline .info-list .btn-danger:hover {
+      background-color: var(--qp-red) !important;
+      border-color: var(--qp-red) !important;
+      color: #fff !important; }
+  .pos .orderline .info-list .qty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 26px;
+    margin: 0 2px !important;
+    padding: 0 8px !important;
+    border: 1px solid var(--qp-border-strong) !important;
+    border-radius: 7px !important;
+    background-color: var(--qp-surface) !important;
+    color: var(--qp-text);
+    font-size: 13px;
+    font-weight: 700 !important; }
+  .pos .orderline .customer-note,
+  .pos .orderline .internal-note {
+    border-radius: var(--qp-r-sm) !important;
+    font-size: 12px !important; }
+
+@media (min-width: 992px) {
+  .pos .product-screen .orderline > .d-flex.flex-column.w-100 {
+    flex-direction: row !important;
+    align-items: center;
+    gap: 12px !important; }
+  .pos .product-screen .orderline .info-list {
+    order: -1;
+    flex: 0 0 auto;
+    margin: 0 !important;
+    white-space: nowrap; }
+  .pos .product-screen .orderline .info-list .price-per-unit {
+    flex-wrap: nowrap; }
+  .pos .product-screen .orderline > .d-flex.flex-column.w-100 > .d-flex.justify-content-between {
+    flex: 1 1 auto;
+    align-items: center; }
+  .pos .product-screen .orderline .product-name {
+    font-size: 14.5px; } }
+
+.pos .orderline #clear_icon {
+  margin-left: 10px !important;
+  font-size: 20px !important;
+  color: var(--qp-subtle) !important;
+  transition: color .12s; }
+  .pos .orderline #clear_icon:hover {
+    color: var(--qp-red) !important; }
+
+.pos .order-summary {
+  gap: 1px !important;
+  padding: 8px 14px !important;
+  background-color: var(--qp-bg);
+  border-top: 1px solid var(--qp-border-strong) !important; }
+  .pos .order-summary .tax-info {
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: var(--qp-muted) !important;
+    text-transform: uppercase;
+    letter-spacing: .05em; }
+  .pos .order-summary .fs-2 {
+    align-items: baseline;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: var(--qp-muted);
+    text-transform: uppercase;
+    letter-spacing: .05em; }
+  .pos .order-summary .total {
+    font-size: 27px !important;
+    font-weight: 800 !important;
+    color: var(--qp-text);
+    letter-spacing: -.025em;
+    text-transform: none;
+    line-height: 1.15; }
+
+.pos .pos-receipt .orderline,
+.pos .pos-receipt .order-summary {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important; }
+
+.pos .pos-receipt .orderline .product-name,
+.pos .pos-receipt .orderline .product-price,
+.pos .pos-receipt .orderline .info-list,
+.pos .pos-receipt .order-summary .tax-info,
+.pos .pos-receipt .order-summary .fs-2,
+.pos .pos-receipt .order-summary .total {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  color: inherit !important;
+  text-transform: none !important;
+  letter-spacing: normal !important; }
+
+.pos .pos-receipt .orderline .info-list .qty {
+  display: inline !important;
+  min-width: 0;
+  height: auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important; }
+
+@media print {
+  .pos .orderline,
+  .pos .order-summary {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important; }
+  .pos .order-summary .total {
+    font-size: inherit !important;
+    color: inherit !important; } }
+
+.pos .product-screen .leftpane .subpads,
+.pos .product-screen .subpads {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  position: relative !important; }
+  .pos .product-screen .leftpane .subpads > *,
+  .pos .product-screen .subpads > * {
+    flex: 0 0 auto !important;
+    position: static !important; }
+
+.pos .product-screen .qp-pads.qp-keypad-collapsed .numpad {
+  display: none !important; }
+
+.pos .product-screen .numpad {
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  flex: 0 0 auto !important; }
+
+.pos .product-screen .numpad .numpad-button,
+.pos .product-screen .numpad .numpad-button:nth-child(4n) {
+  height: 38px;
+  min-height: 38px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--qp-border-strong) !important;
+  border-radius: var(--qp-r-sm) !important;
+  color: var(--qp-text) !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  box-shadow: var(--qp-shadow-sm);
+  transition: filter .12s, border-color .12s, box-shadow .12s; }
+
+.pos .product-screen .numpad .numpad-button:hover {
+  filter: brightness(0.96);
+  border-color: var(--qp-primary-200) !important; }
+
+.pos .product-screen .numpad .numpad-button:active {
+  filter: brightness(0.92);
+  box-shadow: none; }
+
+.pos .product-screen .numpad .numpad-qty,
+.pos .product-screen .numpad .numpad-price,
+.pos .product-screen .numpad .numpad-discount {
+  border-radius: var(--qp-r-sm) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important; }
+
+.pos .product-screen .numpad .numpad-button.active {
+  background-color: var(--qp-primary-50) !important;
+  border-color: var(--qp-primary) !important;
+  color: var(--qp-primary) !important;
+  box-shadow: 0 0 0 3px var(--qp-primary-50); }
+
+.pos .product-screen .numpad .numpad-button:disabled {
+  opacity: .45;
+  box-shadow: none; }
+
+.pos .product-screen .leftpane .pads > .control-buttons {
+  flex: 0 0 auto;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 40px; }
+  .pos .product-screen .leftpane .pads > .control-buttons > .btn {
+    height: 38px !important;
+    min-height: 38px !important;
+    max-width: 220px;
+    flex: 0 1 auto;
+    padding: 0 12px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--qp-border-strong) !important;
+    border-radius: var(--qp-r-sm) !important;
+    background-color: var(--qp-surface) !important;
+    color: var(--qp-text) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow: var(--qp-shadow-sm) !important;
+    transition: background-color .14s, border-color .14s; }
+    .pos .product-screen .leftpane .pads > .control-buttons > .btn:hover {
+      background-color: var(--qp-bg) !important;
+      border-color: var(--qp-primary-200) !important; }
+    .pos .product-screen .leftpane .pads > .control-buttons > .btn:disabled {
+      opacity: .45; }
+
+.pos .product-screen .qp-keypad-dock {
+  flex: 0 0 auto;
+  margin-left: auto;
+  gap: 6px; }
+  .pos .product-screen .qp-keypad-dock .qp-dock-sep {
+    width: 1px;
+    height: 22px;
+    margin: 0 2px;
+    background: var(--qp-border-strong); }
+  .pos .product-screen .qp-keypad-dock .qp-dock-modes {
+    gap: 4px; }
+  .pos .product-screen .qp-keypad-dock .qp-mode-btn,
+  .pos .product-screen .qp-keypad-dock .qp-dock-toggle {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 13px;
+    border: 1px solid var(--qp-border-strong);
+    border-radius: var(--qp-r-sm);
+    background-color: var(--qp-surface);
+    color: var(--qp-muted);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: var(--qp-shadow-sm);
+    cursor: pointer;
+    transition: background-color .14s, color .14s, border-color .14s; }
+    .pos .product-screen .qp-keypad-dock .qp-mode-btn:hover,
+    .pos .product-screen .qp-keypad-dock .qp-dock-toggle:hover {
+      background-color: var(--qp-bg);
+      color: var(--qp-text);
+      border-color: var(--qp-primary-200); }
+    .pos .product-screen .qp-keypad-dock .qp-mode-btn:disabled,
+    .pos .product-screen .qp-keypad-dock .qp-dock-toggle:disabled {
+      opacity: .45;
+      cursor: default; }
+  .pos .product-screen .qp-keypad-dock .qp-mode-btn {
+    min-width: 52px; }
+    .pos .product-screen .qp-keypad-dock .qp-mode-btn.active {
+      background-color: var(--qp-primary-50);
+      border-color: var(--qp-primary);
+      color: var(--qp-primary);
+      box-shadow: 0 0 0 3px var(--qp-primary-50); }
+  .pos .product-screen .qp-keypad-dock .qp-dock-toggle .fa {
+    font-size: 12px; }
+  .pos .product-screen .qp-keypad-dock.qp-open .qp-dock-toggle {
+    background-color: var(--qp-primary-50);
+    border-color: var(--qp-primary-200);
+    color: var(--qp-primary); }
+
+.pos .product-screen .actionpad,
+.pos .actionpad {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+  position: static !important; }
+  .pos .product-screen .actionpad .validation,
+  .pos .actionpad .validation {
+    display: flex !important;
+    gap: 8px !important;
+    position: static !important; }
+
+.pos .product-screen .leftpane .actionpad {
+  padding-top: 8px !important;
+  border-top: 1px solid var(--qp-border-strong); }
+
+.pos .actionpad .button.pay,
+.pos .actionpad .pay-order-button {
+  flex: 1 1 auto;
+  height: 52px !important;
+  min-height: 52px !important;
+  padding: 0 18px !important;
+  border: 0 !important;
+  border-radius: var(--qp-r-md) !important;
+  background-color: var(--qp-green) !important;
+  color: #fff !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  letter-spacing: .01em !important;
+  box-shadow: var(--qp-shadow-sm) !important;
+  transition: background-color .14s; }
+  .pos .actionpad .button.pay:hover,
+  .pos .actionpad .pay-order-button:hover {
+    background-color: var(--qp-green-hover) !important; }
+  .pos .actionpad .button.pay:active,
+  .pos .actionpad .pay-order-button:active {
+    background-color: #044D2F !important; }
+
+.pos .actionpad .button:not(.pay):not(.pay-order-button),
+.pos .actionpad .js-open-cashdrawer {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px !important;
+  min-height: 52px !important;
+  padding: 0 16px !important;
+  border: 1px solid var(--qp-border-strong) !important;
+  border-radius: var(--qp-r-md) !important;
+  background-color: var(--qp-surface) !important;
+  color: var(--qp-text) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  box-shadow: var(--qp-shadow-sm) !important;
+  transition: background-color .14s, border-color .14s; }
+  .pos .actionpad .button:not(.pay):not(.pay-order-button) .fa,
+  .pos .actionpad .js-open-cashdrawer .fa {
+    color: var(--qp-muted); }
+  .pos .actionpad .button:not(.pay):not(.pay-order-button):hover,
+  .pos .actionpad .js-open-cashdrawer:hover {
+    background-color: var(--qp-bg) !important;
+    border-color: var(--qp-primary-200) !important; }
+
+.pos .rightpane > .position-relative > .control-buttons.custom-scroll {
+  padding: 12px !important; }
+
+.pos .rightpane .control-buttons.control-buttons-modal {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)) !important;
+  gap: 10px !important;
+  margin-top: 0 !important; }
+
+.pos .rightpane .control-buttons-modal > button {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto !important;
+  height: auto !important;
+  min-height: 86px !important;
+  padding: 10px 8px !important;
+  border: 1px solid var(--qp-border) !important;
+  border-radius: 14px !important;
+  background-color: var(--qp-surface);
+  color: var(--qp-text);
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  text-align: center;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  box-shadow: var(--qp-shadow-sm) !important;
+  transition: transform .12s, box-shadow .12s, filter .12s; }
+  .pos .rightpane .control-buttons-modal > button:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--qp-shadow-lg) !important;
+    filter: brightness(1.04); }
+  .pos .rightpane .control-buttons-modal > button:active {
+    transform: translateY(0);
+    filter: brightness(0.96); }
+  .pos .rightpane .control-buttons-modal > button .fa {
+    font-size: 15px;
+    margin: 0 !important; }
+  .pos .rightpane .control-buttons-modal > button img {
+    height: 26px !important;
+    width: auto !important;
+    margin: 0 !important;
+    object-fit: contain; }
+  .pos .rightpane .control-buttons-modal > button div {
+    gap: 5px; }
+
+.pos .rightpane .control-buttons-modal > button[style*="background-color"] {
+  border-color: transparent !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+
+.pos .rightpane .product-list .d-grid {
+  height: 65% !important; }
+
+.pos .rightpane .product-list .product {
+  border: 1px solid var(--qp-border) !important;
+  border-radius: var(--qp-r-md) !important;
+  background-color: var(--qp-surface);
+  box-shadow: var(--qp-shadow-sm);
+  transition: border-color .12s, box-shadow .12s; }
+  .pos .rightpane .product-list .product:hover {
+    border-color: var(--qp-primary-200) !important;
+    box-shadow: var(--qp-shadow-md); }
+
+.pos .rightpane .product-list .product-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--qp-text); }
+
+.pos .rightpane .search-more-button .btn {
+  border-radius: var(--qp-r-sm) !important;
+  background-color: var(--qp-primary) !important;
+  border-color: var(--qp-primary) !important;
+  font-size: 14px;
+  font-weight: 600; }
+
+.pos .switchpane {
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  background-color: var(--qp-surface) !important;
+  border-top: 1px solid var(--qp-border) !important; }
+  .pos .switchpane .btn-switchpane {
+    min-height: 58px !important;
+    border-radius: var(--qp-r-md) !important;
+    font-size: 15px;
+    font-weight: 700; }
+  .pos .switchpane .pay-button.btn-primary {
+    background-color: var(--qp-green) !important;
+    border-color: var(--qp-green) !important;
+    color: #fff !important; }
+  .pos .switchpane .review-button {
+    border: 1px solid var(--qp-border-strong) !important;
+    background-color: var(--qp-surface) !important;
+    color: var(--qp-text) !important; }
+
+@media (max-width: 1599px) {
+  .pos .product-screen .rightpane {
+    width: 420px !important; }
+  .pos .rightpane .control-buttons.control-buttons-modal {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important; } }
+
+@media (max-width: 1399px) {
+  .pos .product-screen .rightpane {
+    width: 396px !important; }
+  .pos .rightpane .control-buttons.control-buttons-modal {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; } }
+
+@media (max-width: 1199px) {
+  .pos .product-screen .rightpane {
+    width: 340px !important; }
+  .pos .rightpane .control-buttons.control-buttons-modal {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important;
+    gap: 8px !important; }
+  .pos .rightpane .control-buttons-modal > button {
+    min-height: 78px !important;
+    font-size: 11.5px !important; } }
+
+@media (max-width: 991px) {
+  .pos .product-screen .rightpane {
+    width: 284px !important; }
+  .pos .rightpane .control-buttons.control-buttons-modal {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)) !important; }
+  .pos .product-screen .qp-keypad-dock .qp-dock-toggle-text {
+    display: none; }
+  .pos .product-screen .qp-keypad-dock .qp-dock-toggle {
+    padding: 0 11px; }
+  .pos .product-screen .leftpane .pads > .control-buttons > .btn {
+    max-width: 130px; }
+  .pos .pos-topheader.navbar-height {
+    gap: 8px;
+    padding: 0 10px !important; }
+  .pos .pos-topheader .status-buttons .input-group {
+    min-width: 150px; }
+  .pos .product-screen .leftpane {
+    padding: 10px !important; }
+  .pos .order-summary .total {
+    font-size: 26px !important; }
+  .pos .rightpane > .position-relative > .control-buttons.custom-scroll {
+    padding: 10px !important; } }
+
+@media (max-width: 767px) {
+  .pos .pos-topheader.pos-top-navbar {
+    padding: 5px 10px !important; }
+    .pos .pos-topheader.pos-top-navbar .alcohol-cutoff-message,
+    .pos .pos-topheader.pos-top-navbar .tobacco-cutoff-message {
+      font-size: 11px !important;
+      padding: 2px 9px; }
+  .pos .rightpane .control-buttons.control-buttons-modal {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important; }
+  .pos .actionpad .button.pay,
+  .pos .actionpad .pay-order-button,
+  .pos .actionpad .button:not(.pay):not(.pay-order-button),
+  .pos .actionpad .js-open-cashdrawer {
+    height: 52px !important;
+    min-height: 52px !important; }
+  .pos .actionpad .validation {
+    flex-wrap: wrap; }
+    .pos .actionpad .validation .js-open-cashdrawer {
+      flex: 1 1 100%; } }
+
+@media (max-width: 575px) {
+  .pos .pos-topheader.navbar-height .pos-logo {
+    height: 28px !important; }
+  .pos .orderline {
+    padding: 9px 10px !important; }
+  .pos .order-summary {
+    padding: 10px 12px !important; }
+  .pos .order-summary .total {
+    font-size: 23px !important; } }
+
+@media (max-width: 479px) {
+  .pos .rightpane .control-buttons.control-buttons-modal {
+    grid-template-columns: repeat(2, 1fr) !important; } }
+
+@media (max-height: 800px) {
+  .pos .product-screen .numpad .numpad-button,
+  .pos .product-screen .numpad .numpad-button:nth-child(4n) {
+    height: 36px;
+    min-height: 36px;
+    font-size: 16px !important; }
+  .pos .product-screen .numpad {
+    gap: 5px !important; }
+  .pos .product-screen .leftpane {
+    gap: 7px;
+    padding: 8px !important; }
+  .pos .product-screen .leftpane .pads,
+  .pos .product-screen .leftpane .qp-pads,
+  .pos .product-screen .subpads {
+    gap: 7px !important; }
+  .pos .actionpad .button.pay,
+  .pos .actionpad .pay-order-button,
+  .pos .actionpad .button:not(.pay):not(.pay-order-button),
+  .pos .actionpad .js-open-cashdrawer {
+    height: 48px !important;
+    min-height: 48px !important; }
+  .pos .order-summary {
+    padding: 6px 14px !important; }
+  .pos .order-summary .total {
+    font-size: 25px !important; } }
+
+@media (max-height: 700px) {
+  .pos .product-screen .numpad .numpad-button,
+  .pos .product-screen .numpad .numpad-button:nth-child(4n) {
+    height: 34px;
+    min-height: 34px;
+    font-size: 15px !important; }
+  .pos .product-screen .leftpane .pads > .control-buttons {
+    min-height: 36px; }
+  .pos .product-screen .leftpane .pads > .control-buttons > .btn,
+  .pos .product-screen .qp-keypad-dock .qp-mode-btn,
+  .pos .product-screen .qp-keypad-dock .qp-dock-toggle {
+    height: 34px !important;
+    min-height: 34px !important; }
+  .pos .actionpad .button.pay,
+  .pos .actionpad .pay-order-button,
+  .pos .actionpad .button:not(.pay):not(.pay-order-button),
+  .pos .actionpad .js-open-cashdrawer {
+    height: 44px !important;
+    min-height: 44px !important;
+    font-size: 16px !important; }
+  .pos .orderline {
+    padding: 5px 10px !important; }
+  .pos .order-summary .total {
+    font-size: 22px !important; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pos *,
+  .pos *::before,
+  .pos *::after {
+    transition: none !important; }
+  .pos .rightpane .control-buttons-modal > button:hover {
+    transform: none; } }
+
+</style>
+
+<!-- =====================================================================
+     PREVIEW SCAFFOLD
+     A minimal stand-in for the Bootstrap utilities Odoo's POS markup
+     leans on, plus the two viewport simulations. Nothing here styles
+     the redesign itself.
+     ===================================================================== -->
+<style>
+.pos{
+  display:flex;flex-direction:column;height:100%;width:100%;
+  font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:14px;line-height:1.5;color:#0F1728;
+}
+.pos *{box-sizing:border-box}
+.pos button{font-family:inherit}
+.pos ul{margin:0 0 1rem;padding-left:2rem}
+.pos li{display:list-item}
+.pos .d-flex{display:flex}
+.pos .d-grid{display:grid}
+.pos .d-inline-block{display:inline-block}
+.pos .flex-column{flex-direction:column}
+.pos .flex-grow-1{flex-grow:1}
+.pos .flex-shrink-0{flex-shrink:0}
+.pos .w-100{width:100%}
+.pos .h-100{height:100%}
+.pos .align-items-center{align-items:center}
+.pos .justify-content-between{justify-content:space-between}
+.pos .justify-content-center{justify-content:center}
+.pos .gap-1{gap:.25rem}
+.pos .gap-2{gap:.5rem}
+.pos .ms-auto{margin-left:auto}
+.pos .ms-1{margin-left:.25rem}
+.pos .ms-2{margin-left:.5rem}
+.pos .me-1{margin-right:.25rem}
+.pos .me-2{margin-right:.5rem}
+.pos .me-3{margin-right:1rem}
+.pos .m-0{margin:0}
+.pos .m-1{margin:.25rem}
+.pos .m-n1{margin:-.25rem}
+.pos .mt-2{margin-top:.5rem}
+.pos .p-0{padding:0}
+.pos .p-2{padding:.5rem}
+.pos .pe-1{padding-right:.25rem}
+.pos .px-1{padding-left:.25rem;padding-right:.25rem}
+.pos .px-2{padding-left:.5rem;padding-right:.5rem}
+.pos .px-3{padding-left:1rem;padding-right:1rem}
+.pos .py-1{padding-top:.25rem;padding-bottom:.25rem}
+.pos .py-2{padding-top:.5rem;padding-bottom:.5rem}
+.pos .py-3{padding-top:1rem;padding-bottom:1rem}
+.pos .pt-0{padding-top:0}
+.pos .pb-2{padding-bottom:.5rem}
+.pos .border{border:1px solid #dee2e6}
+.pos .border-top{border-top:1px solid #dee2e6}
+.pos .border-bottom{border-bottom:1px solid #dee2e6}
+.pos .rounded{border-radius:.375rem}
+.pos .rounded-3{border-radius:.5rem}
+.pos .bg-white{background:#fff}
+.pos .bg-light{background:#f8f9fa}
+.pos .text-start{text-align:left}
+.pos .text-center{text-align:center}
+.pos .text-truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pos .text-wrap{white-space:normal}
+.pos .fw-bold,.pos .fw-bolder{font-weight:700}
+.pos .fst-normal{font-style:normal}
+.pos .text-danger{color:#dc3545}
+.pos .text-muted{color:#6c757d}
+.pos .fs-2{font-size:2rem}
+.pos .fs-6{font-size:1rem}
+.pos .lh-sm{line-height:1.25}
+.pos .lh-lg{line-height:2}
+.pos .overflow-hidden{overflow:hidden}
+.pos .overflow-y-auto{overflow-y:auto}
+.pos .position-relative{position:relative}
+.pos .cursor-pointer{cursor:pointer}
+.pos .btn{display:inline-block;padding:.375rem .75rem;border:1px solid transparent;border-radius:.375rem;background:transparent;font-size:1rem;line-height:1.5;cursor:pointer;color:#0F1728}
+.pos .btn-lg{padding:.5rem 1rem;font-size:1.25rem;border-radius:.5rem}
+.pos .btn-sm{padding:.25rem .5rem;font-size:.875rem}
+.pos .btn-light{background:#f8f9fa;border-color:#f8f9fa}
+.pos .btn-primary{background:#0d6efd;border-color:#0d6efd;color:#fff}
+.pos .btn-secondary{background:#6c757d;border-color:#6c757d;color:#fff}
+.pos .btn-success{background:#198754;border-color:#198754;color:#fff}
+.pos .btn-danger{background:#dc3545;border-color:#dc3545;color:#fff}
+.pos .numpad-4-cols{grid-template-columns:repeat(4,1fr)}
+.pos .navbar-height{height:48px;flex:none}
+.pos .pos-topheader{flex:none}
+.pos .pos-content{flex:1 1 auto;min-height:0;display:flex}
+.pos .product-screen{width:100%}
+/* cr_pos_search_product_custom pins the left pane wide. */
+.pos .leftpane{width:100% !important;max-width:100% !important}
+.pos .fa{font-style:normal;display:inline-block}
+.pos .set-partner{max-width:200px}
+.pos .input-container input{border:0;outline:0;background:transparent;width:100%;font-family:inherit}
+.pos .status-buttons .input-group{display:flex}
+
+/* --- viewport simulation ----------------------------------------------
+   The frame is a scaled box inside this page, so the stylesheet's own
+   width/height media queries key off the browser, not the till. These
+   two blocks restate the exact declarations from the matching
+   breakpoints so the preview lands where a real screen would.
+   ---------------------------------------------------------------------- */
+.sim-1366 .rightpane{width:420px !important}
+.sim-1366 .control-buttons.control-buttons-modal{grid-template-columns:repeat(auto-fill,minmax(112px,1fr)) !important}
+.sim-1366 .product-screen .numpad .numpad-button,
+.sim-1366 .product-screen .numpad .numpad-button:nth-child(4n){height:36px;min-height:36px;font-size:16px !important}
+.sim-1366 .product-screen .numpad{gap:5px !important}
+.sim-1366 .product-screen .leftpane{gap:7px;padding:8px !important}
+.sim-1366 .product-screen .leftpane .pads,
+.sim-1366 .product-screen .leftpane .qp-pads,
+.sim-1366 .product-screen .subpads{gap:7px !important}
+.sim-1366 .actionpad .button.pay,
+.sim-1366 .actionpad .pay-order-button,
+.sim-1366 .actionpad .button:not(.pay):not(.pay-order-button),
+.sim-1366 .actionpad .js-open-cashdrawer{height:48px !important;min-height:48px !important}
+.sim-1366 .order-summary{padding:6px 14px !important}
+.sim-1366 .order-summary .total{font-size:25px !important}
+
+.sim-1920 .rightpane{width:460px !important}
+
+/* --- "before" ---------------------------------------------------------
+   The state this replaces, restored declaration by declaration from the
+   previous stylesheet so the comparison is like for like.
+   ---------------------------------------------------------------------- */
+.mode-before .pos-topheader.pos-top-navbar{padding:6px 16px !important}
+.mode-before .pos-topheader.pos-top-navbar .alcohol-cutoff-message,
+.mode-before .pos-topheader.pos-top-navbar .tobacco-cutoff-message{font-size:12px !important;padding:3px 11px;line-height:1.5}
+.mode-before .product-screen .leftpane{gap:10px !important;padding:12px !important}
+.mode-before .product-screen .leftpane .pads,
+.mode-before .product-screen .leftpane .qp-pads{display:block !important}
+.mode-before .product-screen .subpads{gap:10px !important}
+.mode-before .product-screen .leftpane .pads > .control-buttons{
+  padding:.5rem 0 !important;min-height:0;justify-content:space-between !important;
+}
+.mode-before .product-screen .leftpane .pads > .control-buttons > .btn{
+  height:auto !important;min-height:0 !important;padding:.5rem 1rem !important;
+  font-size:1.25rem !important;line-height:2 !important;border-radius:.5rem !important;
+  background:#f8f9fa !important;border-color:#f8f9fa !important;box-shadow:none !important;
+}
+.mode-before .qp-keypad-dock{display:none !important}
+.mode-before .product-screen .qp-pads.qp-keypad-collapsed .numpad{display:grid !important}
+.mode-before .product-screen .numpad{gap:8px !important}
+.mode-before .product-screen .numpad .numpad-button,
+.mode-before .product-screen .numpad .numpad-button:nth-child(4n){
+  height:52px !important;min-height:52px !important;font-size:18px !important;border-radius:12px !important;
+}
+.mode-before .product-screen .numpad .numpad-qty,
+.mode-before .product-screen .numpad .numpad-price,
+.mode-before .product-screen .numpad .numpad-discount{border-radius:12px !important;font-size:15px !important}
+.mode-before .product-screen .leftpane .actionpad{padding-top:0 !important;border-top:0 !important}
+.mode-before .actionpad .button.pay,
+.mode-before .actionpad .pay-order-button,
+.mode-before .actionpad .button:not(.pay):not(.pay-order-button),
+.mode-before .actionpad .js-open-cashdrawer{height:56px !important;min-height:56px !important}
+.mode-before .orderline{padding:10px 12px !important}
+.mode-before .product-screen .orderline > .d-flex.flex-column.w-100{flex-direction:column !important;align-items:stretch;gap:.25rem !important}
+.mode-before .product-screen .orderline .info-list{
+  order:0;margin-top:2px;margin-bottom:1rem !important;padding-left:2rem !important;list-style:disc !important;
+}
+.mode-before .product-screen .orderline .product-name{font-size:14px}
+.mode-before .pos .product-screen .leftpane .order-container{padding:8px !important;gap:6px !important}
+.mode-before .order-summary{padding:12px 16px !important;background:#fff !important;gap:2px !important}
+.mode-before .order-summary .total{font-size:30px !important}
+</style>
+
+<div class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">QwikPOS · Odoo 18 · bi_pos_theme</div>
+    <h1 style="margin-top:12px">The cart gets the screen back.</h1>
+    <p class="lede">
+      On a 1366&nbsp;&times;&nbsp;768 till, the keypad and its toolbar take 370px &mdash; more than half
+      the left pane &mdash; and the order list is left with room for one full line. This redesign keeps
+      every control exactly where it is and changes only who gets the height: the cart becomes the
+      workspace, and the keypad becomes a tool that appears when there is a number to type.
+      Same screen, same resolution, ten lines.
+    </p>
+    <div class="meta">
+      <span class="chip"><span class="dot"></span>Branch Ave Liquors</span>
+      <span class="chip">Product screen only</span>
+      <span class="chip">No new features</span>
+      <span class="chip">No data model changes</span>
+    </div>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="controls">
+    <div class="ctl-group">
+      <span class="ctl-label">Design</span>
+      <div class="seg" id="seg-mode">
+        <button data-v="before" aria-pressed="false">Current</button>
+        <button data-v="after" aria-pressed="true">Redesign</button>
+      </div>
+    </div>
+    <div class="ctl-group">
+      <span class="ctl-label">Keypad</span>
+      <div class="seg" id="seg-pad">
+        <button data-v="collapsed" aria-pressed="true">Collapsed</button>
+        <button data-v="open" aria-pressed="false">Open</button>
+      </div>
+    </div>
+    <div class="ctl-group">
+      <span class="ctl-label">Till screen</span>
+      <div class="seg" id="seg-res">
+        <button data-v="1366" aria-pressed="true">1366 × 768</button>
+        <button data-v="1920" aria-pressed="false">1920 × 1080</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame-outer">
+    <div>
+      <div class="frame-clip" id="clip">
+        <div class="frame sim-1366" id="frame" style="width:1366px;height:768px">
+          <div class="pos" id="pos">
+
+            <!-- cutoff band (xp_pos_display_date_on_pos_screen) -->
+            <div class="pos-topheader pos-top-navbar d-flex align-items-center px-2 py-1 m-0 bg-white border-bottom">
+              <div class="alcohol-cutoff-message text-center me-3 fw-bold text-danger">Alcohol cutoff: 10/08/2007</div>
+              <div class="tobacco-cutoff-message text-center fw-bold text-danger">Tobacco cutoff: 10/08/2005</div>
+            </div>
+
+            <!-- navbar -->
+            <div class="pos-topheader navbar-height d-flex align-items-center">
+              <button class="btn">Register 2</button>
+              <button class="btn list-plus-btn">+ New order</button>
+              <button class="btn active">Order 0042</button>
+              <div class="status-buttons d-flex align-items-center gap-2 ms-auto">
+                <div class="input-group">
+                  <div class="input-container d-flex align-items-center gap-2">
+                    <span class="fa">⌕</span>
+                    <input type="text" placeholder="Scan or search a product" aria-label="Search products">
+                  </div>
+                </div>
+                <button class="btn" title="Barcode scanner"><span class="fa">▤</span> Scan</button>
+                <button class="btn cashier-name d-flex align-items-center">
+                  <span class="avatar" style="display:inline-block;background:#DDD6FE"></span>
+                  <span class="username">Dana R.</span>
+                </button>
+                <button class="btn" title="Menu"><span class="fa">☰</span></button>
+              </div>
+            </div>
+
+            <!-- screen -->
+            <div class="pos-content">
+              <div class="product-screen d-flex h-100">
+
+                <div class="leftpane d-flex flex-column p-2">
+                  <!-- OrderWidget -->
+                  <div class="d-flex flex-column flex-grow-1 rounded-3 bg-white overflow-hidden">
+                    <div class="order-container d-flex flex-column flex-grow-1 overflow-y-auto text-start bg-light" id="order-container"></div>
+                    <div class="order-summary d-flex flex-column gap-1 px-3 py-2 border-top fw-bolder lh-sm">
+                      <div class="tax-info subentry d-flex justify-content-between w-100 fs-6 text-muted">
+                        Taxes
+                        <div id="order-widget-taxes"><span class="tax" id="mk-tax">$0.00</span></div>
+                      </div>
+                      <div class="d-flex justify-content-between w-100 fs-2">
+                        Total <span class="total" id="mk-total">$0.00</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- pads -->
+                  <div class="pads qp-pads qp-keypad-collapsed" id="mk-pads">
+                    <div class="control-buttons d-flex justify-content-between gap-2 w-100 py-2">
+                      <button class="set-partner btn btn-light btn-lg lh-lg text-truncate w-auto">Customer</button>
+                      <button class="btn btn-light btn-lg lh-lg">Internal Note</button>
+                      <button class="more-btn btn btn-light btn-lg flex-shrink-0 ms-auto">Actions</button>
+
+                      <div class="qp-keypad-dock d-flex align-items-center qp-collapsed" id="mk-dock">
+                        <span class="qp-dock-sep" role="presentation"></span>
+                        <div class="qp-dock-modes d-flex" role="group" aria-label="Numeric edit mode">
+                          <button class="qp-mode-btn active">Qty</button>
+                          <button class="qp-mode-btn">%</button>
+                          <button class="qp-mode-btn">Price</button>
+                        </div>
+                        <button class="qp-dock-toggle" id="mk-toggle" aria-expanded="false">
+                          <span class="fa" id="mk-chev">▲</span>
+                          <span class="qp-dock-toggle-text">Keypad</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="subpads d-flex flex-column gap-2">
+                      <div class="d-grid numpad numpad-4-cols m-n1" id="mk-numpad"></div>
+                      <div class="actionpad d-flex flex-column gap-2">
+                        <div class="validation d-flex gap-2">
+                          <button class="pay pay-order-button button btn btn-primary btn-lg py-3 d-flex align-items-center justify-content-center flex-grow-1">Payment</button>
+                          <button class="button js-open-cashdrawer"><span class="fa">▦</span> Open Cash Drawer</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rightpane d-flex flex-grow-1 flex-column">
+                  <div class="position-relative d-flex flex-column flex-grow-1 overflow-hidden">
+                    <div class="control-buttons custom-scroll gap-2 overflow-y-auto px-2 pt-0 pb-2 h-100">
+                      <div class="control-buttons control-buttons-modal d-grid gap-2 mt-2" id="mk-tiles"></div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="frame-caption" id="cap">Rendered at 1366 × 768, scaled to fit. The till is a light-only screen, so the preview stays light in either page theme.</p>
+    </div>
+  </div>
+
+  <div class="readout">
+    <div class="stat">
+      <span class="k">Order lines in view</span>
+      <span class="v" id="st-lines">–</span>
+      <span class="n" id="st-lines-n">before scrolling</span>
+    </div>
+    <div class="stat">
+      <span class="k">Cart share of left pane</span>
+      <span class="v" id="st-share">–</span>
+      <span class="n">brief asks for 55–60% with the keypad open</span>
+    </div>
+    <div class="stat">
+      <span class="k">Height below the cart</span>
+      <span class="v" id="st-pads">–</span>
+      <span class="n">toolbar + keypad + payment</span>
+    </div>
+    <div class="stat">
+      <span class="k">Keypad key height</span>
+      <span class="v" id="st-key">–</span>
+      <span class="n">touch target</span>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">What changed</div>
+      <h2>Seven moves, all of them geometry</h2>
+      <p>
+        Every control that was on this screen is still on it, wired to the same handler. What moved
+        is height, from the three fixed blocks at the bottom of the left pane into the one block
+        that grows.
+      </p>
+    </div>
+
+    <div class="changes">
+      <div class="change">
+        <h3><span class="num">1</span> The keypad became contextual</h3>
+        <p>
+          It collapses out of the layout instead of standing there all day. The three mode keys — Qty, %,
+          Price — move up into the cart toolbar where they are always visible and always one tap
+          away; pressing one selects the mode and opens the digits, exactly as the numpad key did.
+          Scanning or searching folds it away again.
+        </p>
+        <div class="delta"><span class="was">232px always</span><span class="arw">→</span><span class="now">0px resting, 159px on demand</span></div>
+      </div>
+
+      <div class="change">
+        <h3><span class="num">2</span> Two toolbar rows became one</h3>
+        <p>
+          Customer, Internal Note and Actions had a row to themselves and the mode keys had a
+          column in the pad. Merged, they are a single 40px strip: order context on the left,
+          numeric editing on the right.
+        </p>
+        <div class="delta"><span class="was">56px + a pad column</span><span class="arw">→</span><span class="now">40px</span></div>
+      </div>
+
+      <div class="change">
+        <h3><span class="num">3</span> Order lines read across, not down</h3>
+        <p>
+          Quantity, stepper and unit price sat on a second line under the product name. On a pane
+          this wide they fit beside it, in the order a register receipt reads — quantity, unit
+          price, description, amount. Below 992px the stacked form comes back.
+        </p>
+        <div class="delta"><span class="was">93px per line</span><span class="arw">→</span><span class="now">42px per line</span></div>
+      </div>
+
+      <div class="change">
+        <h3><span class="num">4</span> A stray Bootstrap list rule, fixed</h3>
+        <p>
+          The quantity row is a <code class="mono">&lt;ul&gt;</code>, and the module that adds the
+          +/− steppers rebuilt it without the classes that were holding Bootstrap off. So
+          <code class="mono">ol, ul { padding-left: 2rem; margin-bottom: 1rem }</code> has been
+          landing on every order line — a 32px indent and 16px of dead space under each one.
+          That is a fifth of the line height, on every line, for nothing.
+        </p>
+        <div class="delta"><span class="was">32px indent + 16px gap</span><span class="arw">→</span><span class="now">0</span></div>
+      </div>
+
+      <div class="change">
+        <h3><span class="num">5</span> Payment holds the bottom edge</h3>
+        <p>
+          It is the last block in a column that never scrolls, so it is fixed at the bottom whether
+          the keypad is open or shut, and a rule across the pane separates it from the keys above.
+          Taxes and total sit directly over it on a tinted foot inside the cart card.
+        </p>
+        <div class="delta"><span class="was">56px, adjoining the pad</span><span class="arw">→</span><span class="now">48–52px, ruled off</span></div>
+      </div>
+
+      <div class="change">
+        <h3><span class="num">6</span> Keys are sized by screen height</h3>
+        <p>
+          How many lines fit is a question about height, not width, so the keys, the pay button and
+          the totals retune on the height axis. A 1366 × 768 till gets 36px keys; a 1080p screen
+          gets 38px; nothing shrinks below a 34px touch target.
+        </p>
+        <div class="delta"><span class="was">52px fixed</span><span class="arw">→</span><span class="now">34–38px by height</span></div>
+      </div>
+
+      <div class="change">
+        <h3><span class="num">7</span> The cutoff band went on a diet</h3>
+        <p>
+          The alcohol and tobacco cutoff dates keep their own band above the navbar — they are a
+          standing legal reminder and should not be buried — but as a thin strip rather than a
+          panel. The navbar itself is untouched.
+        </p>
+        <div class="delta"><span class="was">~31px</span><span class="arw">→</span><span class="now">~23px</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Interaction</div>
+      <h2>When the keypad appears</h2>
+      <p>
+        Nothing about numeric entry is removed. The buffer, the barcode reader and the
+        Qty / Discount / Price keyboard shortcuts all keep working while the grid is collapsed,
+        because they go through the order line, not through the grid.
+      </p>
+    </div>
+
+    <div class="states">
+      <div class="state">
+        <span class="trigger">Opens</span>
+        <h3>Tapping Qty, % or Price</h3>
+        <p>The cashier has said they are about to type a number. The mode is set and the digits appear underneath.</p>
+      </div>
+      <div class="state">
+        <span class="trigger">Opens</span>
+        <h3>Tapping the Keypad control</h3>
+        <p>The explicit way in and out, labelled and chevroned. The choice is remembered on that till, so a counter that prefers it open keeps it open.</p>
+      </div>
+      <div class="state">
+        <span class="trigger off">Closes</span>
+        <h3>Searching or scanning</h3>
+        <p>Typing in the product search, or opening the camera scanner, folds the grid away — that is cart-and-search work, not numeric work.</p>
+      </div>
+      <div class="state">
+        <span class="trigger off">Hidden</span>
+        <h3>No line selected</h3>
+        <p>With an empty cart, or after deselecting a line, there is nothing to edit: the toolbar's numeric half and the grid both stand down and the cart takes the full pane. This is core behaviour, unchanged.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Responsive</div>
+      <h2>What each screen gets</h2>
+      <p>
+        The first two rows are measured live from the preview above when this page loads; the rest
+        are computed from the same box model. The keypad-open column is what the brief's
+        55–60% target speaks to — collapsed is the resting state a cashier actually works in.
+      </p>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Till screen</th>
+            <th>Key height</th>
+            <th>Lines visible, keypad open</th>
+            <th>Lines visible, collapsed</th>
+            <th>Order line layout</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1920 × 1080</td><td class="mono">38px</td><td class="mono" id="r-1920-o">–</td><td class="mono" id="r-1920-c">–</td><td>Single row</td></tr>
+          <tr><td>1366 × 768</td><td class="mono">36px</td><td class="mono" id="r-1366-o">–</td><td class="mono" id="r-1366-c">–</td><td>Single row</td></tr>
+          <tr><td>1280 × 720</td><td class="mono">36px</td><td class="mono">~6</td><td class="mono">~9</td><td>Single row</td></tr>
+          <tr><td>Small POS, ≤700px tall</td><td class="mono">34px</td><td class="mono">~5</td><td class="mono">~8</td><td>Single row</td></tr>
+          <tr><td>Tablet, &lt;992px wide</td><td class="mono">34–36px</td><td class="mono">~4</td><td class="mono">~6</td><td>Stacked</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Delivery</div>
+      <h2>What shipped</h2>
+      <p>All of it inside <code class="mono">bi_pos_theme</code>. No other module is touched, and no Python, model or view file changes.</p>
+    </div>
+
+    <div class="files">
+      <div class="file">
+        <span class="tag new">New</span>
+        <code>static/src/product_screen/keypad_dock.js</code>
+        <span class="why">Patches <code>ProductScreen</code> with the open/closed state, the mode keys taken straight from the numpad definition, and the auto-collapse on search or scan.</span>
+      </div>
+      <div class="file">
+        <span class="tag edit">Edited</span>
+        <code>static/src/product_screen/product_screen.xml</code>
+        <span class="why">One inherit that drops the dock into the existing toolbar row and stamps the open/closed class on the pads.</span>
+      </div>
+      <div class="file">
+        <span class="tag edit">Edited</span>
+        <code>static/src/scss/qwikpos_theme.scss</code>
+        <span class="why">The layout budget: cart grows, toolbar / keypad / payment stay fixed, single-row order lines, height breakpoints.</span>
+      </div>
+      <div class="file">
+        <span class="tag edit">Edited</span>
+        <code>__manifest__.py</code>
+        <span class="why">Registers the new asset.</span>
+      </div>
+    </div>
+
+    <h3 style="margin:28px 0 12px">Deploy</h3>
+    <pre class="cmd"><b>docker compose exec web odoo -u bi_pos_theme -d aveliquor --stop-after-init</b>
+<span># then hard-reload the POS session in the browser (assets are rebuilt on demand)</span></pre>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Before it goes live</div>
+      <h2>Judgement calls worth your sign-off</h2>
+    </div>
+    <div class="notes">
+      <div class="note">
+        <span class="mark">Habit</span>
+        <p><strong>The keypad starts collapsed.</strong> Cashiers who reach for the pad by muscle memory will need one tap the first time. The choice is remembered per till, so if a store prefers it open it stays open after the first press — but it is worth telling the counter staff rather than letting them find it.</p>
+      </div>
+      <div class="note">
+        <span class="mark">Layout</span>
+        <p><strong>Single-row order lines are the biggest visual change.</strong> Everything else is spacing; this one moves the quantity block from under the product name to the left of it. It is what buys most of the extra lines. If you would rather keep the stacked form, that one media block comes out and the cart still gains the keypad's height.</p>
+      </div>
+      <div class="note">
+        <span class="mark">Verify</span>
+        <p><strong>These numbers come from the stylesheet, not from your till.</strong> The preview renders the real compiled CSS against the real markup, but the cart is a mock. Check it on the counter machine at its actual resolution before rolling out to every register — particularly the toolbar, which has to hold Customer, Note, Actions and the three mode keys on one line.</p>
+      </div>
+      <div class="note">
+        <span class="mark">Out of scope</span>
+        <p><strong>The right-hand action panel is untouched</strong> beyond the spacing it already had. Every action in the brief is still there. The header keeps its register number, search, scanner, cashier chip, menu and both cutoff indicators, at a slightly shorter band.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">QwikPOS product screen redesign · bi_pos_theme · Odoo 18 · preview driven by the shipped stylesheet</div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- cart contents ---------------- */
+  var LINES = [
+    ["Tito's Handmade Vodka 1.75L", 2, 32.99],
+    ["Jack Daniel's Old No. 7 750ml", 1, 27.49],
+    ["Modelo Especial 12pk Cans", 3, 16.99],
+    ["Barefoot Pinot Grigio 1.5L", 1, 11.99],
+    ["Marlboro Gold Box", 2, 9.75],
+    ["Hennessy VS 375ml", 1, 21.99],
+    ["White Claw Variety 12pk", 1, 18.49],
+    ["Corona Extra 6pk Bottles", 2, 10.49],
+    ["Smirnoff Ice 6pk", 1, 9.99],
+    ["Red Bull 4pk 8.4oz", 1, 8.99],
+    ["Crown Royal 750ml", 1, 26.99],
+    ["Yuengling Lager 12pk", 1, 14.49],
+    ["Josh Cellars Cabernet 750ml", 2, 13.99],
+    ["Fireball Cinnamon 750ml", 1, 15.99],
+    ["Truly Berry Mix 12pk", 1, 17.99],
+    ["Bacardi Superior 1L", 1, 19.99],
+    ["Newport Menthol Box", 1, 11.25],
+    ["Gatorade Cool Blue 28oz", 2, 2.79],
+    ["Michelob Ultra 6pk", 1, 10.99],
+    ["Grey Goose 750ml", 1, 31.49],
+    ["Angry Orchard Crisp 6pk", 1, 11.49],
+    ["Camel Blue Box", 1, 10.95],
+    ["Svedka Vodka 1.75L", 1, 19.99],
+    ["Kendall-Jackson Chardonnay 750ml", 1, 15.99],
+    ["Twisted Tea Half & Half 12pk", 1, 17.49],
+    ["Bud Light 18pk Cans", 1, 19.99],
+    ["Jose Cuervo Especial 750ml", 1, 22.49],
+    ["Poland Spring 1L", 3, 2.29]
+  ];
+
+  var money = function (n) { return "$" + n.toFixed(2); };
+
+  var container = document.getElementById("order-container");
+  var sub = 0;
+  LINES.forEach(function (l, i) {
+    var name = l[0], qty = l[1], unit = l[2];
+    var total = qty * unit;
+    sub += total;
+    var li = document.createElement("li");
+    li.className = "orderline position-relative d-flex align-items-center p-2 lh-sm cursor-pointer" + (i === 0 ? " selected" : "");
+    li.innerHTML =
+      '<div class="product-order"></div>' +
+      '<div class="d-flex flex-column w-100 gap-1">' +
+        '<div class="d-flex justify-content-between">' +
+          '<div class="product-name d-inline-block flex-grow-1 fw-bolder pe-1 text-truncate">' +
+            '<span class="text-wrap"></span>' +
+          '</div>' +
+          '<div class="product-price price fw-bolder"></div>' +
+          '<i id="clear_icon" class="fa no-print">✕</i>' +
+        '</div>' +
+        '<ul class="info-list ms-2">' +
+          '<li class="price-per-unit">' +
+            '<button class="btn btn-sm btn-success p-0 no-print me-1">+</button>' +
+            '<em class="qty fst-normal fw-bolder me-1 ms-1"></em>' +
+            '<button class="btn btn-sm btn-danger p-0 no-print ms-1">-</button>' +
+            '<span class="unit"></span>' +
+          '</li>' +
+        '</ul>' +
+      '</div>';
+    li.querySelector(".product-name span").textContent = name;
+    li.querySelector(".product-price").textContent = money(total);
+    li.querySelector(".qty").textContent = String(qty);
+    li.querySelector(".unit").textContent = " x " + unit.toFixed(2) + " / Units";
+    container.appendChild(li);
+  });
+
+  var tax = sub * 0.06;
+  document.getElementById("mk-tax").textContent = money(tax);
+  document.getElementById("mk-total").textContent = money(sub + tax);
+
+  /* ---------------- numpad ---------------- */
+  var KEYS = [
+    ["1", ""], ["2", ""], ["3", ""], ["Qty", "numpad-qty active"],
+    ["4", ""], ["5", ""], ["6", ""], ["%", "numpad-discount"],
+    ["7", ""], ["8", ""], ["9", ""], ["Price", "numpad-price"],
+    ["+/-", ""], ["0", ""], [".", ""], ["⌫", ""]
+  ];
+  var pad = document.getElementById("mk-numpad");
+  KEYS.forEach(function (k) {
+    var b = document.createElement("button");
+    b.className = "numpad-button btn btn-light btn-lg m-1 " + k[1];
+    b.textContent = k[0];
+    pad.appendChild(b);
+  });
+
+  /* ---------------- right-hand action tiles ---------------- */
+  var TILES = ["Refresh", "Reprint Receipt", "Daily Sales Report", "Order", "Quotation/Order",
+               "Product List", "Reserve Product", "Unreserved Product", "Pricelist", "Refund",
+               "Void Sales", "Void Item", "Search More"];
+  var tiles = document.getElementById("mk-tiles");
+  TILES.forEach(function (t) {
+    var b = document.createElement("button");
+    b.className = "btn btn-secondary btn-lg";
+    b.textContent = t;
+    tiles.appendChild(b);
+  });
+
+  /* ---------------- controls ---------------- */
+  var frame = document.getElementById("frame");
+  var clip = document.getElementById("clip");
+  var pads = document.getElementById("mk-pads");
+  var dock = document.getElementById("mk-dock");
+  var toggle = document.getElementById("mk-toggle");
+  var chev = document.getElementById("mk-chev");
+  var cap = document.getElementById("cap");
+
+  var state = { mode: "after", pad: "collapsed", res: "1366" };
+
+  function apply() {
+    frame.classList.toggle("mode-before", state.mode === "before");
+    frame.classList.toggle("sim-1366", state.res === "1366");
+    frame.classList.toggle("sim-1920", state.res === "1920");
+    frame.style.width = (state.res === "1366" ? 1366 : 1920) + "px";
+    frame.style.height = (state.res === "1366" ? 768 : 1080) + "px";
+
+    var open = state.pad === "open";
+    pads.classList.toggle("qp-keypad-open", open);
+    pads.classList.toggle("qp-keypad-collapsed", !open);
+    dock.classList.toggle("qp-open", open);
+    dock.classList.toggle("qp-collapsed", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+    chev.textContent = open ? "▼" : "▲";
+
+    cap.textContent = "Rendered at " + frame.style.width.replace("px", "") + " × " +
+      frame.style.height.replace("px", "") + ", scaled to fit. The till is a light-only screen, " +
+      "so the preview stays light in either page theme.";
+
+    fit();
+    requestAnimationFrame(measure);
+  }
+
+  function bind(id, key) {
+    var seg = document.getElementById(id);
+    seg.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("button");
+      if (!btn) { return; }
+      state[key] = btn.dataset.v;
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      apply();
+    });
+  }
+  bind("seg-mode", "mode");
+  bind("seg-pad", "pad");
+  bind("seg-res", "res");
+
+  // The in-preview toggle is live too, so the control can be tried where it lives.
+  toggle.addEventListener("click", function () {
+    if (state.mode === "before") { return; }
+    state.pad = state.pad === "open" ? "collapsed" : "open";
+    var seg = document.getElementById("seg-pad");
+    Array.prototype.forEach.call(seg.querySelectorAll("button"), function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.v === state.pad));
+    });
+    apply();
+  });
+
+  /* ---------------- scale to fit ---------------- */
+  var outer = document.querySelector(".frame-outer");
+
+  function fit() {
+    var w = parseInt(frame.style.width, 10);
+    var h = parseInt(frame.style.height, 10);
+    // Measure the padded container, not the wrapper: the wrapper is a flex
+    // item sized by its own unscaled content, so it is never narrower than
+    // the frame and would always report a scale of 1.
+    var cs = getComputedStyle(outer);
+    var avail = outer.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var k = Math.min(1, avail / w);
+    frame.style.transform = "scale(" + k + ")";
+    clip.style.width = w * k + "px";
+    clip.style.height = h * k + "px";
+  }
+  window.addEventListener("resize", function () { fit(); requestAnimationFrame(measure); });
+
+  /* ---------------- live measurement ----------------
+     Read the rendered boxes rather than asserting numbers, so the
+     readout always describes the stylesheet that is actually loaded. */
+  function measure() {
+    var leftpane = frame.querySelector(".leftpane");
+    var card = frame.querySelector(".leftpane > div");
+    var padsEl = frame.querySelector(".pads");
+    var oc = frame.querySelector(".order-container");
+    var line = frame.querySelector(".orderline");
+    var key = frame.querySelector(".numpad-button");
+    if (!leftpane || !card || !oc || !line) { return; }
+
+    var lpCs = getComputedStyle(leftpane);
+    var inner = leftpane.clientHeight -
+      parseFloat(lpCs.paddingTop) - parseFloat(lpCs.paddingBottom);
+
+    // offsetHeight, not getBoundingClientRect: the frame is scaled to fit the
+    // page, and the rect would come back in scaled units while clientHeight
+    // stays in the frame's own pixels.
+    var share = Math.round((card.offsetHeight / inner) * 100);
+
+    var ocCs = getComputedStyle(oc);
+    var gap = parseFloat(ocCs.rowGap) || 0;
+    var usable = oc.clientHeight - parseFloat(ocCs.paddingTop) - parseFloat(ocCs.paddingBottom);
+    var lh = line.offsetHeight;
+    var n = Math.max(0, Math.floor((usable + gap) / (lh + gap)));
+
+    document.getElementById("st-lines").textContent = String(n);
+    document.getElementById("st-lines-n").textContent = "fit before scrolling";
+    var shareEl = document.getElementById("st-share");
+    shareEl.textContent = share + "%";
+    shareEl.classList.toggle("up", state.mode === "after");
+    document.getElementById("st-pads").textContent =
+      padsEl.offsetHeight + "px";
+
+    // Read the declared height, not the rendered box: while the grid is
+    // collapsed it has no box, but the key size is still the thing worth
+    // reporting.
+    var keyEl = document.getElementById("st-key");
+    if (key) {
+      var kh = Math.round(parseFloat(getComputedStyle(key).height)) || 0;
+      keyEl.textContent = kh ? kh + "px" : "–";
+      keyEl.nextElementSibling.textContent =
+        state.pad === "open" || state.mode === "before"
+          ? "touch target"
+          : "when opened";
+    }
+
+    return { lines: n, share: share };
+  }
+
+  /* Fill the responsive table from the same measurement, by briefly
+     driving the frame through each combination. */
+  function fillTable() {
+    var saved = { mode: state.mode, pad: state.pad, res: state.res };
+    var cells = {
+      "1920-open": "r-1920-o", "1920-collapsed": "r-1920-c",
+      "1366-open": "r-1366-o", "1366-collapsed": "r-1366-c"
+    };
+    state.mode = "after";
+    ["1920", "1366"].forEach(function (res) {
+      ["open", "collapsed"].forEach(function (p) {
+        state.res = res; state.pad = p;
+        apply();
+        var m = measure();
+        if (m) { document.getElementById(cells[res + "-" + p]).textContent = m.lines; }
+      });
+    });
+    state.mode = saved.mode; state.pad = saved.pad; state.res = saved.res;
+    apply();
+  }
+
+  apply();
+  requestAnimationFrame(function () { fillTable(); });
+})();
+</script>

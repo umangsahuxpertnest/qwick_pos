@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>		
+		<record id="view_pos_shortcut_screen_list" model="ir.ui.view">
+			<field name="name">pos.shortcut.screen.list.view</field>
+			<field name="model">pos.shortcut.screen</field>
+			<field name="arch" type="xml">
+				<list string="Shortcut Screen">
+					<field name="shortcut_screen_type" />
+					<field name="shortcut_screen_value_id" />
+					<field name="key_string"/>			
+				</list>
+			</field>
+		</record>
+
+		<record id="view_pos_shortcut_screen_from" model="ir.ui.view">
+			<field name="name">pos.shortcut.screen.form.view</field>
+			<field name="model">pos.shortcut.screen</field>
+			<field name="arch" type="xml">
+				<form string="Shortcut Screen" duplicate="0">
+					<sheet>   
+						<group>
+							<group>
+								<field name="shortcut_screen_type"/>
+							</group>
+						</group>
+						<group>
+							<group>
+								<field name="screen_value_ids" widget="many2many_tags" options="{'no_create': True}" invisible="1"/>
+								<field name="shortcut_screen_value_id" options="{'no_create': True}" domain="[('id', 'in', screen_value_ids)]"/>
+							</group>
+							<group>
+								<field name="key_string" readonly='1' force_save='1'/>
+							</group>
+						</group>										
+					</sheet>
+				</form>
+			</field>
+		</record>
+
+		<record id="view_shortcut_value_list" model="ir.ui.view">
+			<field name="name">shortcut.value.list.view</field>
+			<field name="model">shortcut.value</field>
+			<field name="arch" type="xml">
+				<list string="Shortcut Value" create="false">
+					<field name="name"/>
+				</list>
+			</field>
+		</record>
+
+		<record id="view_shortcut_value_form" model="ir.ui.view">
+			<field name="name">shortcut.value.form.view</field>
+			<field name="model">shortcut.value</field>
+			<field name="arch" type="xml">
+				<form string="Shortcut Value" create="false" edit="false">
+					<sheet>   
+						<group>
+							<group>
+								<field name="name"/>
+							</group>
+						</group>											
+					</sheet>
+				</form>
+			</field>
+		</record>
+
+		<record id="view_payment_method_shortcut_screen_list" model="ir.ui.view">
+			<field name="name">pos.payment.method.shortcut.screen.list.view</field>
+			<field name="model">pos.payment.method.shortcut.screen</field>
+			<field name="arch" type="xml">
+				<list string="Shortcut Screen Payment Method">
+					<field name="payment_method_id"/>
+					<field name="payment_shortcut_screen_type"/>
+					<field name="key_string"/>
+				</list>
+			</field>
+		</record>
+
+		<record id="view_payment_method_shortcut_screen_form" model="ir.ui.view">
+			<field name="name">pos.payment.method.shortcut.screen.form.view</field>
+			<field name="model">pos.payment.method.shortcut.screen</field>
+			<field name="arch" type="xml">
+				<form string="Shortcut Screen" duplicate="0">
+					<sheet>   
+						<group>
+							<group>
+								<field name="payment_shortcut_screen_type"/>
+							</group>
+						</group>
+						<group>
+							<group>
+								<field name="payment_method_id" />
+							</group>
+							<group>
+								<field name="key_string" readonly='1' force_save='1'/>
+							</group>
+						</group>
+											
+					</sheet>
+				</form>
+			</field>
+		</record>
+
+		<record id="menu_shortcut_screen_action" model="ir.actions.act_window">
+			<field name="name">Shortcut Screen</field>
+			<field name="type">ir.actions.act_window</field>
+			<field name="res_model">pos.shortcut.screen</field>
+			<field name="view_mode">list,form</field>                   
+		</record>
+
+		<record id="menu_shortcut_value_action" model="ir.actions.act_window">
+			<field name="name">Shortcut Value</field>
+			<field name="type">ir.actions.act_window</field>
+			<field name="res_model">shortcut.value</field>
+			<field name="view_mode">list,form</field>                   
+		</record>
+
+		<record id="payment_method_shortcut_screen_action" model="ir.actions.act_window">
+			<field name="name">Shortcut Screen Payment Method</field>
+			<field name="type">ir.actions.act_window</field>
+			<field name="res_model">pos.payment.method.shortcut.screen</field>
+			<field name="view_mode">list,form</field>                   
+		</record>
+		
+		<menuitem id="pos_menu_shortcut_configuration"
+			name="Shortcut Access"
+			parent="point_of_sale.menu_point_config_product"
+			sequence="13"/>
+
+		<menuitem id="menu_shortcut_screen" 
+			name="Shortcut Screen"
+			action="menu_shortcut_screen_action"
+			parent="pos_menu_shortcut_configuration"
+			sequence="3"/>
+
+		<menuitem id="menu_shortcut_value" 
+			name="Shortcut Value"
+			action="menu_shortcut_value_action"
+			parent="pos_menu_shortcut_configuration"
+			sequence="1"/>
+
+		<menuitem id="menu_payment_method_shortcut_screen"
+			name="Shortcut Screen Payment Method"
+			action="payment_method_shortcut_screen_action"
+			parent="pos_menu_shortcut_configuration"
+			sequence="4"/>
+	</data>
+</odoo>

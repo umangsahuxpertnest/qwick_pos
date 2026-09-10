@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_price_update_history_search" model="ir.ui.view">
+        <field name='name'>sale.price.update.history.search</field>
+        <field name='model'>product.sale.price.history</field>
+        <field name='arch' type='xml'>
+            <search string="Sales Price History">
+                <field name="product_id"/>
+                <field name="user_id"/>
+                <field name="date"/>
+                <filter name="group_by_product" string="Product" context="{'group_by':'product_id'}"/>
+                <filter name="group_by_user" string="Updated By" context="{'group_by':'user_id'}"/>
+                <filter name="group_by_date" string="Date" context="{'group_by':'date'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="sale_price_update_history_tree" model="ir.ui.view">
+        <field name="name">sale.price.update.history.tree</field>
+        <field name="model">product.sale.price.history</field>
+        <field name="arch" type="xml">
+            <list string="Sales Price History" create="false" edit="false">
+                <field name="product_id"/>
+                <field name="user_id"/>
+                <field name="date"/>
+                <field name="variant_old_price"/>
+                <field name="variant_new_price"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_product_sale_price_update_history" model="ir.actions.act_window">
+        <field name="name">Sales Price History</field>
+        <field name="res_model">product.sale.price.history</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="sale_price_update_history_search"/>
+        <field name="view_id" ref="sale_price_update_history_tree"/>
+    </record>
+
+    <menuitem
+        id="account_sale_order_tag_menu"
+        name="Sales Price History"
+        sequence="50"
+        parent="sale.product_menu_catalog"
+        groups="pw_sale_price_update_history.group_show_sale_price_update"
+        action="action_product_sale_price_update_history"/>
+    
+</odoo>

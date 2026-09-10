@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_purchase_quick_product_wizard_normal_user,purchase.quick.product.wizard normal user,model_purchase_quick_product_wizard,pos_normal_user.group_pos_normal_user,1,1,1,1
+access_purchase_quick_product_wizard_system,purchase.quick.product.wizard system,model_purchase_quick_product_wizard,base.group_system,1,1,1,1

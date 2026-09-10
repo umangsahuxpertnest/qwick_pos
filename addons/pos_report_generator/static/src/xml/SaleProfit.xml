@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="SaleProfit">
+        <div>
+            <center>
+                <h1 style="margin:10px;">Sales Profit Report</h1>
+            </center>
+        </div>
+        <!-- <div class="container mt-4" style="overflow:auto; max-height: 900px;"> -->
+        <div class="container mt-4" style="overflow:auto; max-height: -webkit-fill-available;">
+            <div class="search-filters row mb-3 p-3 border rounded bg-light">
+                <div class="col-md-2">
+                    <label for="date1" class="form-label">Date 1:</label>
+                    <input id="date1" type="date" class="form-control" t-att-name="'date1'"
+                        t-on-change="updateDate" t-model="state.date1" />
+                </div>
+                <div class="col-md-2">
+                    <label for="date2" class="form-label">Date 2:</label>
+                    <input id="date2" type="date" class="form-control" t-att-name="'date2'"
+                        t-on-change="updateDate" t-model="state.date2" />
+                </div>
+                <div class="col-md-2">
+                    <label for="categories" class="form-label">Category:</label>
+                    <select id="categories" class="form-select multipleselect" t-on-change="updateCategories"
+                        this.refs="categories" multiple="multiple">
+                        <t t-if="state.categories.length">
+                            <t t-foreach="state.categories" t-as="category" t-key="category.id">
+                                <option t-att-value="category.id">
+                                    <t t-esc="category.name" />
+                                </option>
+                            </t>
+                        </t>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="subcategories" class="form-label">Department:</label>
+                    <select id="subcategories" class="form-select multipleselect" t-on-change="updateSubCategories"
+                        this.refs="subcategories" multiple="multiple">
+                        <t t-if="state.subcategories.length">
+                            <t t-foreach="state.subcategories" t-as="scategory" t-key="scategory.id">
+                                <option t-att-value="scategory.id">
+                                    <t t-esc="scategory.name" />
+                                </option>
+                            </t>
+                        </t>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="subsubcategories" class="form-label">Sub-Department:</label>
+                    <select id="subsubcategories" class="form-select multipleselect"
+                        t-on-change="updateSubSubCategories" this.refs="subsubcategories"
+                        multiple="multiple">
+                        <t t-if="state.subsubcategories.length">
+                            <t t-foreach="state.subsubcategories" t-as="subscategory"
+                                t-key="subscategory.id">
+                                <option t-att-value="subscategory.id">
+                                    <t t-esc="subscategory.name" />
+                                </option>
+                            </t>
+                        </t>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="vendors" class="form-label">Vendors:</label>
+                    <select id="vendors" class="form-select multipleselect" t-on-change="updateVendors"
+                        this.refs="vendors" multiple="multiple">
+                        <t t-if="state.vendors.length">
+                            <t t-foreach="state.vendors" t-as="vendor" t-key="vendor.id">
+                                <option t-att-value="vendor.id">
+                                    <t t-esc="vendor.complete_name" />
+                                </option>
+                            </t>
+                        </t>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="groupBy" class="form-label">Group By:</label>
+                    <select id="groupBy" class="form-select" t-on-change="updateGroupBy">
+                        <option value="product">Product</option>
+                        <option value="category">Category</option>
+                        <option value="subcategory">Subcategory</option>
+                    </select>
+                </div>
+                <div class="col-md-12 mt-3">
+                    <button class="btn btn-primary w-100" t-on-click="filterData">Search</button>
+                </div>
+                <div class="col-md-12 mt-3">
+                    <button type="button" class="btn btn-primary" id="pdf" t-on-click="print_pdf"
+                        style="top: 0px; height: 42px; color: white; background-color: #7c7bad; border-color: #7c7bad; width: 127px;">
+                        Print (PDF)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+            <div id="columnlist"></div>
+
+            <div class="table_main_view" id="maintable" style="overflow:auto; max-height: 600px;width:100%">
+                <table id="dt-report" class="table table-striped" width="100%">
+                    <thead class="table_pos_head" style="color:#212529;backgroound-color:#F2F2F2;width:100%">
+                        <tr>
+                            <!-- <th>Department</th>
+                            <th>Subdepartment</th> -->
+                            <th>Name</th>
+                            <th>Sale 1</th>
+                            <th>Cost 1</th>
+                            <th>MU 1</th>
+                            <th>Sale 2</th>
+                            <th>Cost 2</th>
+                            <th>MU 2</th>
+                            <th>% Sales Change</th>
+                            <th>% Cost Change</th>
+                            <th>% MU Change</th>
+                        </tr>
+                    </thead>
+                    <!-- <tfoot>
+                        <tr>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"><strong>Total</strong></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                            <td style="text-align:right"></td>
+                        </tr>
+                    </tfoot> -->
+                    <tbody>
+                        <t t-if="state.report_lines.length">
+                            <t t-foreach="state.report_lines" t-as="line" t-key="line_index">
+                                <tr>
+                                    <!-- <td>
+                                        <t t-esc="line.department" />
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.sub_department" />
+                                    </td> -->
+                                    <td>
+                                        <t t-esc="line.grp_by" />
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.sale_1" />
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.cost_1" />
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.mu_1" />
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.sale_2" />
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.cost_2" />
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.mu_2" />
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.sales_change" />
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.cost_change" />
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.mu_change" />
+                                    </td>
+                                </tr>
+                            </t>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+    </t>
+</templates>

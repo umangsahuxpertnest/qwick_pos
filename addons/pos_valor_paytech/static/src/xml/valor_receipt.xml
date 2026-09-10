@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!--
+        Print Valor card-payment details on the customer receipt.
+
+        The Valor PaymentInterface tags each card line's `ticket` with the
+        "__VALOR_CARD__" sentinel (see valor_payment.js). Here we render those
+        lines as an uppercase EMV-style block, matching the look of the PAX
+        receipt block. Non-Valor lines (cash, PAX, ...) are skipped, so this
+        never collides with the pos_pax receipt template.
+    -->
+    <t t-name="pos_valor_paytech.ValorReceiptCard"
+       t-inherit="point_of_sale.OrderReceipt"
+       t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('after-footer')]" position="before">
+            <t t-foreach="props.data.paymentlines" t-as="line" t-key="line_index">
+                <t t-if="line.ticket and line.ticket.startsWith and line.ticket.startsWith('__VALOR_CARD__')">
+                    <div class="text-start pos-valor-card-receipt"
+                         style="white-space: pre-line; text-transform: uppercase;">
+                        <t t-esc="line.ticket.replace('__VALOR_CARD__', '').trim()"/>
+                    </div>
+                </t>
+            </t>
+        </xpath>
+    </t>
+
+</templates>

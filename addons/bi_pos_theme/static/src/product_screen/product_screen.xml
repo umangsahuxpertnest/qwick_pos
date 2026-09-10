@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="POSTheme" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[@t-if='searchWord']" position="before">
+            <div class="control-buttons custom-scroll gap-2 overflow-y-auto px-2 pt-0 pb-2 h-100">
+                <ControlButtons showRemainingButtons="true"/>
+            </div>
+        </xpath>
+<!--         <xpath expr="//div[contains(@t-attf-class, 'product-list')]" position="attributes">-->
+<!--            <attribute name="t-attf-class">-->
+<!--                product-list {{this.pos.productListViewMode}} overflow-y-auto px-2 pt-0 pb-2 h-50-->
+<!--            </attribute>-->
+<!--        </xpath>-->
+
+<!--        <xpath expr="//div[contains(@t-attf-class, 'product-list')]" position="replace">-->
+<!--            <div t-elif="productsToDisplay.length != 0 and pos.session._has_available_products" t-attf-class="product-list {{this.pos.productListViewMode}}} overflow-y-auto px-2 pt-0 pb-2 h-50 {{ props.isSearchActive ? 'hide' : '' }}">-->
+<!--                <ProductCard-->
+<!--                    t-foreach="productsToDisplay" t-as="product" t-key="product.id"-->
+<!--                    productId="product.id"-->
+<!--                    product="product"-->
+<!--                    class="pos.productViewMode"-->
+<!--                    name="getProductName(product)"-->
+<!--                    color="product.pos_categ_ids?.at(-1)?.color"-->
+<!--                    price="this.getProductPrice(product)"-->
+<!--                    imageUrl="pos.config.show_product_images and this.getProductImage(product)"-->
+<!--                    onClick.bind="() => this.addProductToOrder(product)"-->
+<!--                    productInfo="true"-->
+<!--                    productCartQty="this.state.quantityByProductTmplId[product.raw.product_tmpl_id]"-->
+<!--                    onProductInfoClick.bind="() => this.onProductInfoClick(product)" />-->
+<!--            </div>-->
+<!--        </xpath>-->
+    </t>
+
+    <!-- Contextual keypad.
+         The row that already carries Customer / Note / Actions becomes the
+         cart toolbar: the Qty / % / Price mode keys and a keypad toggle join
+         it on the right, so one 40px strip does the job two rows used to. The
+         digit grid below it is hidden while collapsed (see qwikpos_theme.scss)
+         and every numpad function stays exactly where it was. -->
+    <t t-name="bi_pos_theme.ProductScreenKeypad" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('pads')]" position="attributes">
+            <attribute name="t-attf-class">qp-pads {{ qpKeypad.open ? 'qp-keypad-open' : 'qp-keypad-collapsed' }}</attribute>
+        </xpath>
+
+        <!-- The row carries `t-attf-class`, not `class`, and hasclass() only
+             looks at the static attribute - match the dynamic one instead. -->
+        <xpath expr="//div[hasclass('pads')]/div[contains(@t-attf-class, 'control-buttons')]" position="inside">
+            <div t-if="!currentOrder?.is_empty() and pos.get_order()?.uiState.selected_orderline_uuid"
+                 t-attf-class="qp-keypad-dock d-flex align-items-center {{ qpKeypad.open ? 'qp-open' : 'qp-collapsed' }}">
+                <span class="qp-dock-sep" role="presentation"/>
+                <div class="qp-dock-modes d-flex" role="group" aria-label="Numeric edit mode">
+                    <button t-foreach="qpModeButtons" t-as="mode" t-key="mode.value"
+                            t-attf-class="qp-mode-btn {{ pos.numpadMode === mode.value ? 'active' : '' }}"
+                            t-att-disabled="mode.disabled"
+                            t-att-aria-pressed="pos.numpadMode === mode.value"
+                            t-on-click="() => this.qpSelectMode(mode.value)">
+                        <t t-esc="mode.text"/>
+                    </button>
+                </div>
+                <button class="qp-dock-toggle"
+                        t-on-click="() => this.qpToggleKeypad()"
+                        t-att-aria-expanded="qpKeypad.open"
+                        t-attf-title="{{ qpKeypad.open ? 'Hide the number keypad' : 'Show the number keypad' }}">
+                    <i t-attf-class="fa {{ qpKeypad.open ? 'fa-chevron-down' : 'fa-chevron-up' }}" role="img"/>
+                    <span class="qp-dock-toggle-text">Keypad</span>
+                </button>
+            </div>
+        </xpath>
+    </t>
+
+    <!-- <t t-name="point_of_sale.Navbar"> -->
+    <t t-name="CustomNavBar" t-inherit="point_of_sale.Navbar" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[contains(@class, 'pos-centerheader')]/img" position="replace">
+            <!-- <div t-if="!ui.isSmall" class="pos-centerheader d-flex justify-content-center overflow-hidden"> -->
+                <img class="pos-logo mw-100" height="42" src="/hn_utility/static/img/qwik.ico" alt="Qwik Logo"/>
+            <!-- </div> -->
+        </xpath>
+    </t>
+
+   <t t-name="bi_pos_theme.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+    <xpath expr="//t[@t-if='props.showRemainingButtons']/div/OrderlineNoteButton" position="after">
+<!--                  <button t-if="this.pos.cashier._role != 'minimal'" t-att-class="buttonClass" t-on-click="() => this.onClickQuotation()">-->
+
+        <button t-on-click="() => this.onClickProductList()" t-att-class="buttonClass">
+            Product List
+        </button>
+    </xpath>
+</t>
+
+</templates>

@@ -1,0 +1,18 @@
+[
+  {
+    "config_id": 2,
+    "original_name": "Product List ",
+    "updated_name": "Product List",
+    "color_name": "#6c757d",
+    "sequence": 1,
+    "hide_button": false
+  },
+  {
+    "config_id": 4,
+    "original_name": "Product List ",
+    "updated_name": "Product List",
+    "color_name": "#6c757d",
+    "sequence": 0,
+    "hide_button": false
+  }
+]

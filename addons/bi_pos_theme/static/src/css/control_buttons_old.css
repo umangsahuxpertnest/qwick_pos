@@ -1,0 +1,118 @@
+/* OLD CSS */
+/* BLUE COLOR 2196F3 */
+/* .control-buttons-modal > button {
+    background: #87CEFA !important;
+    font-size: 14px !important;
+}
+.control-buttons-modal {
+    grid-template-columns: repeat(8, 1fr) !important;
+    margin-top: 48px !important;
+} */
+
+/* NEW RESPONSIVE CSS */
+/* .custom-btns > input[type="button"] { */
+/* .control-buttons-modal > input[type="button"] {
+    background-color: #71649e !important;
+} */
+/* BLUE COLOR 2196F3 */
+
+
+/* BUTTONS FOR PC ODL LAYPOUT */
+.control-buttons-modal > button {
+    background:  #28C397 !important;
+    font-size: 16px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    min-height: 100px !important;
+}
+
+  
+.control-buttons-modal {
+    grid-template-columns: repeat(8, 1fr) !important;
+    margin-top: 48px !important;
+}
+
+/* Mobile Styles */
+@media (max-width: 351px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(1, 1fr) !important;
+        margin-top: 15px !important;
+    }
+}
+
+@media (min-width: 352px) and (max-width: 480px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(2, 1fr) !important;
+        margin-top: 15px !important;
+    }
+}
+
+/* Tablet Styles */
+@media (min-width: 481px) and (max-width: 582px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(3, 1fr) !important;
+        margin-top: 28px !important;
+    }
+}
+
+/* Tablet big Styles */
+@media (min-width: 583px) and (max-width: 765px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(4, 1fr) !important;
+        margin-top: 28px !important;
+    }
+}
+
+
+/* iPad Mini and iPad Air Styles */
+@media (min-width: 768px) and (max-width: 831px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(5, 1fr) !important;
+        margin-top: 32px !important;
+    }
+
+    .control-buttons-modal > button {
+        font-size: 18px !important; /* Slightly larger font for better readability */
+    }
+}
+
+@media (min-width: 832px) and (max-width: 991px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(5, 1fr) !important;
+        margin-top: 32px !important;
+    }
+
+    .control-buttons-modal > button {
+        font-size: 18px !important; /* Slightly larger font for better readability */
+    }
+}
+
+/* Surface Styles */
+@media (min-width: 992px) and (max-width: 1023px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(4, 1fr) !important;
+        margin-top: 32px !important;
+    }
+
+    .control-buttons-modal > button {
+        font-size: 18px !important; /* Slightly larger font for better readability */
+    }
+}
+
+
+/* Desktop Styles */
+@media (min-width: 1024px) and (max-width: 1399px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(4, 1fr) !important;
+        margin-top: 38px !important;
+    }
+}
+
+/* Desktop Styles */
+@media (min-width: 1400px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(8, 1fr) !important;
+        margin-top: 48px !important;
+    }
+}
+/* BUTTONS FOR PC ODL LAYPOUT END */

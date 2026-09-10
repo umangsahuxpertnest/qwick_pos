@@ -1,0 +1,7 @@
+.dataTables_wrapper .dt-buttons {
+    float: left; /* Export buttons on the left */
+    margin-right: 20px; /* Add space between buttons and pagination */
+}
+.dataTables_wrapper .dataTables_paginate {
+    float: right; /* Pagination on the right */
+}

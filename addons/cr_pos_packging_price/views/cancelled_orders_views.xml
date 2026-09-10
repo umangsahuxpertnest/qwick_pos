@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_order_line_tree_cancel" model="ir.ui.view">
+        <field name="name">pos.order.line.list.cancel</field>
+        <field name="model">pos.order.line</field>
+        <field name="arch" type="xml">
+            <list string="Canceled POS Order Liness" create="false" edit="false">
+                <field name="order_id"/>
+                <field name="session_id" string="Session"/>
+                <field name="product_id"/>
+                <field name="qty"/>
+                <field name="price_unit"/>
+                <field name="discount"/>
+                <field name="price_subtotal"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_pos_order_line_cancel" model="ir.actions.act_window">
+        <field name="name">Canceled Order Lines</field>
+        <field name="res_model">pos.order.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_pos_order_line_tree_cancel"/>
+        <field name="domain">[('order_id.state', '=', 'cancel')]</field>
+    </record>
+
+    <!-- <menuitem id="menu_pos_order_line_cancel"
+              name="Canceled Order Lines"
+              parent="point_of_sale.menu_point_root"
+              action="action_pos_order_line_cancel"/> -->
+
+    
+   
+    <menuitem
+        id="menu_pos_order_line_cancel"
+        name="Void Sales"
+        action="action_pos_order_line_cancel"
+        parent="point_of_sale.menu_point_rep"
+        sequence="11"/>
+
+</odoo>

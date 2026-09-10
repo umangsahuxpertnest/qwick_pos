@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="0">
+        <!--
+            Raise "Product Price" precision to 4 digits so package unit prices
+            like 17/12 = 1.4167 don't lose their fractional cents.
+            With 2-digit precision they were rounded to 1.42 and multiplying
+            back by 12 produced 17.04 instead of the configured 17.00.
+        -->
+        <record id="product.decimal_price" model="decimal.precision">
+            <field name="digits">4</field>
+        </record>
+    </data>
+</odoo>

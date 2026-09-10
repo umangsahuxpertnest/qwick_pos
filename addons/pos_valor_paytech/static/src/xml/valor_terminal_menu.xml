@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Add the "Valor Terminal" button to the Product screen control buttons.
+         Shows in both the inline toolbar and the "Actions" popup. -->
+    <t t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//button[@t-on-click='() =&gt; this.clickRefund()']" position="after">
+            <button class="valor-terminal-button"
+                    t-att-class="buttonClass"
+                    t-on-click="() => this.clickValorTerminal()">
+                <i class="fa fa-credit-card me-1" role="img"
+                   aria-label="Valor Terminal" title="Valor Terminal"/>
+                Valor Terminal
+            </button>
+        </xpath>
+    </t>
+
+    <!-- The Valor Terminal menu dialog. -->
+    <t t-name="pos_valor_paytech.ValorTerminalMenu">
+        <Dialog title="'Valor Terminal'" bodyClass="'valor-menu-body'">
+            <div class="valor-menu">
+
+                <div t-if="props.terminals.length > 1" class="valor-terminal-select mb-3">
+                    <label class="me-2 fw-bold">Terminal:</label>
+                    <select class="form-select d-inline-block w-auto" t-model="state.terminalId">
+                        <t t-foreach="props.terminals" t-as="term" t-key="term.id">
+                            <option t-att-value="term.id">
+                                <t t-esc="term.name"/>
+                                <t t-if="term.epi"> (<t t-esc="term.epi"/>)</t>
+                            </option>
+                        </t>
+                    </select>
+                </div>
+
+                <!-- Busy / in-flight -->
+                <div t-if="state.busy" class="valor-busy text-center p-4">
+                    <div class="fs-4 mb-2">
+                        <i class="fa fa-spinner fa-spin me-2"/>
+                        <t t-esc="state.statusText"/>
+                    </div>
+                    <button class="btn btn-warning" t-on-click="() => this.cancelInflight()">
+                        <i class="fa fa-times me-1"/> Cancel
+                    </button>
+                </div>
+
+                <!-- Result panel -->
+                <div t-elif="state.result" class="valor-result p-3">
+                    <div class="fs-5 mb-2"
+                         t-att-class="state.result.ok ? 'text-success' : 'text-danger'">
+                        <i class="me-2"
+                           t-att-class="state.result.ok ? 'fa fa-check-circle' : 'fa fa-exclamation-circle'"/>
+                        <strong t-esc="state.result.title"/>
+                    </div>
+                    <ul class="valor-result-lines">
+                        <t t-foreach="state.result.lines" t-as="line" t-key="line_index">
+                            <li t-esc="line"/>
+                        </t>
+                    </ul>
+                    <button class="btn btn-primary mt-2" t-on-click="() => this.clearResult()">
+                        <i class="fa fa-arrow-left me-1"/> Back to menu
+                    </button>
+                </div>
+
+                <!-- Menu -->
+                <div t-else="" class="valor-menu-groups">
+                    <t t-foreach="groups" t-as="group" t-key="group.title">
+                        <div class="valor-group mb-2">
+                            <div class="valor-group-title fw-bold text-muted mb-1"
+                                 t-esc="group.title"/>
+                            <div class="d-flex flex-wrap gap-2">
+                                <t t-foreach="group.items" t-as="item" t-key="item.op">
+                                    <button class="btn btn-light border valor-op-btn"
+                                            t-on-click="() => this.runOp(item)">
+                                        <i t-att-class="'fa ' + item.icon + ' me-1'"/>
+                                        <t t-esc="item.label"/>
+                                    </button>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
+            </div>
+        </Dialog>
+    </t>
+
+</templates>

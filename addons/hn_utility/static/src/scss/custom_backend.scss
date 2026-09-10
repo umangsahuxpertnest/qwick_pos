@@ -1,0 +1,318 @@
+// Qwik POS greens. Two roles, deliberately different values:
+//
+// $o-header is the brand green of the top navbar - a large block of colour
+// that reads as the brand, chosen by the client.
+//
+// $o-primary is everything that has to be *read*: link text, button labels,
+// stat icons, focus rings. It is the same hue deepened to 4.9:1 against white
+// (and against white text on top of it), because neither $o-header nor the
+// logo mint clears 2.3:1 and small text on them turns to mush. These match
+// the tokens in the Product Master, Reports, Receipts, Purchase and POS pages.
+$o-header: #5FC09A; // navbar / brand surface
+$o-header-hover: #4DB588; // navbar hover
+$o-primary: #08805F; // readable primary - text, buttons, icons
+$o-secondary: #067050; // readable primary, one step darker
+$o-color-1: #08805F;
+$o-brand: #28C397; // logo mint - fills and accents only, never text
+
+.o_main_navbar .o_menu_sections .o_nav_entry, .o_main_navbar .o_menu_sections .dropdown-toggle {
+    background: $o-header !important;
+}
+
+.o_main_navbar .o_menu_sections .o_nav_entry:hover, .o_main_navbar .o_menu_sections .dropdown-toggle:hover {
+    background: $o-header-hover !important;
+}
+
+
+.o-form-buttonbox .oe_stat_button .o_button_icon {
+    color: $o-primary !important;
+}
+
+
+// Optionally, redefine styles that depend on $o-primary
+.btn-primary {
+    background-color: $o-primary !important;
+    border-color: $o-primary !important;
+}
+
+.o-mail-Chatter-sendMessage .btn-primary {
+	background-color: #dee2e6 !important;
+}
+
+.o_main_navbar {
+    background: $o-header !important;
+    border-bottom: $o-header !important;
+}
+
+.text-primary {
+    color: $o-primary !important;
+}
+
+.bg-primary {
+    background-color: $o-primary !important;
+}
+
+// .btn-outline-primary {
+//     --btn-color: #71639e;
+//     --btn-border-color: #71639e;
+//     --btn-hover-color: #FFFFFF;
+//     --btn-hover-bg: #71639e;
+//     --btn-hover-border-color: #71639e;
+//     --btn-focus-shadow-rgb: 113, 99, 158;
+//     --btn-active-color: #FFFFFF;
+//     --btn-active-bg: #71639e;
+//     --btn-active-border-color: #71639e;
+//     --btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+//     --btn-disabled-color: #71639e;
+//     --btn-disabled-bg: transparent;
+//     --btn-disabled-border-color: #71639e;
+//     --gradient: none;
+// }
+
+// BACKUP MAIN CSS CHANGE PRIMARY TO DEFAULT PRIMARY COLOR
+// .btn-outline-primary {
+//     --btn-color: $o-primary !important;
+//     --btn-border-color: $o-primary !important;
+//     --btn-hover-color: #FFFFFF;
+//     --btn-hover-bg: $o-primary !important;
+//     --btn-hover-border-color: $o-primary !important;
+//     --btn-focus-shadow-rgb: 113, 99, 158;
+//     --btn-active-color: #FFFFFF;
+//     --btn-active-bg: $o-primary !important;
+//     --btn-active-border-color: $o-primary !important;
+//     --btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+//     --btn-disabled-color: $o-primary !important;
+//     --btn-disabled-bg: transparent;
+//     --btn-disabled-border-color: $o-primary !important;
+//     --gradient: none;
+// }
+
+.btn-outline-primary {
+    color: $o-secondary !important;
+    border-color: $o-secondary !important;
+    background-color: transparent !important;
+}
+
+.btn-link {
+    color: $o-secondary !important;
+}
+
+// .btn {
+//     color: $o-secondary !important;
+//     border-color: $o-secondary !important;
+//     background-color: transparent !important;
+// }
+
+// BACKUP MAIN CSS
+// .btn {
+//     --btn-padding-x: 0.625rem;
+//     --btn-padding-y: 0.3125rem;
+//     --btn-font-family: ;
+//     --btn-font-size: 0.875rem;
+//     --btn-font-weight: 500;
+//     --btn-line-height: 1.5;
+//     --btn-color: var(--body-color);
+//     --btn-bg: transparent;
+//     --btn-border-width: var(--border-width);
+//     --btn-border-color: transparent;
+//     --btn-border-radius: var(--border-radius);
+//     --btn-hover-border-color: transparent;
+//     --btn-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 1px rgba(0, 0, 0, 0.075);
+//     --btn-disabled-opacity: 0.5;
+//     --btn-focus-box-shadow: 0 0 0 0.25rem rgba(var(--btn-focus-shadow-rgb), .5);
+//     display: inline-block;
+//     padding: var(--btn-padding-y) var(--btn-padding-x);
+//     font-family: var(--btn-font-family);
+//     font-size: var(--btn-font-size);
+//     font-weight: var(--btn-font-weight);
+//     line-height: var(--btn-line-height);
+//     color: var(--btn-color);
+//     text-align: center;
+//     vertical-align: middle;
+//     cursor: pointer;
+//     user-select: none;
+//     border: var(--btn-border-width) solid var(--btn-border-color);
+//     border-radius: var(--btn-border-radius);
+//     background-color: var(--btn-bg);
+//     transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+// }
+
+// The `.background` / `.module-icon` / `.apps-container` overrides that used to
+// live here painted the old main-menu markup (a purple conic gradient behind a
+// flat grid of icon tiles). That screen was replaced by the Qwik POS home in
+// main_menu/static/src/components/main_menu/, which is self-contained under
+// `.o_qm_app` and brings its own palette, so the overrides are gone rather
+// than left here to fight it.
+
+.text-bg-primary {
+    background-color: $o-secondary !important;
+ }
+
+a {
+    color: $o-secondary !important;
+}
+
+.o_main_navbar .o_menu_toggle {
+    color: white !important;
+}
+
+a.btn-primary {
+    color:white !important;
+}
+
+.o_field_widget.o_field_many2many_tags .badge a {
+    color: rgba(60, 60, 60, var(--text-opacity, 1));
+}
+
+.o_main_navbar .o_menu_sections .o_nav_entry, .o_main_navbar .o_menu_sections .dropdown-toggle a {
+    color: white !important;
+}
+
+.o_data_cell .o_field_widget .o_input:focus {
+    border-bottom: none !important;
+}
+
+
+// .o_list_renderer .o_data_row.o_selected_row > .o_data_cell.o_required_modifier:not(.o_readonly_modifier) {
+//     border-bottom: 1px solid $o-primary !important;
+// }
+
+.o_data_cell .o_field_cell:has(input) {
+    border-bottom: 1px solid $o-primary !important;
+}
+
+.o_field_widget .o_input:focus {
+    border-bottom: 1px solid $o-secondary !important;
+}
+
+// .o_form_view .o_input:focus {
+//     border-bottom: 1px solid $o-secondary !important;
+// }
+
+
+// .o_field_tags .o_input:focus {
+//     border-bottom: 1px solid $o-secondary !important;
+// }
+
+.o_field_tags .o-autocomplete--input:focus {
+    border-bottom: transparent !important;
+}
+
+.o_main_navbar .o_menu_brand, .o_main_navbar .o_navbar_breadcrumbs, .o_main_navbar .o_navbar_breadcrumbs .btn {
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.o_required_modifier {
+    --o-input-border-color: $o-primary !important;
+    --o-caret-color: $o-primary !important;
+}
+
+.form-check-input:checked {
+    background-color: $o-primary !important;
+    border-color: $o-primary !important;
+}
+
+
+.oe_login_buttons {
+    background-color: $o-primary !important;
+}
+
+// o_user_menu_mobile
+
+// RESPONSIVE CSS START
+
+
+/* Mobile Styles */
+@media (max-width: 351px) {
+    .o_user_menu_mobile .text-body  { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .o-dropdown-item { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .form-check-label { 
+        font-size: 14px !important;
+    }
+}
+
+@media (min-width: 352px) and (max-width: 480px) {
+    .o_user_menu_mobile .text-body  { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .o-dropdown-item { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .form-check-label { 
+        font-size: 14px !important;
+    }
+}
+
+/* Tablet Styles */
+@media (min-width: 481px) and (max-width: 582px) {
+    .o_user_menu_mobile .text-body  { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .o-dropdown-item { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .form-check-label { 
+        font-size: 14px !important;
+    }
+}
+
+/* Tablet big Styles */
+@media (min-width: 583px) and (max-width: 765px) {
+    .o_user_menu_mobile .text-body  { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .o-dropdown-item { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .form-check-label { 
+        font-size: 14px !important;
+    }
+}
+
+
+/* iPad Mini and iPad Air Styles */
+@media (min-width: 768px) and (max-width: 831px) {
+    .o_user_menu_mobile .text-body  { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .o-dropdown-item { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .form-check-label { 
+        font-size: 14px !important;
+    }
+}
+
+@media (min-width: 832px) and (max-width: 991px) {
+    .o_user_menu_mobile .text-body  { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .o-dropdown-item { 
+        font-size: 14px !important;
+    }
+    .o_user_menu_mobile .form-check-label { 
+        font-size: 14px !important;
+    }
+}
+
+/* Surface Styles */
+@media (min-width: 992px) and (max-width: 1023px) {
+ 
+}
+
+
+/* Desktop Styles */
+@media (min-width: 1024px) and (max-width: 1399px) {
+    
+}
+
+/* Desktop Styles */
+@media (min-width: 1400px) {
+   
+}
+
+// RESPONSIVE CSS END

@@ -1,0 +1,274 @@
+/* OLD CSS */
+/* BLUE COLOR 2196F3 */
+/* .control-buttons-modal > button {
+    background: #87CEFA !important;
+    font-size: 14px !important;
+}
+.control-buttons-modal {
+    grid-template-columns: repeat(8, 1fr) !important;
+    margin-top: 48px !important;
+} */
+
+/* NEW RESPONSIVE CSS */
+/* .custom-btns > input[type="button"] { */
+/* .control-buttons-modal > input[type="button"] {
+    background-color: #71649e !important;
+} */
+/* BLUE COLOR 2196F3 */
+.control-buttons-modal > button {
+    background: #28C397 !important;
+    font-size: 16px !important;
+    padding-top: 38px !important;
+    padding-bottom: 28px !important;
+    min-height: 90px !important;
+    /* width: 150px !important; */
+    /* padding: 50px 30px !important; */
+}
+
+.product-list .d-grid {
+    height: 65% !important;
+}
+
+.pos .actionpad .button.pay,
+.pos .actionpad .pay-order-button {
+    height: 46px !important;
+    min-height: 46px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    font-size: 1.05rem !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    letter-spacing: 0.5px !important;
+    position: static !important;
+}
+
+/* ------------------------------------------------------------------
+   Compact + polished POS left-panel layout (numpad + Payment).
+   The numpad and actionpad live inside .leftpane > .pads > .subpads
+   as flex column siblings; force clean stacking so the last numpad
+   row is never hidden behind the Payment button.
+   ------------------------------------------------------------------ */
+
+/* The flex column that contains [Numpad] + [Actionpad].
+   Ensure proper stacking, gap, and that nothing is positioned absolute. */
+.leftpane .subpads {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    position: relative !important;
+}
+
+.leftpane .subpads > * {
+    flex: 0 0 auto !important;
+    position: static !important;
+}
+
+/* Compact numpad — let height be intrinsic so all 4 rows show. */
+.leftpane .numpad,
+.product-screen .numpad {
+    gap: 2px !important;
+    padding: 2px !important;
+    overflow: visible !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+}
+
+/* Numpad keys kept at default Odoo size (no forced height/font shrink). */
+.leftpane .numpad-button,
+.product-screen .numpad-button {
+    transition: background 0.12s ease !important;
+}
+
+.leftpane .numpad-button:hover,
+.product-screen .numpad-button:hover {
+    filter: brightness(0.95) !important;
+}
+
+/* Action pad — under the numpad, never overlapping. */
+.leftpane .actionpad,
+.product-screen .actionpad {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    flex: 0 0 auto !important;
+    position: static !important;
+}
+
+/* The "validation" row holds Payment + (when shown) BackButton side by side. */
+.leftpane .actionpad .validation {
+    display: flex !important;
+    gap: 6px !important;
+    position: static !important;
+}
+
+/* Secondary buttons (Open Cashbox etc.) */
+.leftpane .actionpad .button:not(.pay):not(.pay-order-button),
+.product-screen .actionpad .button:not(.pay):not(.pay-order-button) {
+    min-height: 36px !important;
+    height: 40px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    font-size: 0.95rem !important;
+    border-radius: 6px !important;
+}
+
+/* .numpad-button {
+    margin-top: 0px !important;
+    margin-bottom: 0px !important;
+} */
+
+/* background: #87CEFA !important;
+font-size: 11px !important;
+padding-top: 48px !important;
+min-height: 100px;
+padding-bottom: 48px !important; */
+
+/* UPDATED VERSION */
+/* @media (min-width: 1024px) and (max-width: 1399px) {
+    .control-buttons-modal > button {
+        width: 120px !important;
+        min-height: 75px !important;
+        height: 75px !important;
+        padding-top: 15px !important;
+        padding-bottom: 15px !important;
+        font-size: 10px !important;
+    }
+} */
+
+
+.custom-scroll::-webkit-scrollbar
+{
+	width: 0px !important;
+	background-color: #F5F5F5 !important;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb
+{
+	border-radius: 10px !important;
+	-webkit-box-shadow: inset 0 0 6px rgba(0,0,0,.3) !important;
+	background-color: #555 !important;
+}
+
+  
+.control-buttons-modal {
+    grid-template-columns: repeat(4, 1fr) !important;
+    margin-top: 10px !important;
+}
+
+/* Mobile Styles */
+@media (max-width: 351px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(1, 1fr) !important;
+        margin-top: 10px !important;
+    }
+}
+
+@media (min-width: 352px) and (max-width: 480px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(2, 1fr) !important;
+        margin-top: 10px !important;
+    }
+}
+
+/* Tablet Styles */
+@media (min-width: 481px) and (max-width: 582px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(3, 1fr) !important;
+        margin-top: 10px !important;
+    }
+}
+
+/* Tablet big Styles */
+@media (min-width: 583px) and (max-width: 765px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(4, 1fr) !important;
+        margin-top: 10px !important;
+    }
+}
+
+
+/* iPad Mini and iPad Air Styles */
+@media (min-width: 768px) and (max-width: 831px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(4, 1fr) !important;
+        margin-top: 10px !important;
+    }
+
+    .control-buttons-modal > button {
+        font-size: 18px !important; /* Slightly larger font for better readability */
+    }
+}
+
+@media (min-width: 832px) and (max-width: 991px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(4, 1fr) !important;
+        margin-top: 10px !important;
+    }
+
+    .control-buttons-modal > button {
+        font-size: 18px !important; /* Slightly larger font for better readability */
+    }
+}
+
+/* Surface Styles */
+@media (min-width: 992px) and (max-width: 1023px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(2, 1fr) !important;
+        margin-top: 10px !important;
+    }
+
+    .control-buttons-modal > button {
+        font-size: 18px !important; /* Slightly larger font for better readability */
+    }
+}
+
+
+/* Desktop Styles */
+/* @media (min-width: 1024px) and (max-width: 1399px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(4, 1fr) !important;
+        margin-top: 10px !important;
+    }
+
+    .control-buttons-modal > button {
+        width: 150px !important;
+    }
+    
+} */
+ 
+/* Desktop Styles */
+@media (min-width: 1024px) and (max-width: 1399px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(3, 1fr) !important;
+        margin-top: 10px !important;
+    }
+    .control-buttons-modal > button {
+        width: 120px !important;
+        min-height: 75px !important;
+        height: 100px !important;
+        padding-top: 15px !important;
+        padding-bottom: 15px !important;
+        font-size: 10px !important;
+    }
+}
+
+/* Desktop Styles */
+@media (min-width: 1400px) {
+    .control-buttons-modal {
+        grid-template-columns: repeat(4, 1fr) !important;
+        margin-top: 10px !important;
+    }
+
+    .control-buttons-modal > button {
+        width: 100px !important;
+        min-height: 75px !important;
+        height: 100px !important;
+        padding-top: 15px !important;
+        padding-bottom: 15px !important;
+        font-size: 10px !important;
+    }
+    
+}
+  

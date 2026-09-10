@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<!-- ==================================================================== -->
+<!-- Icons                                                                -->
+<!-- ==================================================================== -->
+<t t-name="pos_reports_dashboard.Icon">
+    <svg class="o_rd_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <t t-if="name === 'chart'">
+            <path d="M3 3v18h18"/><path d="m7 15 3-4 3 2 4-6"/>
+        </t>
+        <t t-elif="name === 'trophy'">
+            <path d="M8 21h8"/><path d="M12 17v4"/>
+            <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/>
+            <path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/>
+        </t>
+        <t t-elif="name === 'calendar'">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>
+            <path d="M8 2v4"/><path d="M16 2v4"/>
+        </t>
+        <t t-elif="name === 'clock'">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+        </t>
+        <t t-elif="name === 'growth'">
+            <path d="M3 17 9 11l4 4 8-8"/><path d="M15 7h6v6"/>
+        </t>
+        <t t-elif="name === 'receipt'">
+            <path d="M5 3v18l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2V3H5Z"/>
+            <path d="M9 8h6"/><path d="M9 12h6"/>
+        </t>
+        <t t-elif="name === 'dollar'">
+            <path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </t>
+        <t t-elif="name === 'box'">
+            <path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>
+        </t>
+        <t t-elif="name === 'refresh'">
+            <path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>
+        </t>
+        <t t-elif="name === 'alert'">
+            <path d="M12 9v4"/><path d="M12 17h.01"/>
+            <path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+        </t>
+    </svg>
+</t>
+
+<!-- ==================================================================== -->
+<!-- Page                                                                 -->
+<!-- ==================================================================== -->
+<t t-name="pos_reports_dashboard.Dashboard">
+    <div class="o_rd_app">
+
+        <t t-if="!state.filters">
+            <div class="o_rd_loading">Loading reports…</div>
+        </t>
+
+        <t t-else="">
+            <!-- Filter bar =============================================== -->
+            <div class="o_rd_topbar">
+                <div class="o_rd_title">
+                    <t t-call="pos_reports_dashboard.Icon">
+                        <t t-set="name" t-value="'chart'"/>
+                    </t>
+                    <span>Reports Dashboard</span>
+                </div>
+
+                <div class="o_rd_presets">
+                    <button t-foreach="presets" t-as="preset" t-key="preset.key"
+                            class="o_rd_chip"
+                            t-att-class="{ active: isActivePreset(preset) }"
+                            t-on-click="() => this.applyPreset(preset)">
+                        <t t-esc="preset.label"/>
+                    </button>
+                </div>
+
+                <div class="o_rd_topright">
+                    <div class="o_rd_field">
+                        <label>Date</label>
+                        <input type="date" t-att-value="state.dateFrom"
+                               t-on-change="(ev) => this.onDateChange('from', ev)"/>
+                        <span class="sep">→</span>
+                        <input type="date" t-att-value="state.dateTo"
+                               t-on-change="(ev) => this.onDateChange('to', ev)"/>
+                    </div>
+
+                    <div class="o_rd_field" t-if="state.filters.configs.length > 1">
+                        <label>Register</label>
+                        <select t-on-change="(ev) => this.onConfigChange(ev)">
+                            <option value="">All registers</option>
+                            <option t-foreach="state.filters.configs" t-as="config"
+                                    t-key="config.id" t-att-value="config.id"
+                                    t-att-selected="state.configId === config.id">
+                                <t t-esc="config.name"/>
+                            </option>
+                        </select>
+                    </div>
+
+                    <button class="o_rd_iconbtn" title="Refresh" t-on-click="() => this.load()">
+                        <t t-call="pos_reports_dashboard.Icon">
+                            <t t-set="name" t-value="'refresh'"/>
+                        </t>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Body ===================================================== -->
+            <div class="o_rd_content" t-att-class="{ o_rd_busy: state.loading }">
+
+                <div class="o_rd_error" t-if="state.error">
+                    <t t-call="pos_reports_dashboard.Icon">
+                        <t t-set="name" t-value="'alert'"/>
+                    </t>
+                    <span t-esc="state.error"/>
+                </div>
+
+                <t t-if="state.data">
+                    <!-- Summary strip =================================== -->
+                    <div class="o_rd_kpis">
+                        <div class="o_rd_kpi">
+                            <div class="lbl">
+                                <t t-call="pos_reports_dashboard.Icon">
+                                    <t t-set="name" t-value="'dollar'"/>
+                                </t>
+                                <span>Gross Sales</span>
+                            </div>
+                            <div class="val num" t-esc="money(state.data.summary.gross)"/>
+                            <div class="sub" t-esc="state.data.meta.range_label"/>
+                        </div>
+                        <div class="o_rd_kpi">
+                            <div class="lbl">
+                                <t t-call="pos_reports_dashboard.Icon">
+                                    <t t-set="name" t-value="'receipt'"/>
+                                </t>
+                                <span>Transactions</span>
+                            </div>
+                            <div class="val num" t-esc="integer(state.data.summary.orders)"/>
+                            <div class="sub">
+                                <t t-esc="state.data.meta.days === 1 ? 'over 1 day' : 'over ' + integer(state.data.meta.days) + ' days'"/>
+                            </div>
+                        </div>
+                        <div class="o_rd_kpi">
+                            <div class="lbl">
+                                <t t-call="pos_reports_dashboard.Icon">
+                                    <t t-set="name" t-value="'chart'"/>
+                                </t>
+                                <span>Average Ticket</span>
+                            </div>
+                            <div class="val num" t-esc="money(state.data.summary.avg_ticket)"/>
+                            <div class="sub">per transaction</div>
+                        </div>
+                        <div class="o_rd_kpi">
+                            <div class="lbl">
+                                <t t-call="pos_reports_dashboard.Icon">
+                                    <t t-set="name" t-value="'box'"/>
+                                </t>
+                                <span>Items Sold</span>
+                            </div>
+                            <div class="val num" t-esc="qty(state.data.summary.items)"/>
+                            <div class="sub">
+                                <t t-esc="integer(state.data.summary.products)"/> distinct products
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="o_rd_grid">
+
+                        <!-- 1. Top Product Sales ======================== -->
+                        <section class="o_rd_card">
+                            <header>
+                                <t t-call="pos_reports_dashboard.Icon">
+                                    <t t-set="name" t-value="'trophy'"/>
+                                </t>
+                                <div class="o_rd_cardtitle">
+                                    <h3>Top Product Sales</h3>
+                                    <span class="scope" t-esc="state.data.meta.range_label"/>
+                                </div>
+                                <div class="o_rd_cardtools">
+                                    <div class="o_rd_toggle">
+                                        <button t-att-class="{ active: state.topSort === 'qty' }"
+                                                t-on-click="() => this.setTopSort('qty')">Quantity</button>
+                                        <button t-att-class="{ active: state.topSort === 'amount' }"
+                                                t-on-click="() => this.setTopSort('amount')">Amount</button>
+                                    </div>
+                                    <select t-on-change="(ev) => this.onTopLimitChange(ev)">
+                                        <option t-foreach="state.filters.top_limits" t-as="limit"
+                                                t-key="limit" t-att-value="limit"
+                                                t-att-selected="state.topLimit === limit">
+                                            Top <t t-esc="limit"/>
+                                        </option>
+                                    </select>
+                                </div>
+                            </header>
+                            <div class="o_rd_tbl_wrap">
+                                <table class="o_rd_tbl">
+                                    <thead>
+                                        <tr>
+                                            <th>Product Name</th>
+                                            <th>SKU</th>
+                                            <th class="r">Quantity</th>
+                                            <th class="r">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="state.data.top_products" t-as="line"
+                                            t-key="line.id" class="click"
+                                            t-on-click="() => this.openProduct(line.id)">
+                                            <td class="strong" t-esc="line.name"/>
+                                            <td class="muted num" t-esc="line.sku || '—'"/>
+                                            <td class="r num" t-esc="qty(line.qty)"/>
+                                            <td class="r num strong" t-esc="money(line.amount)"/>
+                                        </tr>
+                                        <tr t-if="!state.data.top_products.length">
+                                            <td colspan="4" class="o_rd_empty">No products sold in this period.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <!-- 2. Periodic Sales =========================== -->
+                        <section class="o_rd_card">
+                            <header>
+                                <t t-call="pos_reports_dashboard.Icon">
+                                    <t t-set="name" t-value="'calendar'"/>
+                                </t>
+                                <div class="o_rd_cardtitle">
+                                    <h3>Periodic Sales</h3>
+                                    <span class="scope">as of <t t-esc="state.data.meta.today_label"/> · not filtered by the date range</span>
+                                </div>
+                            </header>
+                            <div class="o_rd_tbl_wrap">
+                                <table class="o_rd_tbl">
+                                    <thead>
+                                        <tr>
+                                            <th>Duration Period</th>
+                                            <th class="r">Current Year<span class="yr" t-esc="state.data.meta.current_year"/></th>
+                                            <th class="r">Last Year<span class="yr" t-esc="state.data.meta.last_year"/></th>
+                                            <th class="r">Change</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="state.data.periodic" t-as="row" t-key="row.key">
+                                            <td class="strong" t-att-title="row.current_range" t-esc="row.label"/>
+                                            <td class="r num strong" t-esc="money(row.current)"/>
+                                            <td class="r num muted" t-att-title="row.previous_range"
+                                                t-esc="money(row.previous)"/>
+                                            <td class="r num">
+                                                <span class="o_rd_trend" t-att-class="trendClass(row.change)"
+                                                      t-esc="percent(row.change)"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <!-- 3. Sales by Hours - Running Total =========== -->
+                        <section class="o_rd_card">
+                            <header>
+                                <t t-call="pos_reports_dashboard.Icon">
+                                    <t t-set="name" t-value="'clock'"/>
+                                </t>
+                                <div class="o_rd_cardtitle">
+                                    <h3>Sales by Hours — Running Total</h3>
+                                    <span class="scope" t-esc="state.data.meta.range_label"/>
+                                </div>
+                            </header>
+                            <div class="o_rd_tbl_wrap">
+                                <table class="o_rd_tbl">
+                                    <thead>
+                                        <tr>
+                                            <th>Time Period</th>
+                                            <th class="r">Total Sale</th>
+                                            <th class="r">Running Total</th>
+                                            <th class="r">Trans.#</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="state.data.hourly" t-as="row" t-key="row.hour">
+                                            <td class="strong">
+                                                <span class="o_rd_bar" t-attf-style="width:{{ row.share }}%"/>
+                                                <span t-esc="row.label"/>
+                                            </td>
+                                            <td class="r num" t-esc="money(row.total)"/>
+                                            <td class="r num strong" t-esc="money(row.running)"/>
+                                            <td class="r num muted" t-esc="integer(row.orders)"/>
+                                        </tr>
+                                        <tr t-if="!state.data.hourly.length">
+                                            <td colspan="4" class="o_rd_empty">No sales in this period.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <!-- 4. Sales Growth ============================= -->
+                        <section class="o_rd_card">
+                            <header>
+                                <t t-call="pos_reports_dashboard.Icon">
+                                    <t t-set="name" t-value="'growth'"/>
+                                </t>
+                                <div class="o_rd_cardtitle">
+                                    <h3>Sales Growth</h3>
+                                    <span class="scope">last 12 months · month on month</span>
+                                </div>
+                            </header>
+                            <div class="o_rd_tbl_wrap">
+                                <table class="o_rd_tbl">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th class="r">Gross Sales</th>
+                                            <th class="r">Trans.#</th>
+                                            <th class="r">Sales Growth</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="state.data.growth" t-as="row" t-key="row.key"
+                                            t-att-class="{ o_rd_current: row.current }">
+                                            <td class="strong">
+                                                <t t-esc="row.label"/>
+                                                <span class="o_rd_tag" t-if="row.current">in progress</span>
+                                            </td>
+                                            <td class="r num strong" t-esc="money(row.gross)"/>
+                                            <td class="r num muted" t-esc="integer(row.orders)"/>
+                                            <td class="r num">
+                                                <span class="o_rd_trend" t-att-class="trendClass(row.growth)"
+                                                      t-esc="percent(row.growth)"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                    </div>
+                </t>
+            </div>
+        </t>
+    </div>
+</t>
+
+</templates>

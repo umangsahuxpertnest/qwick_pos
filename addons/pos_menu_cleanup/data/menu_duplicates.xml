@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!--
+        Menus switched off because another menu already does exactly the
+        same job. Nothing is deleted: the records stay, their actions stay
+        reachable, and setting active back to True restores each one.
+
+        This file is loaded after data/pos_reporting_menus.xml, which has
+        already moved every child out of the folder deactivated below.
+    -->
+
+    <!--
+        pos_report_generator declares its whole menu block twice in
+        views/pos_report_menus.xml: lines 73-101 repeat lines 4-43. That
+        produced two sibling folders under POS > Reporting, "POS Reports"
+        and "PoS Report", differing only in capitalisation.
+
+        "POS Reports" (top_pos_menu) is kept as the single folder because
+        it is the one the four new subfolders hang off. This one is now
+        empty and is switched off.
+
+        The same paste also declares the menu id pos_report_sub_menu twice,
+        which is why a menu named "PoS Report" was never created at all -
+        the second declaration, "Journel Report", overwrote it. That menu
+        is renamed to "Journal Report" in the other data file.
+    -->
+    <record id="pos_report_generator.pos_report_menu" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+    <!--
+        l4l_top_report re-declares a menu stock Odoo already ships: same
+        name, same parent, same sequence, same action
+        (sale.action_order_report_all), and no group on either record. Every
+        user with Sales access therefore saw "Sales" listed twice under
+        Sales > Reporting.
+
+        sale.menu_reporting_sales is untouched and keeps providing the
+        screen. Only the redundant copy is switched off. The module's own
+        "Top Report" menus are left exactly as they are.
+    -->
+    <record id="l4l_top_report.l4l_top_report_analysis_sales_menu" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

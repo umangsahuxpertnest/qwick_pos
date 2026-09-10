@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_discount" model="ir.ui.view">
+        <field name="name">res.config.settings.form.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='user_default_rights']" position="after">
+                <block title="Card Charges " id="card_charges_applye">
+                    <setting
+                             >
+                        <field name="allow_the_card_price" />
+                        <div class="content-group mt16" invisible="not allow_the_card_price">
+                            <div>
+                                <label string="Add the Card Percentage" for="pos_receipt_header" class="col-lg-2 o_light_label"/>
+                                <field name="card_percentage" placeholder="Add the Card Percentage"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+
+                 <block title="Display Product without tax price in pos " id="without_tax_price">
+                    <setting
+                           >
+                        <field name="without_tax_price" />
+
+                    </setting >
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+
+    <record id="card_taxes_config_view_form_data" model="ir.ui.view">
+            <field name="name">pos.iot.config.form.view.date</field>
+            <field name="model">pos.config</field>
+            <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//setting[@id='other_devices']" position="inside">
+                    <div class="content-group">
+                        <group string="Card Percentage" invisible="1">
+                        <field name="allow_the_card_price" invisible="1"/>
+                        <field name="card_percentage" invisible="1"/>
+
+                        </group>
+
+                        <group>
+                             <field name="without_tax_price" invisible="1"/>
+                        </group>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+</odoo>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Add on Account button on paymentscreen -->
+    <t t-name="pos_on_account.PaymentScreen" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension"
+       owl="1">
+        <xpath expr="//div[hasclass('control-buttons')]" position="inside">
+            <button class="btn btn-secondary btn-lg py-5" t-on-click="() => this.onAccountClick()">
+                    <i class="fa fa-bars me-1"/>
+                    On Account
+            </button>
+        </xpath>
+    </t>
+    <t t-name="pos_on_account.PaymentScreenButtons" t-inherit="point_of_sale.PaymentScreenButtons"
+       t-inherit-mode="extension"
+       owl="1">
+        <xpath expr="//div[hasclass('payment-buttons')]//div" position="inside">
+            <button class="button js_invoice btn btn-light btn-lg d-flex justify-content-between align-items-baseline w-100 w-md-50 lh-lg"
+                    t-att-class="{ 'highlight active': currentOrder.is_to_invoice() }"
+                    t-on-click="addOrderOnAccount">
+                    <span><i class="fa fa-bars me-2" />on account</span>
+            </button>
+        </xpath>
+    </t>
+    <!-- Open pop-up after click onAccount button on paymentscreen -->
+    <t t-name="SaleRefPopupWidget" owl="1">
+        <Dialog title.translate="Product information">
+                <p class="body" style="margin-bottom: 20px; font-size: 1.2em; text-align: center;">
+                    <strong><t t-esc="props.body || '' "/></strong>
+                </p>
+                <div class='selection scrollable-y touch-scrollable'
+                     style="height: 70%; overflow-y: auto; margin-bottom: 20px;">
+                        <table border="1" class="body" cellspacing="1" cellpadding="10"
+                               style="width: 100%; border-collapse: collapse; margin: auto;">
+                            <thead>
+                                <tr>
+                                    <th style="border: 1px solid #ccc;"><strong>Product</strong></th>
+                                    <th style="border: 1px solid #ccc;"><strong>Qty</strong></th>
+                                </tr>
+                            </thead>
+                            <tbody class="order-line-data">
+                                <t t-foreach="props.lineData" t-as="line" t-key="line[2]['product_id']">
+                                    <tr>
+                                        <td style="border: 1px solid #ccc;"><t t-esc="line[2]['product_name']"/></td>
+                                        <td style="border: 1px solid #ccc;"><t t-esc="line[2]['product_uom_qty']"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary btn-lg lh-lg" t-on-click="_confirm">Ok</button>
+            </t>
+        </Dialog>
+        </t>
+
+    <!-- Add button on product-screen for display list of onAccount orders -->
+    <t t-name="OnAccountOrderButton">
+        <button class="control-button btn btn-light rounded-0 fw-bolder" t-on-click="() => this.onclick()">
+             <i class="fa fa-bars" role="img" aria-label="Custom Alert" title="Custom Alert"/>
+            <span> on account</span>
+         </button>
+    </t>
+
+    <!-- Display list of  OnAccount records-->
+    <t t-name="OnAccountOrdersWidget" owl="1">
+        <div class="ticket-screen screen" t-att-class="{ oe_hidden: !props.isShown }">
+            <div class="screen-content">
+                <div class="top-content d-flex align-items-center p-2 border-bottom text-center">
+                    <div class="buttons">
+                        <button class="button back btn btn-lg btn-secondary" t-on-click="back">
+                            <i class="fa fa-angle-double-left"></i>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="orders">
+                    <t t-set="myorder" t-value="example()"/>
+                    <div class="header row"
+                         style="background-color: #4A4F59; color: white; padding: 10px; font-size: medium;">
+                        <div class="col wide">Order Ref.</div>
+                        <div class="col">Partner</div>
+                        <div class="col wide">Order Date</div>
+                        <div class="col">Amount Total</div>
+                        <div class="col end"></div>
+                    </div>
+                    <div id="order-row" style="margin-top: 10px;"> <!-- Adjust the margin value as needed -->
+                                            </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- open this pop-up from list of OnAccount record, just click On Account button -->
+    <t t-name="OrderAddOnAccountWidget" owl="1">
+        <Dialog title.translate="Product information">
+        <p class="title" style="font-size: 1.5em; margin-bottom: 20px; text-align: center;">Add On Account Product</p>
+            <div class='selection scrollable-y touch-scrollable'
+                 style="max-height: 300px; overflow-y: auto; margin-bottom: 20px;">
+            <table id="order-list" cellspacing="1" cellpadding="10" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <td style="display:none;">Price</td>
+                        <td style="border: 1px solid #ccc; padding: 10px; text-align: center;">Name</td>
+                        <td style="border: 1px solid #ccc; padding: 10px; text-align: center;">Qty</td>
+                        <td style="border: 1px solid #ccc; padding: 10px; text-align: center;">On Account Quantity</td>
+                    </tr>
+                </thead>
+                <tbody id="order-table-body">
+                    <t t-foreach="props.lineData" t-as="line" t-key="line.product_id">
+                        <tr>
+                            <td style="display:none;"><t t-esc="line.price_unit"/></td>
+                            <td style="border: 1px solid #ccc; padding: 10px; text-align: center;"><t t-esc="line.product"/></td>
+                            <td style="border: 1px solid #ccc; padding: 10px; text-align: center;"><t t-esc="line.qty"/></td>
+                            <td style="border: 1px solid #ccc; padding: 10px; text-align: center;"><input type="number" value="0" t-att-data-product-tax-id="line.tax_id" t-att-data-product-tmpl-id="line.product_tmp_id" t-att-data-id="line.product_id" style="width: 100%;"/></td>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+        </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary btn-lg lh-lg" t-on-click="click_confirm">Ok</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

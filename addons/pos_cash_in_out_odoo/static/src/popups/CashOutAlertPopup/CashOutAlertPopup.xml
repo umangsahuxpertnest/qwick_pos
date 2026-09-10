@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_cash_in_out_odoo.CashOutAlertPopup">
+        <Dialog size="'md'" title="this.title">
+            <div class="container d-flex text-center fs-4 fw-bold">
+                Cash Box amount is <t t-esc="props.total_paid"/> , Maximum Amount is  <t t-esc="props.config_threshold"/>.  Please put <t t-esc="props.diff_threshold_amount"/> in Safe box.                        
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary " t-on-click="()=>this.CashInClick()">Take Money Out</button>
+                <button class="btn btn-primary" t-on-click="this.props.close">Do It Later</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

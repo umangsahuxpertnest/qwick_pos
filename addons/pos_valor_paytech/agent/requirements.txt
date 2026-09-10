@@ -1,0 +1,6 @@
+# Valor local bridge agent dependencies.
+#
+# The TCP transport is stdlib-only. The USB (serial) transport needs pyserial.
+# Install before packaging the .exe so PyInstaller bundles it:
+#   pip install -r requirements.txt
+pyserial>=3.5

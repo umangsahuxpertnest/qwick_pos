@@ -1,0 +1,2577 @@
+// QwikPOS - Point of Sale UI theme.
+//
+// Purely presentational: this file restyles the POS product screen using the
+// same design language as the Product Master page
+// (pos_product_master/static/src/product_master/product_master.scss) - the
+// violet accent, the neutral grey scale, 8/12/16px radii and the soft
+// elevation ramp. No template, handler or data flow is touched; every rule
+// below only paints elements the existing templates already render.
+//
+// It replaces static/src/css/control_buttons.css, whose layout fixes (numpad
+// stacking, actionpad ordering, control-button grid) are carried over here so
+// there is a single stylesheet driving the screen instead of two fighting
+// each other.
+//
+// !important is used deliberately and often: the POS markup is Bootstrap
+// utility classes all the way down (`text-danger`, `me-3`, `py-5`, `fs-2`),
+// which are themselves !important, and several sibling modules inject inline
+// <style> blocks. Where a rule does NOT need to win - notably numpad button
+// backgrounds - it is left plain so core's colour classes still show through.
+
+:root {
+    --qp-primary: #08805F;
+    --qp-primary-hover: #067050;
+    --qp-primary-press: #05563F;
+    --qp-primary-50: #EFFBF7;
+    --qp-primary-100: #D6F5EA;
+    --qp-primary-200: #A9EBD5;
+
+    --qp-bg: #F6F7F9;
+    --qp-surface: #FFFFFF;
+    --qp-border: #ECEEF2;
+    --qp-border-strong: #E1E4EA;
+    --qp-divider: #F0F1F4;
+    --qp-text: #0F1728;
+    --qp-muted: #667085;
+    --qp-subtle: #98A2B3;
+
+    --qp-green: #067647;
+    --qp-green-hover: #05603A;
+    --qp-green-bg: #ECFDF3;
+    --qp-green-br: #ABEFC6;
+    --qp-amber: #B54708;
+    --qp-amber-bg: #FFFAEB;
+    --qp-amber-br: #FEDF89;
+    --qp-red: #B42318;
+    --qp-red-bg: #FEF3F2;
+    --qp-red-br: #FECDCA;
+    --qp-blue: #175CD3;
+    --qp-blue-bg: #EFF8FF;
+    --qp-blue-br: #B2DDFF;
+
+    --qp-shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+    --qp-shadow-md: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+    --qp-shadow-lg: 0 8px 24px rgba(16, 24, 40, .10), 0 2px 6px rgba(16, 24, 40, .05);
+
+    --qp-r-sm: 8px;
+    --qp-r-md: 12px;
+    --qp-r-lg: 16px;
+    --qp-r-pill: 999px;
+}
+
+// ---------------------------------------------------------------------------
+// Shell
+// ---------------------------------------------------------------------------
+
+.pos {
+    background-color: var(--qp-bg) !important;
+    color: var(--qp-text);
+    letter-spacing: -.006em;
+
+    .pos-content {
+        background-color: var(--qp-bg) !important;
+    }
+
+    // Money and counters must not jitter as digits change.
+    .price,
+    .total,
+    .tax,
+    .qty,
+    .product-price,
+    .order-summary {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// Slim, visible scrollbars. The previous theme set width: 0, which hid the
+// only cue that a list scrolls at all.
+.pos {
+    .custom-scroll,
+    .order-container,
+    .product-list {
+        scrollbar-width: thin;
+        scrollbar-color: var(--qp-border-strong) transparent;
+
+        &::-webkit-scrollbar {
+            width: 8px !important;
+            height: 8px !important;
+            background-color: transparent !important;
+        }
+        &::-webkit-scrollbar-track {
+            background-color: transparent !important;
+        }
+        &::-webkit-scrollbar-thumb {
+            border-radius: var(--qp-r-pill) !important;
+            background-color: var(--qp-border-strong) !important;
+            box-shadow: none !important;
+
+            &:hover { background-color: var(--qp-subtle) !important; }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Age-cutoff strip (xp_pos_display_date_on_pos_screen)
+//
+// Was two bare red bold sentences floating on white. Turned into one calm
+// alert band with the dates as pills, so it reads as a standing reminder
+// rather than an error the cashier has to dismiss.
+// ---------------------------------------------------------------------------
+
+// It sits above the navbar and above the cart, so every pixel it takes is a
+// pixel the order list does not get: it is a thin band, not a panel.
+.pos .pos-topheader.pos-top-navbar {
+    justify-content: center !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 2px 16px !important;
+    background: var(--qp-red-bg) !important;
+    border-bottom: 1px solid var(--qp-red-br) !important;
+
+    .alcohol-cutoff-message,
+    .tobacco-cutoff-message {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 !important;
+        padding: 1px 10px;
+        border-radius: var(--qp-r-pill);
+        border: 1px solid var(--qp-red-br);
+        background: var(--qp-surface);
+        color: var(--qp-red) !important;
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        line-height: 1.55;
+        white-space: nowrap;
+
+        &::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            flex: none;
+            border-radius: 50%;
+            background: currentColor;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Navbar
+// ---------------------------------------------------------------------------
+
+.pos .pos-topheader.navbar-height {
+    gap: 12px;
+    padding: 0 14px !important;
+    background: var(--qp-surface) !important;
+    border-bottom: 1px solid var(--qp-border) !important;
+
+    .pos-logo {
+        height: 34px !important;
+        width: auto;
+        object-fit: contain;
+    }
+
+    // Order tabs, barcode toggle, burger menu, cashier chip - one button shape
+    // for the whole bar instead of three different Bootstrap sizes.
+    .btn {
+        height: 40px;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 0 12px !important;
+        border-radius: var(--qp-r-sm) !important;
+        border: 1px solid var(--qp-border) !important;
+        background-color: var(--qp-surface) !important;
+        color: var(--qp-muted) !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        box-shadow: none !important;
+        transition: background-color .14s, color .14s, border-color .14s;
+
+        &:hover {
+            background-color: var(--qp-bg) !important;
+            color: var(--qp-text) !important;
+            border-color: var(--qp-border-strong) !important;
+        }
+        &:active { background-color: var(--qp-border) !important; }
+    }
+
+    // "New order" is the one create action in the bar - give it the accent so
+    // it does not read as just another grey chip.
+    .list-plus-btn {
+        border-color: var(--qp-primary) !important;
+        background-color: var(--qp-primary) !important;
+        color: #fff !important;
+
+        &:hover {
+            background-color: var(--qp-primary-hover) !important;
+            border-color: var(--qp-primary-hover) !important;
+            color: #fff !important;
+        }
+    }
+
+    // Selected order tab.
+    .btn.active {
+        border-color: var(--qp-primary-200) !important;
+        background-color: var(--qp-primary-50) !important;
+        color: var(--qp-primary) !important;
+        font-weight: 700 !important;
+    }
+
+    .cashier-name {
+        gap: 8px;
+
+        .avatar {
+            height: 24px;
+            width: 24px;
+            border-radius: var(--qp-r-sm) !important;
+            object-fit: cover;
+        }
+        .username {
+            color: var(--qp-text);
+            font-weight: 600;
+        }
+    }
+
+    .oe_status {
+        border-radius: var(--qp-r-sm) !important;
+    }
+}
+
+// Search field, matched to the Product Master search input.
+.pos .pos-topheader .status-buttons .input-group {
+    min-width: 220px;
+}
+
+.pos .pos-topheader .status-buttons .input-container {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 12px !important;
+    border-radius: var(--qp-r-sm) !important;
+    border: 1px solid var(--qp-border-strong) !important;
+    background-color: var(--qp-bg) !important;
+    color: var(--qp-text);
+    font-size: 13.5px !important;
+    box-shadow: none !important;
+    transition: background-color .14s, border-color .14s, box-shadow .14s;
+
+    .fa { color: var(--qp-subtle); }
+
+    input {
+        background: transparent;
+        color: var(--qp-text);
+        font-size: 13.5px;
+
+        &::placeholder { color: var(--qp-subtle); }
+    }
+
+    &:focus-within {
+        background-color: var(--qp-surface) !important;
+        border-color: var(--qp-primary-200) !important;
+        box-shadow: 0 0 0 4px var(--qp-primary-50) !important;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Left pane - cart
+// ---------------------------------------------------------------------------
+
+// The two panes. cr_pos_search_product_custom pins `.leftpane` to
+// `width: 100% !important`, so the split relies entirely on the right pane's
+// intrinsic width - which used to come from the old `button { width: 100px }`
+// rule. Now that the tiles are fluid, the right pane needs an explicit basis
+// or it collapses to nothing. Only above the mobile breakpoint: below it, POS
+// shows one pane at a time and each must be free to fill the viewport.
+@media (min-width: 768px) {
+    .pos .product-screen {
+        .leftpane {
+            flex: 1 1 auto !important;
+            min-width: 0;
+        }
+        .rightpane {
+            flex: 0 0 auto !important;
+            width: 460px !important;
+            max-width: 46%;
+            background-color: var(--qp-bg);
+            border-left: 1px solid var(--qp-border);
+        }
+    }
+}
+
+// The left pane is one flex column with a strict budget:
+//
+//     cart card      flex: 1 1 auto   - takes every pixel the rest gives back
+//     cart toolbar   44px             - Customer / Note / Actions + Qty % Price
+//     numpad         0 or ~160px      - only while expanded
+//     payment bar    50px
+//
+// Only the cart grows. That is the whole redesign in four lines: the three
+// fixed blocks below are sized once per screen height, and whatever they do
+// not use lands in the order list.
+.pos .product-screen {
+    .leftpane {
+        gap: 8px;
+        padding: 10px !important;
+        min-height: 0;
+    }
+
+    // The cart card. `:has` is additive here - where it is unsupported the
+    // card simply keeps the plain white background core already gives it.
+    .leftpane div:has(> .order-container) {
+        flex: 1 1 auto !important;
+        min-height: 0;
+        border: 1px solid var(--qp-border);
+        border-radius: var(--qp-r-lg) !important;
+        box-shadow: var(--qp-shadow-md);
+    }
+
+    .leftpane .order-container {
+        padding: 6px !important;
+        gap: 4px !important;
+        background-color: var(--qp-surface) !important;
+    }
+
+    // Empty-cart placeholder.
+    .leftpane .bg-100 {
+        border: 1px dashed var(--qp-border-strong);
+        border-radius: var(--qp-r-lg) !important;
+        background-color: var(--qp-surface) !important;
+        color: var(--qp-subtle);
+    }
+
+    // Toolbar + numpad + payment: intrinsic height, never grow, never get
+    // squeezed. Without `flex: 0 0 auto` a long cart shrinks the numpad keys
+    // instead of scrolling, which is how the pad ended up unusable on short
+    // screens in the first place.
+    .leftpane .pads,
+    .leftpane .qp-pads {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        flex: 0 0 auto !important;
+        min-height: 0;
+    }
+
+    // On this configuration the row can be empty (mobile, or no line selected
+    // and no control buttons); stop it reserving vertical space then.
+    .leftpane .pads > .control-buttons:empty {
+        display: none !important;
+    }
+}
+
+// Order lines
+//
+// Core stacks each line in two rows - name/total on top, quantity and unit
+// price underneath - which costs ~66px a line. On a cart pane this wide that
+// second row fits beside the first, in the order a US register receipt reads:
+//
+//     [-] 3 [+]  x 12.99    Jack Daniel's 750ml ............ 38.97   x
+//
+// ~46px a line, so the same cart height shows roughly half again as many
+// products. Only the geometry changes: same elements, same handlers, same
+// type sizes. Below 992px the pane is too narrow for it and the stacked
+// layout stands.
+.pos .orderline {
+    padding: 7px 10px !important;
+    border: 1px solid transparent !important;
+    border-radius: var(--qp-r-md) !important;
+    background-color: var(--qp-surface);
+    transition: background-color .14s, border-color .14s;
+
+    &:hover { background-color: var(--qp-bg) !important; }
+
+    &.selected {
+        background-color: var(--qp-primary-50) !important;
+        border-color: var(--qp-primary-200) !important;
+        box-shadow: inset 3px 0 0 var(--qp-primary);
+    }
+
+    .product-name {
+        font-size: 14px;
+        font-weight: 600 !important;
+        color: var(--qp-text);
+        letter-spacing: -.01em;
+    }
+
+    .product-price {
+        font-size: 14.5px;
+        font-weight: 700 !important;
+        color: var(--qp-text);
+        white-space: nowrap;
+    }
+
+    // pos_delete_orderline rebuilds this list as a bare `ul.info-list ms-2`,
+    // so Bootstrap's own `ol, ul { padding-left: 2rem; margin-bottom: 1rem }`
+    // lands on it unopposed: every order line was carrying a 32px indent and
+    // 16px of dead space under the quantity row. That alone is a fifth of the
+    // line's height.
+    .info-list {
+        margin-top: 2px;
+        margin-bottom: 0 !important;
+        padding-left: 0 !important;
+        list-style: none !important;
+        color: var(--qp-muted);
+        font-size: 12.5px;
+
+        .price-per-unit {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+    }
+
+    // The line total is what the customer is being charged for this line, so
+    // it holds the right edge of the row and never wraps or truncates.
+    > .d-flex.flex-column.w-100 > .d-flex.justify-content-between {
+        min-width: 0;
+        gap: 8px;
+    }
+
+    // Quantity stepper (pos_delete_orderline). Solid saturated green/red at
+    // 1.5rem read as warnings; the tinted 26px squares below are calmer and a
+    // larger touch target.
+    .info-list .btn-success,
+    .info-list .btn-danger {
+        width: 26px !important;
+        height: 26px !important;
+        min-width: 26px;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        border-radius: 7px !important;
+        border: 1px solid transparent !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        box-shadow: none !important;
+        transition: background-color .12s, color .12s;
+    }
+
+    .info-list .btn-success {
+        background-color: var(--qp-green-bg) !important;
+        border-color: var(--qp-green-br) !important;
+        color: var(--qp-green) !important;
+
+        &:hover {
+            background-color: var(--qp-green) !important;
+            border-color: var(--qp-green) !important;
+            color: #fff !important;
+        }
+    }
+
+    .info-list .btn-danger {
+        background-color: var(--qp-red-bg) !important;
+        border-color: var(--qp-red-br) !important;
+        color: var(--qp-red) !important;
+
+        &:hover {
+            background-color: var(--qp-red) !important;
+            border-color: var(--qp-red) !important;
+            color: #fff !important;
+        }
+    }
+
+    .info-list .qty {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 26px;
+        margin: 0 2px !important;
+        padding: 0 8px !important;
+        border: 1px solid var(--qp-border-strong) !important;
+        border-radius: 7px !important;
+        background-color: var(--qp-surface) !important;
+        color: var(--qp-text);
+        font-size: 13px;
+        font-weight: 700 !important;
+    }
+
+    .customer-note,
+    .internal-note {
+        border-radius: var(--qp-r-sm) !important;
+        font-size: 12px !important;
+    }
+}
+
+// Single-row lines. `pos_delete_orderline` replaces the whole `ul.info-list`
+// with a list of exactly one `li.price-per-unit`, so there is never a note,
+// discount or lot row underneath to strand - which is what makes moving the
+// quantity block beside the name safe here rather than merely tempting.
+// Scoped to `.product-screen` so printed and on-screen receipts, which reuse
+// the same Orderline component, keep their stacked form.
+@media (min-width: 992px) {
+    .pos .product-screen .orderline {
+        > .d-flex.flex-column.w-100 {
+            flex-direction: row !important;
+            align-items: center;
+            gap: 12px !important;
+        }
+
+        // Quantity and unit price lead the row, the way a register receipt
+        // reads.
+        .info-list {
+            order: -1;
+            flex: 0 0 auto;
+            margin: 0 !important;
+            white-space: nowrap;
+        }
+
+        .info-list .price-per-unit {
+            flex-wrap: nowrap;
+        }
+
+        // Name and total take the rest; the name is the only part that gives.
+        > .d-flex.flex-column.w-100 > .d-flex.justify-content-between {
+            flex: 1 1 auto;
+            align-items: center;
+        }
+
+        .product-name {
+            font-size: 14.5px;
+        }
+    }
+}
+
+// Remove-line icon (cr_pos_packging_price). 30px solid black was the loudest
+// thing on the row; muted until hovered is enough.
+.pos .orderline #clear_icon {
+    margin-left: 10px !important;
+    font-size: 20px !important;
+    color: var(--qp-subtle) !important;
+    transition: color .12s;
+
+    &:hover { color: var(--qp-red) !important; }
+}
+
+// Totals - the last thing read before Payment, so they sit on a tinted foot
+// inside the cart card, held apart from the scrolling lines by a solid rule.
+.pos .order-summary {
+    gap: 1px !important;
+    padding: 8px 14px !important;
+    background-color: var(--qp-bg);
+    border-top: 1px solid var(--qp-border-strong) !important;
+
+    .tax-info {
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        color: var(--qp-muted) !important;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+    }
+
+    .fs-2 {
+        align-items: baseline;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        color: var(--qp-muted);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+    }
+
+    .total {
+        font-size: 27px !important;
+        font-weight: 800 !important;
+        color: var(--qp-text);
+        letter-spacing: -.025em;
+        text-transform: none;
+        line-height: 1.15;
+    }
+}
+
+// Receipts reuse the very same Orderline and OrderWidget components
+// (point_of_sale.OrderReceipt), so every cart rule above would otherwise show
+// up on screen previews and on paper - cards, tints and a 30px total on an
+// 80mm roll. Put those elements back to plain flow inside `.pos-receipt`, and
+// again for print in case a receipt is rendered outside that wrapper.
+.pos .pos-receipt {
+    .orderline,
+    .order-summary {
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .orderline .product-name,
+    .orderline .product-price,
+    .orderline .info-list,
+    .order-summary .tax-info,
+    .order-summary .fs-2,
+    .order-summary .total {
+        font-size: inherit !important;
+        font-weight: inherit !important;
+        color: inherit !important;
+        text-transform: none !important;
+        letter-spacing: normal !important;
+    }
+
+    .orderline .info-list .qty {
+        display: inline !important;
+        min-width: 0;
+        height: auto;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+}
+
+@media print {
+    .pos .orderline,
+    .pos .order-summary {
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    .pos .order-summary .total {
+        font-size: inherit !important;
+        color: inherit !important;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Numpad
+//
+// Background is intentionally NOT set: core tints the decimal point, +/- and
+// backspace keys through o_colorlist_item_color_transparent_* classes, and
+// those cues are worth keeping. Hover dims with a filter so the tint survives.
+// ---------------------------------------------------------------------------
+
+.pos .product-screen {
+    .leftpane .subpads,
+    .subpads {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        position: relative !important;
+
+        > * {
+            flex: 0 0 auto !important;
+            position: static !important;
+        }
+    }
+
+    // Collapsed is the resting state: the grid is out of the layout entirely,
+    // handing ~160px back to the cart. The mode keys and the toggle that bring
+    // it back live in the toolbar above and are always on screen.
+    .qp-pads.qp-keypad-collapsed .numpad {
+        display: none !important;
+    }
+
+    .numpad {
+        gap: 6px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        flex: 0 0 auto !important;
+    }
+
+    .numpad .numpad-button,
+    .numpad .numpad-button:nth-child(4n) {
+        height: 38px;
+        min-height: 38px;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 1px solid var(--qp-border-strong) !important;
+        border-radius: var(--qp-r-sm) !important;
+        color: var(--qp-text) !important;
+        font-size: 17px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        box-shadow: var(--qp-shadow-sm);
+        transition: filter .12s, border-color .12s, box-shadow .12s;
+    }
+
+    .numpad .numpad-button:hover {
+        filter: brightness(.96);
+        border-color: var(--qp-primary-200) !important;
+    }
+
+    .numpad .numpad-button:active {
+        filter: brightness(.92);
+        box-shadow: none;
+    }
+
+    // Mode keys (Qty / % / Price) are a segmented control in core, joined by
+    // rounded-0 utilities. They are separate keys here, so re-round them.
+    .numpad .numpad-qty,
+    .numpad .numpad-price,
+    .numpad .numpad-discount {
+        border-radius: var(--qp-r-sm) !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+    }
+
+    .numpad .numpad-button.active {
+        background-color: var(--qp-primary-50) !important;
+        border-color: var(--qp-primary) !important;
+        color: var(--qp-primary) !important;
+        box-shadow: 0 0 0 3px var(--qp-primary-50);
+    }
+
+    .numpad .numpad-button:disabled {
+        opacity: .45;
+        box-shadow: none;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Cart toolbar
+//
+// Core gives the left pane a row for Customer / Note / Actions, and the numpad
+// gave a second one to Qty / % / Price. Merged they are a single 44px strip -
+// order context on the left, numeric editing on the right - which hands the
+// cart back the height of a whole order line before the keypad is even
+// considered.
+// ---------------------------------------------------------------------------
+
+.pos .product-screen .leftpane .pads > .control-buttons {
+    flex: 0 0 auto;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 40px;
+
+    // Customer / Note / save / Actions, all to one shape and one height.
+    > .btn {
+        height: 38px !important;
+        min-height: 38px !important;
+        max-width: 220px;
+        flex: 0 1 auto;
+        padding: 0 12px !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--qp-border-strong) !important;
+        border-radius: var(--qp-r-sm) !important;
+        background-color: var(--qp-surface) !important;
+        color: var(--qp-text) !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        white-space: nowrap;
+        box-shadow: var(--qp-shadow-sm) !important;
+        transition: background-color .14s, border-color .14s;
+
+        &:hover {
+            background-color: var(--qp-bg) !important;
+            border-color: var(--qp-primary-200) !important;
+        }
+        &:disabled { opacity: .45; }
+    }
+}
+
+// The dock: the numpad's three mode keys, plus the control that brings the
+// digits back. Bare <button> elements, so every box property is stated.
+.pos .product-screen .qp-keypad-dock {
+    flex: 0 0 auto;
+    margin-left: auto;
+    gap: 6px;
+
+    .qp-dock-sep {
+        width: 1px;
+        height: 22px;
+        margin: 0 2px;
+        background: var(--qp-border-strong);
+    }
+
+    .qp-dock-modes { gap: 4px; }
+
+    .qp-mode-btn,
+    .qp-dock-toggle {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 0 13px;
+        border: 1px solid var(--qp-border-strong);
+        border-radius: var(--qp-r-sm);
+        background-color: var(--qp-surface);
+        color: var(--qp-muted);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+        box-shadow: var(--qp-shadow-sm);
+        cursor: pointer;
+        transition: background-color .14s, color .14s, border-color .14s;
+
+        &:hover {
+            background-color: var(--qp-bg);
+            color: var(--qp-text);
+            border-color: var(--qp-primary-200);
+        }
+        &:disabled {
+            opacity: .45;
+            cursor: default;
+        }
+    }
+
+    // The active mode is the single most important piece of state on this
+    // strip: it decides what the next digit typed will change.
+    .qp-mode-btn {
+        min-width: 52px;
+
+        &.active {
+            background-color: var(--qp-primary-50);
+            border-color: var(--qp-primary);
+            color: var(--qp-primary);
+            box-shadow: 0 0 0 3px var(--qp-primary-50);
+        }
+    }
+
+    .qp-dock-toggle .fa { font-size: 12px; }
+
+    &.qp-open .qp-dock-toggle {
+        background-color: var(--qp-primary-50);
+        border-color: var(--qp-primary-200);
+        color: var(--qp-primary);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Action pad - Payment / Open Cash Drawer
+// ---------------------------------------------------------------------------
+
+.pos .product-screen .actionpad,
+.pos .actionpad {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex: 0 0 auto !important;
+    position: static !important;
+
+    .validation {
+        display: flex !important;
+        gap: 8px !important;
+        position: static !important;
+    }
+}
+
+// Payment is the end of the transaction, not the last key on the pad: a rule
+// across the pane separates it from whatever sits above, and it is the last
+// block in a column that never scrolls, so it holds the bottom edge whether
+// the keypad is open or closed.
+.pos .product-screen .leftpane .actionpad {
+    padding-top: 8px !important;
+    border-top: 1px solid var(--qp-border-strong);
+}
+
+// em_pos_open_cash_drawer injects an inline <style> forcing 108px on the pay
+// button, which is why it used to tower over the drawer button next to it.
+.pos .actionpad .button.pay,
+.pos .actionpad .pay-order-button {
+    flex: 1 1 auto;
+    height: 52px !important;
+    min-height: 52px !important;
+    padding: 0 18px !important;
+    border: 0 !important;
+    border-radius: var(--qp-r-md) !important;
+    background-color: var(--qp-green) !important;
+    color: #fff !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    letter-spacing: .01em !important;
+    box-shadow: var(--qp-shadow-sm) !important;
+    transition: background-color .14s;
+
+    &:hover { background-color: var(--qp-green-hover) !important; }
+    &:active { background-color: #044D2F !important; }
+}
+
+// Secondary actions sitting beside Payment (Open Cash Drawer, Back).
+.pos .actionpad .button:not(.pay):not(.pay-order-button),
+.pos .actionpad .js-open-cashdrawer {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 52px !important;
+    min-height: 52px !important;
+    padding: 0 16px !important;
+    border: 1px solid var(--qp-border-strong) !important;
+    border-radius: var(--qp-r-md) !important;
+    background-color: var(--qp-surface) !important;
+    color: var(--qp-text) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    box-shadow: var(--qp-shadow-sm) !important;
+    transition: background-color .14s, border-color .14s;
+
+    .fa { color: var(--qp-muted); }
+
+    &:hover {
+        background-color: var(--qp-bg) !important;
+        border-color: var(--qp-primary-200) !important;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Right pane - action tiles
+//
+// Tile colours come from pos.config through label_override.js, which writes
+// them inline as a wash background, a darkened label colour and a hairline
+// border - all three derived from the one configured colour, so nothing here
+// tries to set them. What changes is the box: no fixed pixel widths (the old
+// 100px/120px rules were the reason tiles clipped their labels), a fluid
+// auto-fill grid, and a readable type size.
+// ---------------------------------------------------------------------------
+
+.pos .rightpane {
+    > .position-relative > .control-buttons.custom-scroll {
+        padding: 12px !important;
+    }
+
+    .control-buttons.control-buttons-modal {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)) !important;
+        gap: 10px !important;
+        margin-top: 0 !important;
+    }
+
+    .control-buttons-modal > button {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: auto !important;
+        height: auto !important;
+        min-height: 86px !important;
+        padding: 10px 8px !important;
+        border: 1px solid var(--qp-border) !important;
+        border-radius: 14px !important;
+        // Tiles with no configured colour sit in the same family as the
+        // washed ones - a neutral card rather than a white hole in the grid.
+        background-color: var(--qp-bg);
+        color: var(--qp-text);
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        line-height: 1.25 !important;
+        text-align: center;
+        white-space: normal !important;
+        // break-word, not anywhere: `anywhere` changes min-content sizing and
+        // makes Chrome pick mid-word breaks ("Quotation/Orde r"), while this
+        // keeps the natural break opportunities and only splits a word that
+        // genuinely cannot fit on its own line.
+        overflow-wrap: break-word;
+        box-shadow: var(--qp-shadow-sm) !important;
+        transition: transform .12s, box-shadow .12s, filter .12s;
+
+        &:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--qp-shadow-lg) !important;
+            filter: brightness(1.04);
+        }
+        &:active {
+            transform: translateY(0);
+            filter: brightness(.96);
+        }
+
+        // The icon carries the colour at full strength - it is the only mark
+        // on the card big enough to read a hue off at a glance. Targeted
+        // directly rather than inherited so it keeps the saturated accent
+        // while the label uses the darkened one.
+        .fa {
+            font-size: 20px;
+            margin: 0 !important;
+            color: var(--qp-tile-accent, var(--qp-muted));
+        }
+
+        // label_override.js can swap the label for a logo + caption; keep the
+        // artwork proportionate to the tile instead of 45x50.
+        img {
+            height: 28px !important;
+            width: auto !important;
+            margin: 0 !important;
+            object-fit: contain;
+        }
+        div { gap: 5px; }
+    }
+
+    // Tiles that carry a configured colour. label_override.js writes the wash
+    // background, the darkened label colour and the hairline border inline
+    // (all derived from that one colour), so the only thing left here is the
+    // hover, which deepens the wash instead of brightening a solid fill.
+    // A wash cannot be lifted by brightening it the way a solid fill could -
+    // there is nowhere left to go before white - so hover deepens it instead.
+    // filter is the lever here because background/border are inline
+    // !important and no stylesheet outranks that.
+    .control-buttons-modal > button[style*="--qp-tile-accent"] {
+        &:hover { filter: brightness(.965); }
+        &:active { filter: brightness(.93); }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Right pane - product list / categories
+// ---------------------------------------------------------------------------
+
+.pos .rightpane {
+    .product-list .d-grid { height: 65% !important; }
+
+    .product-list .product {
+        border: 1px solid var(--qp-border) !important;
+        border-radius: var(--qp-r-md) !important;
+        background-color: var(--qp-surface);
+        box-shadow: var(--qp-shadow-sm);
+        transition: border-color .12s, box-shadow .12s;
+
+        &:hover {
+            border-color: var(--qp-primary-200) !important;
+            box-shadow: var(--qp-shadow-md);
+        }
+    }
+
+    .product-list .product-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--qp-text);
+    }
+
+    .search-more-button .btn {
+        border-radius: var(--qp-r-sm) !important;
+        background-color: var(--qp-primary) !important;
+        border-color: var(--qp-primary) !important;
+        font-size: 14px;
+        font-weight: 600;
+    }
+}
+
+// Mobile pane switcher.
+.pos .switchpane {
+    gap: 8px !important;
+    padding: 10px 12px !important;
+    background-color: var(--qp-surface) !important;
+    border-top: 1px solid var(--qp-border) !important;
+
+    .btn-switchpane {
+        min-height: 58px !important;
+        border-radius: var(--qp-r-md) !important;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .pay-button.btn-primary {
+        background-color: var(--qp-green) !important;
+        border-color: var(--qp-green) !important;
+        color: #fff !important;
+    }
+
+    .review-button {
+        border: 1px solid var(--qp-border-strong) !important;
+        background-color: var(--qp-surface) !important;
+        color: var(--qp-text) !important;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Responsive
+//
+// The tile grid is auto-fill, so it reflows on its own; these breakpoints only
+// retune the minimum tile size and the touch targets that would otherwise eat
+// the whole viewport on a tablet or phone.
+// ---------------------------------------------------------------------------
+
+@media (max-width: 1599px) {
+    .pos .product-screen .rightpane { width: 420px !important; }
+    .pos .rightpane .control-buttons.control-buttons-modal {
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important;
+    }
+}
+
+@media (max-width: 1399px) {
+    .pos .product-screen .rightpane { width: 396px !important; }
+    .pos .rightpane .control-buttons.control-buttons-modal {
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important;
+    }
+}
+
+@media (max-width: 1199px) {
+    .pos .product-screen .rightpane { width: 340px !important; }
+    .pos .rightpane .control-buttons.control-buttons-modal {
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important;
+        gap: 8px !important;
+    }
+    .pos .rightpane .control-buttons-modal > button {
+        min-height: 78px !important;
+        font-size: 11.5px !important;
+    }
+}
+
+@media (max-width: 991px) {
+    .pos .product-screen .rightpane { width: 284px !important; }
+    .pos .rightpane .control-buttons.control-buttons-modal {
+        grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)) !important;
+    }
+    // The toolbar has to stay on one line; the chevron carries the toggle on
+    // its own once the word stops fitting.
+    .pos .product-screen .qp-keypad-dock .qp-dock-toggle-text {
+        display: none;
+    }
+    .pos .product-screen .qp-keypad-dock .qp-dock-toggle {
+        padding: 0 11px;
+    }
+    .pos .product-screen .leftpane .pads > .control-buttons > .btn {
+        max-width: 130px;
+    }
+    .pos .pos-topheader.navbar-height {
+        gap: 8px;
+        padding: 0 10px !important;
+    }
+    .pos .pos-topheader .status-buttons .input-group {
+        min-width: 150px;
+    }
+    .pos .product-screen .leftpane {
+        padding: 10px !important;
+    }
+    .pos .order-summary .total {
+        font-size: 26px !important;
+    }
+    .pos .rightpane > .position-relative > .control-buttons.custom-scroll {
+        padding: 10px !important;
+    }
+}
+
+@media (max-width: 767px) {
+    .pos .pos-topheader.pos-top-navbar {
+        padding: 5px 10px !important;
+
+        .alcohol-cutoff-message,
+        .tobacco-cutoff-message {
+            font-size: 11px !important;
+            padding: 2px 9px;
+        }
+    }
+    .pos .rightpane .control-buttons.control-buttons-modal {
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important;
+    }
+    .pos .actionpad .button.pay,
+    .pos .actionpad .pay-order-button,
+    .pos .actionpad .button:not(.pay):not(.pay-order-button),
+    .pos .actionpad .js-open-cashdrawer {
+        height: 52px !important;
+        min-height: 52px !important;
+    }
+    // Payment and Open Cash Drawer stack rather than squeezing to two words
+    // per line each.
+    .pos .actionpad .validation {
+        flex-wrap: wrap;
+
+        .js-open-cashdrawer { flex: 1 1 100%; }
+    }
+}
+
+@media (max-width: 575px) {
+    .pos .pos-topheader.navbar-height .pos-logo {
+        height: 28px !important;
+    }
+    .pos .orderline {
+        padding: 9px 10px !important;
+    }
+    .pos .order-summary {
+        padding: 10px 12px !important;
+    }
+    .pos .order-summary .total {
+        font-size: 23px !important;
+    }
+}
+
+@media (max-width: 479px) {
+    .pos .rightpane .control-buttons.control-buttons-modal {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Short screens
+//
+// How many order lines fit is a question about height, not width, so the three
+// fixed blocks are retuned on the height axis. A 1366x768 till lands in the
+// first step: 36px keys, a 46px pay button, and a cart that still clears eight
+// lines with the keypad open.
+// ---------------------------------------------------------------------------
+
+@media (max-height: 800px) {
+    .pos .product-screen .numpad .numpad-button,
+    .pos .product-screen .numpad .numpad-button:nth-child(4n) {
+        height: 36px;
+        min-height: 36px;
+        font-size: 16px !important;
+    }
+    .pos .product-screen .numpad { gap: 5px !important; }
+    .pos .product-screen .leftpane { gap: 7px; padding: 8px !important; }
+    .pos .product-screen .leftpane .pads,
+    .pos .product-screen .leftpane .qp-pads,
+    .pos .product-screen .subpads { gap: 7px !important; }
+    .pos .actionpad .button.pay,
+    .pos .actionpad .pay-order-button,
+    .pos .actionpad .button:not(.pay):not(.pay-order-button),
+    .pos .actionpad .js-open-cashdrawer {
+        height: 48px !important;
+        min-height: 48px !important;
+    }
+    .pos .order-summary { padding: 6px 14px !important; }
+    .pos .order-summary .total { font-size: 25px !important; }
+}
+
+@media (max-height: 700px) {
+    .pos .product-screen .numpad .numpad-button,
+    .pos .product-screen .numpad .numpad-button:nth-child(4n) {
+        height: 34px;
+        min-height: 34px;
+        font-size: 15px !important;
+    }
+    .pos .product-screen .leftpane .pads > .control-buttons { min-height: 36px; }
+    .pos .product-screen .leftpane .pads > .control-buttons > .btn,
+    .pos .product-screen .qp-keypad-dock .qp-mode-btn,
+    .pos .product-screen .qp-keypad-dock .qp-dock-toggle {
+        height: 34px !important;
+        min-height: 34px !important;
+    }
+    .pos .actionpad .button.pay,
+    .pos .actionpad .pay-order-button,
+    .pos .actionpad .button:not(.pay):not(.pay-order-button),
+    .pos .actionpad .js-open-cashdrawer {
+        height: 44px !important;
+        min-height: 44px !important;
+        font-size: 16px !important;
+    }
+    .pos .orderline { padding: 5px 10px !important; }
+    .pos .order-summary .total { font-size: 22px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pos *,
+    .pos *::before,
+    .pos *::after {
+        transition: none !important;
+    }
+    .pos .rightpane .control-buttons-modal > button:hover {
+        transform: none;
+    }
+}
+
+// ###########################################################################
+// PAYMENT SCREEN
+//
+// Everything above themes the product screen. The payment screen was left on
+// stock Odoo, so it arrived at a themed POS looking like a different
+// application, and with three concrete usability faults:
+//
+//   1. Back/Validate fell off the bottom edge. Core hangs `overflow-auto` off
+//      .main-content, so once the method list + buttons + numpad exceeded the
+//      viewport the whole screen scrolled - with no visible scrollbar to say
+//      so - and the button that ends the sale was half cut off.
+//   2. The centre pane was mostly void. Core sets `justify-content-center` and
+//      `padding-inline: 150px` on .payment-summary, which floats two small
+//      blocks in the middle of a tall empty panel.
+//   3. Nothing was labelled. The headline figure is a bare number, and the
+//      "on" state of Customer / Invoice is a Bootstrap `.highlight` that is
+//      barely a shade off the "off" state.
+//
+// Same rules as everything above: purely presentational. No template, handler
+// or data flow is touched; every rule below only paints elements the existing
+// templates already render, reusing the :root tokens declared at the top of
+// this file.
+//
+// It lives in this file rather than a payment_screen.scss of its own on
+// purpose: a NEW asset path in the manifest is only picked up after the web
+// container restarts, and this is a live store. Edits to a file the manifest
+// already lists need nothing but a bundle flush.
+//
+// The one exception to "paints only" is the "Total Due" caption over the
+// headline amount, added with ::before because core ships that figure with no
+// label at all. It is generated content, so it is not translatable - a
+// deliberate trade for a US-English-only install.
+//
+// Written against the markup THIS build serves (verified over
+// /point_of_sale/static/src/app/screens/payment_screen/*), which is an older
+// 18.0 than the current sources: the status block renders ABOVE the payment
+// lines here, the buttons are `btn-light` rather than `btn-secondary`, and the
+// empty state is `.text-center.py-4.fs-4.my-auto` rather than `.text-bg-light`.
+//
+// !important is used as often as above and for the same reason: this markup is
+// Bootstrap utilities all the way down (`w-50`, `py-3`, `fs-2`, `bg-view`,
+// `bg-200`), which are themselves !important, and em_pos_open_cash_drawer
+// injects an inline <style> block of its own.
+// ###########################################################################
+
+// ---------------------------------------------------------------------------
+// Shell
+//
+// The standard flex fix for fault 1: let the panes own the height, give them
+// min-height:0 so they are allowed to shrink, and move the scrolling inside to
+// the two lists that should actually scroll (methods, payment lines).
+// ---------------------------------------------------------------------------
+
+.pos .payment-screen {
+    background-color: var(--qp-bg) !important;
+    color: var(--qp-text);
+    letter-spacing: -.006em;
+
+    .main-content {
+        min-height: 0 !important;
+        overflow: hidden !important;
+        gap: 0 !important;
+        background-color: var(--qp-bg) !important;
+    }
+
+    // Money must not jitter as digits change.
+    .total,
+    .payment-amount,
+    .payment-status-container .amount {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Left pane - how the customer is paying
+// ---------------------------------------------------------------------------
+
+.pos .payment-screen .left-content {
+    min-height: 0 !important;
+    padding: 12px !important;
+    gap: 10px;
+    border-right: 1px solid var(--qp-border-strong);
+    background-color: var(--qp-surface);
+
+    > * {
+        margin: 0 !important;
+    }
+}
+
+// The method list is the only part of this column allowed to scroll.
+// Everything below it keeps its intrinsic height, so adding a fifth or sixth
+// payment method can never again push Validate off the screen.
+.pos .payment-screen .paymentmethods-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto !important;
+    min-height: 96px;
+    margin: 0 !important;
+}
+
+.pos .payment-screen .paymentmethods {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 8px !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.pos .payment-screen .paymentmethod {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center;
+    min-height: 56px;
+    margin: 0 !important;
+    padding: 8px 14px !important;
+    border: 1px solid var(--qp-border-strong) !important;
+    border-radius: var(--qp-r-md) !important;
+    background-color: var(--qp-surface) !important;
+    color: var(--qp-text) !important;
+    text-align: left !important;
+    box-shadow: var(--qp-shadow-sm) !important;
+    transition: background-color .14s, border-color .14s, box-shadow .14s;
+
+    &:hover {
+        background-color: var(--qp-primary-50) !important;
+        border-color: var(--qp-primary-200) !important;
+    }
+
+    // Tapping a method is what adds a payment line. Core gives it no press
+    // cue at all, so on a touch screen the tap reads as ignored.
+    &:active {
+        background-color: var(--qp-primary-100) !important;
+        border-color: var(--qp-primary) !important;
+        box-shadow: none !important;
+        transform: translateY(1px);
+    }
+
+    .payment-method-display {
+        gap: 12px !important;
+        width: 100%;
+    }
+
+    .payment-name {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    .payment-method-icon {
+        flex: 0 0 auto;
+        max-width: 32px;
+        max-height: 32px;
+    }
+}
+
+// A terminal request is in flight. Core only drops the tile to 50% opacity,
+// which reads as "disabled" rather than "busy".
+.pos .payment-screen .paymentmethod.opacity-50 {
+    opacity: 1 !important;
+    background-color: var(--qp-bg) !important;
+    border-style: dashed !important;
+    color: var(--qp-muted) !important;
+    cursor: progress;
+}
+
+// ---------------------------------------------------------------------------
+// Left pane - order-level toggles
+//
+// Customer / Invoice, plus Open Cash Drawer from em_pos_open_cash_drawer,
+// which ships `btn-light py-3 text-start rounded-0 border-bottom` and so
+// arrived as a square-cornered strip glued under two rounded buttons. All
+// three are the same class of control and get the same shape here.
+// ---------------------------------------------------------------------------
+
+.pos .payment-screen .payment-buttons {
+    flex: 0 0 auto !important;
+    gap: 8px !important;
+
+    .button,
+    .btn {
+        min-height: 44px;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        border: 1px solid var(--qp-border-strong) !important;
+        border-radius: var(--qp-r-sm) !important;
+        background-color: var(--qp-surface) !important;
+        color: var(--qp-text) !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+        box-shadow: var(--qp-shadow-sm) !important;
+        transition: background-color .14s, border-color .14s;
+
+        .fa { color: var(--qp-muted); }
+
+        &:hover {
+            background-color: var(--qp-bg) !important;
+            border-color: var(--qp-primary-200) !important;
+        }
+    }
+
+    // Fault 3: make "on" unmistakable. A selected customer and a ticked
+    // Invoice both go violet instead of one Bootstrap shade of grey.
+    .button.highlight,
+    .btn.highlight {
+        background-color: var(--qp-primary-50) !important;
+        border-color: var(--qp-primary) !important;
+        color: var(--qp-primary) !important;
+
+        .fa,
+        .text-action { color: var(--qp-primary) !important; }
+    }
+
+    .js_cashdrawer {
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Left pane - numpad
+//
+// Same key spec as the product screen numpad in qwikpos_theme.scss, a few
+// pixels taller because on this screen the pad is the primary control rather
+// than a secondary one. Backgrounds are deliberately left alone so core's
+// tints on +10/+20/+50, +/- and backspace still show through - they are the
+// only colour cues the pad has.
+// ---------------------------------------------------------------------------
+
+.pos .payment-screen .numpad {
+    flex: 0 0 auto !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+
+    .numpad-button,
+    .numpad-button:nth-child(4n) {
+        height: 44px;
+        min-height: 44px;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 1px solid var(--qp-border-strong) !important;
+        border-radius: var(--qp-r-sm) !important;
+        color: var(--qp-text) !important;
+        font-size: 18px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        box-shadow: var(--qp-shadow-sm);
+        transition: filter .12s, border-color .12s, box-shadow .12s;
+    }
+
+    .numpad-button:hover {
+        filter: brightness(.96);
+        border-color: var(--qp-primary-200) !important;
+    }
+
+    .numpad-button:active {
+        filter: brightness(.92);
+        box-shadow: none;
+        transform: translateY(1px);
+    }
+
+    .numpad-button:disabled {
+        opacity: .45;
+        box-shadow: none;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Left pane - Back / Validate
+//
+// Never scrolls, never shrinks, and no longer a 50/50 split: Validate ends the
+// transaction and Back is an escape hatch, so they are weighted 2:1.
+// ---------------------------------------------------------------------------
+
+.pos .payment-screen .left-content > div:last-child {
+    flex: 0 0 auto !important;
+    gap: 8px !important;
+    padding-top: 10px !important;
+    border-top: 1px solid var(--qp-border-strong);
+}
+
+.pos .payment-screen .validation {
+    height: 54px !important;
+    min-height: 54px !important;
+    padding: 0 16px !important;
+    border-radius: var(--qp-r-md) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    transition: background-color .14s, border-color .14s;
+}
+
+.pos .payment-screen .validation.back-button {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    border: 1px solid var(--qp-border-strong) !important;
+    background-color: var(--qp-surface) !important;
+    color: var(--qp-text) !important;
+    font-weight: 600 !important;
+    box-shadow: var(--qp-shadow-sm) !important;
+
+    &:hover {
+        background-color: var(--qp-bg) !important;
+        border-color: var(--qp-primary-200) !important;
+    }
+}
+
+.pos .payment-screen .validation.next {
+    flex: 2 1 0 !important;
+    width: auto !important;
+    border: 0 !important;
+    background-color: var(--qp-green) !important;
+    color: #fff !important;
+    box-shadow: var(--qp-shadow-sm) !important;
+
+    &:hover { background-color: var(--qp-green-hover) !important; }
+    &:active { background-color: #044D2F !important; }
+}
+
+// Core puts a `disabled` *class* on Validate until the order is fully paid -
+// not the attribute - so it still looks and behaves like a live button. Say it
+// plainly instead: greyed, flat, and not a pointer target.
+.pos .payment-screen .validation.next.disabled {
+    background-color: var(--qp-border-strong) !important;
+    color: var(--qp-muted) !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    cursor: not-allowed;
+
+    &:hover { background-color: var(--qp-border-strong) !important; }
+}
+
+// ---------------------------------------------------------------------------
+// Centre pane
+//
+// Reads top to bottom in the order the cashier needs it: what to charge, what
+// is still owed (or owed back), then the ledger of what has been taken. That
+// is already the DOM order on this build; core just centred the whole group in
+// a tall panel and pushed it 150px in from each side, which is fault 2.
+// ---------------------------------------------------------------------------
+
+.pos .payment-screen .center-content {
+    min-height: 0 !important;
+    padding: 12px !important;
+    gap: 10px !important;
+}
+
+// The headline amount. `.paymentlines-container` is used twice by core - once
+// here for the due total, once inside .payment-summary for the status block -
+// so both are always addressed through their parent, never by the shared class
+// alone.
+.pos .payment-screen .center-content > .paymentlines-container {
+    flex: 0 0 auto;
+    padding: 14px 20px 16px !important;
+    border: 1px solid var(--qp-border);
+    border-radius: var(--qp-r-lg) !important;
+    background-color: var(--qp-surface) !important;
+    box-shadow: var(--qp-shadow-sm);
+    text-align: center;
+
+    // Core renders the figure with no caption at all: the first thing on the
+    // screen is a large green number that never says what it is.
+    &::before {
+        content: "Total Due";
+        display: block;
+        margin-bottom: 2px;
+        color: var(--qp-muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+
+    .total {
+        padding: 0 !important;
+        color: var(--qp-text) !important;
+        font-size: clamp(30px, 4.2vw, 56px) !important;
+        font-weight: 700 !important;
+        line-height: 1.05 !important;
+        letter-spacing: -.02em;
+    }
+}
+
+// The receipt panel. Top-aligned instead of centred, normal padding instead of
+// 150px, and it clips its own overflow so the payment list scrolls inside it
+// rather than the whole screen scrolling.
+//
+// `flex: 0 1 auto` in place of core's flex-grow-1 is what actually closes fault
+// 2: the panel is as tall as the payments in it and no taller, so a one-line
+// order is a compact card under the total instead of a tall box with a couple
+// of rows floating in it. It still shrinks - and the list inside it still
+// scrolls - once the payments outgrow the pane.
+.pos .payment-screen .payment-summary {
+    flex: 0 1 auto !important;
+    justify-content: flex-start !important;
+    min-height: 0 !important;
+    padding: 12px !important;
+    padding-inline: 12px !important;
+    gap: 10px !important;
+    overflow: hidden !important;
+    border: 1px solid var(--qp-border);
+    border-radius: var(--qp-r-lg) !important;
+    background-color: var(--qp-surface) !important;
+    box-shadow: var(--qp-shadow-sm);
+}
+
+// ---------------------------------------------------------------------------
+// Remaining / Change
+//
+// The number the cashier acts on, so it is the loudest thing in the panel.
+// Core already colour-codes the block; this only restates it in the theme
+// palette and uses amber rather than red for "still owed" - money outstanding
+// mid-sale is the normal state of this screen, not an error.
+// ---------------------------------------------------------------------------
+
+.pos .payment-screen .payment-summary > .paymentlines-container {
+    flex: 0 0 auto;
+    margin: 0 !important;
+    padding: 12px 16px !important;
+    border: 1px solid var(--qp-border-strong) !important;
+    border-radius: var(--qp-r-md) !important;
+}
+
+.pos .payment-screen .payment-summary > .paymentlines-container.text-danger {
+    background-color: var(--qp-amber-bg) !important;
+    border-color: var(--qp-amber-br) !important;
+    color: var(--qp-amber) !important;
+}
+
+.pos .payment-screen .payment-summary > .paymentlines-container.text-success {
+    background-color: var(--qp-green-bg) !important;
+    border-color: var(--qp-green-br) !important;
+    color: var(--qp-green) !important;
+}
+
+.pos .payment-screen .payment-status-container {
+    gap: 8px;
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+    font-size: 1rem !important;
+
+    > div {
+        align-items: baseline !important;
+    }
+
+    .label {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        opacity: .85;
+    }
+
+    // The `pe-5` core hangs off the amount held the figure ~3rem clear of the
+    // right edge, so it floated in the middle of nowhere instead of lining up
+    // with everything else in the panel.
+    .amount {
+        align-self: baseline !important;
+        margin-right: 0 !important;
+        padding-right: 0 !important;
+        font-size: 26px !important;
+        font-weight: 700 !important;
+        letter-spacing: -.01em;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Payment lines - the ledger of what has been taken
+// ---------------------------------------------------------------------------
+
+.pos .payment-screen .paymentlines {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 8px !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.pos .payment-screen .paymentline {
+    flex: 0 0 auto;
+    border: 1px solid var(--qp-border-strong) !important;
+    border-radius: var(--qp-r-md) !important;
+    background-color: var(--qp-surface) !important;
+    box-shadow: var(--qp-shadow-sm);
+    transition: border-color .14s, background-color .14s;
+
+    .payment-infos {
+        padding: 12px 6px 12px 16px !important;
+        font-size: 17px !important;
+        font-weight: 600;
+    }
+
+    .payment-name {
+        color: var(--qp-text);
+    }
+
+    .payment-amount {
+        padding-right: 4px !important;
+        font-size: 19px !important;
+        font-weight: 700;
+        letter-spacing: -.01em;
+    }
+
+    // Removing a payment is destructive and the hit area was a bare glyph.
+    .delete-button {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        margin: 0 10px 0 0 !important;
+        padding: 0 !important;
+        border-radius: var(--qp-r-sm);
+        background-color: var(--qp-red-bg);
+        transition: background-color .14s;
+
+        .oi { color: var(--qp-red) !important; }
+
+        &:hover { background-color: var(--qp-red-br); }
+    }
+}
+
+// The selected line is the one the numpad edits. Core marks it with `bg-200`,
+// a grey a shade off the panel, which cashiers routinely miss.
+.pos .payment-screen .paymentline.selected {
+    border-color: var(--qp-primary) !important;
+    background-color: var(--qp-primary-50) !important;
+    box-shadow: 0 0 0 3px var(--qp-primary-50);
+
+    .payment-name,
+    .payment-amount { color: var(--qp-primary-press) !important; }
+}
+
+// Terminal progress strip under a card payment.
+.pos .payment-screen .paymentline.electronic_payment {
+    background-color: var(--qp-bg) !important;
+    border-color: var(--qp-border) !important;
+    box-shadow: none;
+    font-size: 13.5px !important;
+
+    .electronic_status {
+        padding: 10px 12px !important;
+        color: var(--qp-muted);
+        font-weight: 600;
+    }
+
+    .button {
+        margin: 6px 10px 6px 0;
+        padding: 8px 14px !important;
+        border-radius: var(--qp-r-sm);
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .send_payment_cancel { background-color: var(--qp-red-bg); color: var(--qp-red); }
+    .send_force_done,
+    .send_payment_reversal { background-color: var(--qp-amber-bg); color: var(--qp-amber); }
+}
+
+// ---------------------------------------------------------------------------
+// Empty state
+//
+// PaymentScreenStatus renders this before any method is chosen. `my-auto` is
+// core's, and it is what pins the sentence to the middle of the panel; the
+// panel is top-aligned now, so it becomes a placeholder card at the top where
+// the status block will appear.
+// ---------------------------------------------------------------------------
+
+.pos .payment-screen .payment-summary > .my-auto {
+    flex: 0 0 auto;
+    margin: 0 !important;
+    padding: 28px 20px !important;
+    border: 1px dashed var(--qp-border-strong);
+    border-radius: var(--qp-r-md);
+    background-color: var(--qp-bg);
+    color: var(--qp-muted) !important;
+    font-size: 15px !important;
+}
+
+// ---------------------------------------------------------------------------
+// Short viewports
+//
+// The counter machines run at 1366x768; after browser chrome, the POS navbar
+// and the two cutoff-date bars that sit above it, the screen gets under 600px.
+// Everything in the left column gives back a few pixels so the method list
+// keeps a usable window and Validate stays where it is.
+// ---------------------------------------------------------------------------
+
+@media (max-height: 800px) {
+    .pos .payment-screen .left-content { padding: 8px !important; gap: 8px; }
+    .pos .payment-screen .paymentmethod { min-height: 48px; padding: 6px 12px !important; }
+    .pos .payment-screen .paymentmethods { gap: 6px !important; }
+    .pos .payment-screen .payment-buttons { gap: 6px !important; }
+    .pos .payment-screen .payment-buttons .button,
+    .pos .payment-screen .payment-buttons .btn { min-height: 40px; }
+    .pos .payment-screen .numpad { gap: 5px !important; }
+    .pos .payment-screen .numpad .numpad-button,
+    .pos .payment-screen .numpad .numpad-button:nth-child(4n) {
+        height: 38px;
+        min-height: 38px;
+        font-size: 16px !important;
+    }
+    .pos .payment-screen .validation {
+        height: 46px !important;
+        min-height: 46px !important;
+        font-size: 15px !important;
+    }
+    .pos .payment-screen .center-content > .paymentlines-container { padding: 10px 16px 12px !important; }
+    .pos .payment-screen .payment-status-container .amount { font-size: 22px !important; }
+}
+
+// ---------------------------------------------------------------------------
+// Narrow viewports
+//
+// Below ~768px core swaps to the ui.isSmall template, which has no
+// .left-content / .center-content at all - only the method, line and status
+// rules above reach it. These two keep the totals legible once it takes over.
+// ---------------------------------------------------------------------------
+
+@media (max-width: 767.98px) {
+    .pos .payment-screen .payment-status-container {
+        flex-direction: column-reverse !important;
+
+        > div { width: 100%; }
+    }
+
+    .pos .payment-screen .paymentlines { padding: 0 !important; }
+}
+
+
+// ---------------------------------------------------------------------------
+// Qwik Items picker
+//
+// The Qwik Item control button opens a SelectCreateDialog, which embeds the
+// *backend* product.product list view in a modal: 32px rows, 13px text, tiny
+// checkboxes and a "Select" button - fine for a desk with a mouse, unusable on
+// a counter touchscreen sitting next to the rest of this theme.
+//
+// The rules below repaint that list in the same design language as the product
+// screen above, reusing the --qp-* tokens declared at the top of this file.
+//
+// Everything is scoped under .qwik-items-dialog, the class the primary-inherit
+// template bi_pos_theme.QwikItemsDialog puts on .modal-content, so no other
+// SelectCreateDialog in the database is affected. Purely presentational as
+// well: every rule only paints elements the core list renderer already emits.
+//
+// !important again because the list markup is Bootstrap utility classes
+// (table-sm, py-1, text-end, bg-view) and web's own list stylesheet loads
+// after this bundle entry.
+// ---------------------------------------------------------------------------
+
+.qwik-items-dialog {
+    border: 0 !important;
+    border-radius: var(--qp-r-lg) !important;
+    box-shadow: var(--qp-shadow-lg) !important;
+    overflow: hidden;
+
+    // The modal is centred and sized by Bootstrap to fit its content, which
+    // makes the dialog jump between 4 rows and 40 as the search narrows. Pin
+    // it instead so the list has one stable, generous window and the footer
+    // stays put while rows scroll underneath it.
+    height: 86vh;
+    max-height: 86vh;
+
+    // -----------------------------------------------------------------------
+    // Header
+    // -----------------------------------------------------------------------
+
+    > .modal-header {
+        flex: 0 0 auto;
+        padding: 16px 20px !important;
+        border-bottom: 1px solid var(--qp-border) !important;
+        background: var(--qp-primary-50);
+
+        .modal-title {
+            color: var(--qp-text);
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -.01em;
+        }
+
+        .btn-close {
+            padding: 10px;
+            border-radius: var(--qp-r-sm);
+            opacity: .55;
+
+            &:hover { opacity: 1; background-color: var(--qp-primary-100); }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Body
+    //
+    // withBodyPadding is already false on this dialog, so the body is the
+    // scroll container for the whole view: control panel (search) on top,
+    // .o_content (the table) below it taking the remaining height.
+    // -----------------------------------------------------------------------
+
+    > .modal-body {
+        // A column, because the body now holds two things: the auto-add strip
+        // (fixed) and the view (takes the rest). Before the strip existed the
+        // view could simply be height:100%.
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        background-color: var(--qp-surface);
+
+        .o_view_controller {
+            flex: 1 1 auto;
+            min-height: 0;
+            background-color: var(--qp-surface) !important;
+        }
+
+        .o_content {
+            min-height: 0;
+            overflow: auto;
+            background-color: var(--qp-surface) !important;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Auto-add strip
+    //
+    // Holds the one switch that changes what a tap on a row means (see
+    // QwikItemsDialog in qwik_items_button.js) and the running feedback, so
+    // the cashier can see the line landed without looking away at the cart.
+    // -----------------------------------------------------------------------
+
+    .qwik-items-dialog__bar {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--qp-border);
+        background-color: var(--qp-bg);
+    }
+
+    .qwik-items-dialog__switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .qwik-items-dialog__switch-label {
+        color: var(--qp-muted);
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .qwik-items-dialog__track {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 26px;
+        border-radius: var(--qp-r-pill);
+        background-color: var(--qp-border-strong);
+        transition: background-color .15s ease;
+    }
+
+    .qwik-items-dialog__knob {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background-color: #fff;
+        box-shadow: var(--qp-shadow-sm);
+        transition: transform .15s ease;
+    }
+
+    .qwik-items-dialog__switch--on {
+        .qwik-items-dialog__track { background-color: var(--qp-primary); }
+        .qwik-items-dialog__knob  { transform: translateX(18px); }
+        .qwik-items-dialog__switch-label { color: var(--qp-primary-press); }
+    }
+
+    .qwik-items-dialog__status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .qwik-items-dialog__feedback {
+        overflow: hidden;
+        color: var(--qp-primary-press);
+        font-size: 14px;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .qwik-items-dialog__total {
+        flex: 0 0 auto;
+        padding: 3px 10px;
+        border-radius: var(--qp-r-pill);
+        background-color: var(--qp-primary-100);
+        color: var(--qp-primary-press);
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    // -----------------------------------------------------------------------
+    // Search bar
+    //
+    // The dialog runs the view with searchPanel and breadcrumbs off, so the
+    // control panel is just the search input and the pager. Turn the input
+    // into a single tall pill - the one thing a cashier actually aims at.
+    // -----------------------------------------------------------------------
+
+    .o_control_panel {
+        flex: 0 0 auto;
+        padding: 12px 16px !important;
+        border-bottom: 1px solid var(--qp-border);
+        background-color: var(--qp-surface) !important;
+        gap: 8px !important;
+    }
+
+    .o_cp_searchview {
+        .o_searchview {
+            min-height: 44px;
+            padding: 0 14px !important;
+            border: 1px solid var(--qp-border-strong) !important;
+            border-radius: var(--qp-r-pill) !important;
+            background-color: var(--qp-bg);
+            transition: border-color .12s ease, box-shadow .12s ease, background-color .12s ease;
+
+            &:focus-within {
+                border-color: var(--qp-primary) !important;
+                background-color: var(--qp-surface);
+                box-shadow: 0 0 0 3px var(--qp-primary-100);
+            }
+        }
+
+        .o_searchview_icon {
+            color: var(--qp-subtle);
+            font-size: 15px;
+        }
+
+        .o_searchview_input {
+            background: transparent;
+            font-size: 15px;
+            color: var(--qp-text);
+
+            &::placeholder { color: var(--qp-subtle); }
+        }
+
+        // Active filters ("Available in POS", a typed search term) render as
+        // facets inside the pill; tint them with the accent so it is obvious
+        // the list is filtered and where to click to drop the filter.
+        .o_searchview_facet {
+            border-radius: var(--qp-r-pill) !important;
+            background-color: var(--qp-primary-100) !important;
+            color: var(--qp-primary-press);
+            font-size: 13px;
+
+            .o_searchview_facet_label {
+                border-radius: var(--qp-r-pill) 0 0 var(--qp-r-pill) !important;
+                background-color: var(--qp-primary) !important;
+                color: #fff;
+            }
+        }
+    }
+
+    // Pager arrows are 24px hit targets in core - too small for a finger.
+    .o_pager {
+        font-size: 14px;
+        color: var(--qp-muted);
+
+        .o_pager_next,
+        .o_pager_previous {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--qp-r-sm);
+
+            &:hover { background-color: var(--qp-primary-50); color: var(--qp-primary); }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // List
+    // -----------------------------------------------------------------------
+
+    .o_list_renderer {
+        padding: 0 !important;
+    }
+
+    .o_list_table {
+        // table-striped alternates a grey on every other row; with the hover
+        // and selection tints below that reads as noise, so flatten it and let
+        // the row divider do the separating.
+        --bs-table-striped-bg: transparent;
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            padding: 10px 12px !important;
+            border-bottom: 1px solid var(--qp-border-strong) !important;
+            background-color: var(--qp-bg) !important;
+            color: var(--qp-muted) !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        tbody tr.o_data_row {
+            cursor: pointer;
+            transition: background-color .1s ease;
+
+            > td {
+                height: 52px;
+                padding: 8px 12px !important;
+                border-bottom: 1px solid var(--qp-divider) !important;
+                color: var(--qp-text);
+                font-size: 15px;
+                vertical-align: middle !important;
+            }
+
+            &:hover > td { background-color: var(--qp-primary-50) !important; }
+
+            // A row whose checkbox is ticked is about to become an order line;
+            // make that unmissable rather than a 1px checkbox state.
+            &.o_data_row_selected > td {
+                background-color: var(--qp-primary-100) !important;
+                font-weight: 600;
+            }
+        }
+
+        // Prices and quantities line up on the decimal point.
+        td.o_list_number,
+        th.o_list_number_th {
+            font-variant-numeric: tabular-nums;
+        }
+
+        td.o_list_number {
+            font-weight: 600;
+        }
+
+        // The product name is the one column that must never be clipped: a
+        // cashier picking between "TITO'S HANDMADE VODKA 750ML" and the 1.75L
+        // cannot do it from "TITO'S HAND...". Every other column in
+        // views/qwik_items_views.xml is pinned to a px width so the name gets
+        // whatever is left, and these two rules let it use a second line
+        // instead of the ellipsis .o_data_cell sets by default.
+        td[name='name'] {
+            font-weight: 600;
+            line-height: 1.25;
+            overflow: visible;
+            text-overflow: clip;
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        td[name='name'] > * {
+            overflow: visible;
+            text-overflow: clip;
+            white-space: normal;
+        }
+    }
+
+    // Selection checkboxes: 16px -> 22px, accented, centred in the row.
+    .o_list_record_selector {
+        width: 52px;
+        padding-left: 16px !important;
+
+        .form-check-input {
+            width: 22px;
+            height: 22px;
+            margin: 0;
+            border-color: var(--qp-border-strong);
+            border-radius: 6px;
+            cursor: pointer;
+
+            &:checked {
+                background-color: var(--qp-primary);
+                border-color: var(--qp-primary);
+            }
+
+            &:focus {
+                border-color: var(--qp-primary);
+                box-shadow: 0 0 0 3px var(--qp-primary-100);
+            }
+        }
+    }
+
+    // Empty state - shown when the search or the qwik_items domain matches
+    // nothing. Core renders it at full backend scale in the middle of a very
+    // tall dialog; calm it down.
+    .o_view_nocontent {
+        padding: 48px 24px !important;
+        color: var(--qp-muted);
+
+        .o_nocontent_help p { font-size: 15px; }
+    }
+
+    // -----------------------------------------------------------------------
+    // Footer
+    // -----------------------------------------------------------------------
+
+    > .modal-footer {
+        flex: 0 0 auto;
+        justify-content: flex-end !important;
+        padding: 14px 20px !important;
+        border-top: 1px solid var(--qp-border) !important;
+        background-color: var(--qp-surface);
+        gap: 10px !important;
+
+        .btn {
+            min-height: 44px;
+            padding: 0 20px;
+            border-radius: var(--qp-r-sm);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .o_form_button_cancel {
+            border: 1px solid var(--qp-border-strong) !important;
+            background-color: var(--qp-surface) !important;
+            color: var(--qp-text) !important;
+
+            &:hover { background-color: var(--qp-bg) !important; }
+        }
+    }
+
+    .qwik-items-dialog__add {
+        display: inline-flex;
+        align-items: center;
+        border: 0 !important;
+        background-color: var(--qp-primary) !important;
+        color: #fff !important;
+        box-shadow: var(--qp-shadow-sm);
+
+        &:hover:not(:disabled)  { background-color: var(--qp-primary-hover) !important; }
+        &:active:not(:disabled) { background-color: var(--qp-primary-press) !important; }
+
+        &:disabled {
+            background-color: var(--qp-border-strong) !important;
+            color: var(--qp-muted) !important;
+            box-shadow: none;
+            opacity: 1;
+        }
+    }
+
+    // "New Item" sits next to the primary button but must not compete with
+    // it - creating a product is the rare path, adding one is the common one.
+    .qwik-items-dialog__new {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--qp-primary) !important;
+        background-color: var(--qp-surface) !important;
+        color: var(--qp-primary) !important;
+
+        &:hover  { background-color: var(--qp-primary-50) !important; }
+        &:active { background-color: var(--qp-primary-100) !important; }
+    }
+
+    // Live count of ticked rows, so the cashier knows how many lines the
+    // button is about to add before pressing it.
+    .qwik-items-dialog__count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 24px;
+        height: 24px;
+        margin-left: 10px;
+        padding: 0 7px;
+        border-radius: var(--qp-r-pill);
+        background-color: rgba(255, 255, 255, .25);
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// New Qwik Item form (fallback path)
+//
+// Used only where pos_product_master is not installed, so nothing is
+// registered in `product_master_components` and the picker opens the form view
+// in views/qwik_items_views.xml instead of the Product Master create page.
+//
+// The picker's "New Item" button opens a FormViewDialog on the trimmed
+// product.template form in views/qwik_items_views.xml. FormViewDialog takes no
+// contentClass, so the modal chrome is reached through :has() on the class the
+// form arch carries; the form body is styled directly.
+//
+// Same job as the picker rules above: a backend form rendered at desk scale
+// inside a counter app, brought up to the size of the rest of this theme.
+// ---------------------------------------------------------------------------
+
+.modal-content:has(.qwik-item-form) {
+    border: 0 !important;
+    border-radius: var(--qp-r-lg) !important;
+    box-shadow: var(--qp-shadow-lg) !important;
+    overflow: hidden;
+
+    > .modal-header {
+        padding: 16px 20px !important;
+        border-bottom: 1px solid var(--qp-border) !important;
+        background: var(--qp-primary-50);
+
+        .modal-title {
+            color: var(--qp-text);
+            font-size: 18px;
+            font-weight: 700;
+        }
+    }
+
+    > .modal-footer {
+        padding: 14px 20px !important;
+        border-top: 1px solid var(--qp-border) !important;
+        background-color: var(--qp-surface);
+        gap: 10px !important;
+
+        .btn {
+            min-height: 44px;
+            padding: 0 20px;
+            border-radius: var(--qp-r-sm);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .o_form_button_save {
+            border: 0 !important;
+            background-color: var(--qp-primary) !important;
+            color: #fff !important;
+
+            &:hover { background-color: var(--qp-primary-hover) !important; }
+        }
+
+        .o_form_button_cancel {
+            border: 1px solid var(--qp-border-strong) !important;
+            background-color: var(--qp-surface) !important;
+            color: var(--qp-text) !important;
+        }
+    }
+}
+
+.qwik-item-form {
+    .o_form_sheet {
+        padding: 20px !important;
+        max-width: none !important;
+    }
+
+    // Group headers ("Identification", "Pricing & Stock").
+    .o_horizontal_separator {
+        margin-bottom: 10px !important;
+        color: var(--qp-muted) !important;
+        font-size: 11px !important;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    .o_form_label {
+        color: var(--qp-muted);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    // Touch-sized inputs. The theme sets .o_field_widget to a column flex
+    // elsewhere in this file, which is why the row is restated here - see the
+    // note in the Receipts page notes about the same trap.
+    .o_field_widget {
+        flex-direction: row;
+
+        input.o_input,
+        .o_input {
+            min-height: 40px;
+            font-size: 15px;
+        }
+    }
+
+    .oe_title input {
+        font-size: 22px !important;
+        font-weight: 700;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Small screens
+//
+// Below Odoo's isSmall breakpoint SelectCreateDialog swaps the list for a
+// kanban and Bootstrap makes the modal full-bleed, so none of the table rules
+// above apply. Keep the cards touch-sized and drop the fixed height, which is
+// what leaves room for the on-screen keyboard on a tablet.
+// ---------------------------------------------------------------------------
+
+@media (max-width: 767.98px) {
+    .qwik-items-dialog {
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0 !important;
+
+        .o_kanban_record {
+            min-height: 64px;
+            border: 1px solid var(--qp-border) !important;
+            border-radius: var(--qp-r-md) !important;
+            box-shadow: var(--qp-shadow-sm);
+            font-size: 15px;
+
+            &:hover { border-color: var(--qp-primary-200) !important; }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Control-button pad -- overflow ("More") and per-tile state
+//
+// button_pad.js owns the arrangement: it sets `order` on each tile and toggles
+// the two classes below. It never moves a node, so an OWL re-render cannot
+// undo the layout.
+// ---------------------------------------------------------------------------
+
+// A tile the config hides. Present in the DOM, reachable behind More.
+.pos .rightpane .control-buttons-modal > .qp-tile-off {
+    display: none !important;
+}
+
+// The overflow tile always sorts last, in both directions.
+.pos .rightpane .control-buttons-modal > .qp-more-tile {
+    order: 99999;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 86px;
+    padding: 10px 8px;
+    border: 1px dashed var(--qp-border-strong) !important;
+    border-radius: 14px !important;
+    background-color: var(--qp-surface);
+    color: var(--qp-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    box-shadow: var(--qp-shadow-sm);
+    transition: transform .12s, box-shadow .12s, border-color .12s, color .12s;
+
+    .fa { font-size: 20px; }
+
+    &:hover {
+        transform: translateY(-1px);
+        border-color: var(--qp-primary-200) !important;
+        color: var(--qp-primary);
+        box-shadow: var(--qp-shadow-lg);
+    }
+    &:active { transform: translateY(0); }
+}
+
+// While the overflow set is showing, the tile reads as the way back out.
+.pos .rightpane .control-buttons-modal > .qp-more-tile.qp-more-tile-open {
+    border-style: solid !important;
+    border-color: var(--qp-primary) !important;
+    background-color: var(--qp-primary-50);
+    color: var(--qp-primary);
+}
+
+// A quiet marker so it is obvious at a glance which set is on screen.
+.pos .rightpane .control-buttons-modal.qp-more-open {
+    position: relative;
+    padding-top: 26px !important;
+
+    &::before {
+        content: "Hidden buttons";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+        color: var(--qp-muted);
+    }
+}
+
+// Logo artwork written by button_pad.js (an <img>, not innerHTML).
+.pos .rightpane .control-buttons-modal > button .qp-tile-logo {
+    height: 28px !important;
+    width: auto !important;
+    margin: 0 !important;
+    object-fit: contain;
+}

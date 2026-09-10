@@ -1,0 +1,18 @@
+<odoo>
+    <data>
+        <record id="CreateRfqButton" model="ir.ui.view">
+            <field name="name">Create RFQ Button</field>
+            <field name="model">pos.config</field>
+            <field name="inherit_id" ref="point_of_sale.view_pos_product_screen"/>
+            <field name="arch" type="xml">
+                <!-- Assuming a more general container for buttons -->
+                <xpath expr="//div[contains(@class, 'button-container')]" position="inside">
+                    <button type="button" class="control-button" t-on-click="onClick">
+                        <i class="fa fa-file-text-o" aria-hidden="true"/>
+                        <span>Create RFQ</span>
+                    </button>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

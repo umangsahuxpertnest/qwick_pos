@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+        <record id="res_config_settings_view_form" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.inherit</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form" />
+            <field name="arch" type="xml">
+                <xpath expr="//block[@id='pos_interface_section']" position="before">
+					<h2>Invoice Pack Configuration for POS Order</h2>
+                    <div class="row mt16 o_settings_container">
+                        <div class="col-md-6 col-xs-12 o_setting_box"  >
+
+                            <div class="o_setting_right_pane">
+                                <label for='pos_invoice_option_pack'/>
+                                <div class="text-muted">
+                                    Invoice Option for Pack Item..
+                                </div>
+                                
+                            </div>
+                            <div class="o_setting_right_pane">
+                                <field name="pos_invoice_option_pack" widget='radio'/>
+                            </div>                                
+                        </div>
+
+                        <div class="col-md-6 col-xs-12 o_setting_box"  >
+
+                            <div class="o_setting_right_pane">
+                                <label for='pos_stock_option_pack'/>
+                                <div class="text-muted">
+                                    Stock Management for Bundle Product Pack.
+                                </div>
+                                
+                            </div>
+                            <div class="o_setting_right_pane">
+                                <field name="pos_stock_option_pack" widget='radio'/>
+                            </div>
+                        </div>
+                    </div>
+				</xpath>
+			</field>
+	   </record>
+	</data>
+</odoo>

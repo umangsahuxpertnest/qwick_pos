@@ -1,0 +1,1047 @@
+// Product Master page.
+//
+// Everything is scoped under `.o_pm_app` so the palette below cannot leak into
+// the rest of the backend. Odoo's own field widgets are rendered inside these
+// cards, so the last block re-skins `.o_field_widget` locally rather than
+// globally.
+
+.o_pm_app {
+    --pm-primary: #08805F;
+    --pm-primary-hover: #067050;
+    --pm-primary-press: #05563F;
+    --pm-primary-50: #EFFBF7;
+    --pm-primary-100: #D6F5EA;
+    --pm-primary-200: #A9EBD5;
+
+    --pm-bg: #F6F7F9;
+    --pm-surface: #FFFFFF;
+    --pm-border: #ECEEF2;
+    --pm-border-strong: #E1E4EA;
+    --pm-divider: #F0F1F4;
+    --pm-text: #0F1728;
+    --pm-muted: #667085;
+    --pm-subtle: #98A2B3;
+
+    --pm-green: #067647;
+    --pm-green-bg: #ECFDF3;
+    --pm-green-br: #ABEFC6;
+    --pm-amber: #B54708;
+    --pm-amber-bg: #FFFAEB;
+    --pm-amber-br: #FEDF89;
+    --pm-red: #B42318;
+    --pm-red-bg: #FEF3F2;
+    --pm-red-br: #FECDCA;
+    --pm-blue: #175CD3;
+    --pm-blue-bg: #EFF8FF;
+    --pm-blue-br: #B2DDFF;
+
+    --pm-shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+    --pm-shadow-md: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+    --pm-shadow-lg: 0 12px 32px rgba(16, 24, 40, .10), 0 4px 8px rgba(16, 24, 40, .05);
+    --pm-shadow-drawer: -16px 0 40px rgba(16, 24, 40, .14);
+
+    --pm-r-sm: 8px;
+    --pm-r-md: 12px;
+    --pm-r-lg: 16px;
+    --pm-r-pill: 999px;
+
+    position: relative;
+    height: 100%;
+    overflow: auto;
+    background: var(--pm-bg);
+    color: var(--pm-text);
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: -.006em;
+
+    .num { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+    .muted { color: var(--pm-subtle); }
+    .suffix { color: var(--pm-muted); margin-left: 2px; }
+
+    .o_pm_icon { width: 18px; height: 18px; flex: none; }
+
+    .o_pm_loading,
+    .o_pm_muted_block {
+        padding: 24px;
+        color: var(--pm-subtle);
+        font-size: 13px;
+    }
+
+    // -- Topbar ---------------------------------------------------------
+    .o_pm_topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 56px;
+        padding: 0 24px;
+        background: var(--pm-surface);
+        border-bottom: 1px solid var(--pm-border);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+    }
+
+    .o_pm_crumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--pm-muted);
+        white-space: nowrap;
+
+        a { cursor: pointer; }
+        a:hover { color: var(--pm-primary); }
+        .sep { color: var(--pm-subtle); }
+        .cur { color: var(--pm-text); font-weight: 600; }
+    }
+
+    .o_pm_search {
+        margin-left: 8px;
+        flex: 1;
+        max-width: 520px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 38px;
+        padding: 0 12px;
+        background: var(--pm-bg);
+        border: 1px solid var(--pm-border);
+        border-radius: var(--pm-r-sm);
+
+        &:focus-within {
+            background: #fff;
+            border-color: var(--pm-primary-200);
+            box-shadow: 0 0 0 4px var(--pm-primary-50);
+        }
+        .o_pm_icon { color: var(--pm-subtle); width: 17px; height: 17px; }
+        input {
+            border: 0;
+            outline: 0;
+            background: transparent;
+            flex: 1;
+            font-size: 13.5px;
+            color: var(--pm-text);
+        }
+    }
+
+    .o_pm_topright { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+    .o_pm_iconbtn {
+        width: 36px;
+        height: 36px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: var(--pm-r-sm);
+        border: 1px solid var(--pm-border);
+        background: var(--pm-surface);
+        color: var(--pm-muted);
+        cursor: pointer;
+
+        &:hover { background: var(--pm-bg); color: var(--pm-text); }
+    }
+
+    // -- Buttons --------------------------------------------------------
+    .o_pm_btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: var(--pm-r-sm);
+        border: 1px solid transparent;
+        font-weight: 600;
+        font-size: 13px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: .14s;
+
+        .o_pm_icon { width: 16px; height: 16px; }
+
+        &.sm { height: 34px; padding: 0 12px; font-size: 12.5px; }
+
+        &.primary {
+            background: var(--pm-primary);
+            color: #fff;
+            box-shadow: var(--pm-shadow-sm);
+            &:hover { background: var(--pm-primary-hover); }
+            &:active { background: var(--pm-primary-press); }
+        }
+        &.ghost {
+            background: var(--pm-surface);
+            color: var(--pm-text);
+            border-color: var(--pm-border-strong);
+            &:hover { background: var(--pm-bg); }
+        }
+        &[disabled] { opacity: .6; cursor: default; }
+    }
+
+    // -- Content --------------------------------------------------------
+    .o_pm_content {
+        padding: 20px 24px 48px;
+        max-width: 1720px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    // -- Product header -------------------------------------------------
+    .o_pm_head {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 16px 18px;
+        background: var(--pm-surface);
+        border: 1px solid var(--pm-border);
+        border-radius: var(--pm-r-lg);
+        box-shadow: var(--pm-shadow-md);
+    }
+
+    .o_pm_img {
+        width: 76px;
+        height: 76px;
+        flex: none;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        border-radius: var(--pm-r-md);
+        border: 1px solid var(--pm-primary-100);
+        background: linear-gradient(160deg, #EFFBF7, #D6F5EA);
+
+        img { width: 100%; height: 100%; object-fit: contain; }
+    }
+
+    .o_pm_core {
+        min-width: 0;
+        flex: none;
+        padding-right: 20px;
+        border-right: 1px solid var(--pm-divider);
+    }
+
+    .o_pm_titlerow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .o_pm_name { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+
+    .o_pm_meta {
+        display: flex;
+        gap: 16px;
+        margin-top: 7px;
+        flex-wrap: wrap;
+
+        .m { font-size: 12px; color: var(--pm-muted); }
+        .m b { color: var(--pm-text); font-weight: 600; }
+    }
+
+    .o_pm_headstats {
+        display: flex;
+        gap: 26px;
+        padding-left: 20px;
+        flex: 1;
+
+        .pstat .k {
+            font-size: 11px;
+            color: var(--pm-subtle);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            margin-bottom: 3px;
+        }
+        .pstat .v { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+        .pstat .v.up { color: var(--pm-green); }
+    }
+
+    // -- Badges ---------------------------------------------------------
+    .o_pm_badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: var(--pm-r-pill);
+        border: 1px solid transparent;
+
+        .d { width: 6px; height: 6px; border-radius: 50%; }
+
+        &.ok { background: var(--pm-green-bg); color: var(--pm-green); border-color: var(--pm-green-br); }
+        &.ok .d { background: var(--pm-green); }
+        &.warn { background: var(--pm-amber-bg); color: var(--pm-amber); border-color: var(--pm-amber-br); }
+        &.info { background: var(--pm-blue-bg); color: var(--pm-blue); border-color: var(--pm-blue-br); }
+        &.age { background: var(--pm-red-bg); color: var(--pm-red); border-color: var(--pm-red-br); }
+    }
+
+    // -- KPI strip ------------------------------------------------------
+    .o_pm_kpis {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        margin-top: 16px;
+    }
+
+    .o_pm_kpi {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: var(--pm-surface);
+        border: 1px solid var(--pm-border);
+        border-radius: var(--pm-r-md);
+        box-shadow: var(--pm-shadow-sm);
+
+        &:hover { border-color: var(--pm-border-strong); }
+
+        .kpi_ic {
+            width: 34px;
+            height: 34px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+
+            .o_pm_icon { width: 17px; height: 17px; }
+
+            &.v { background: var(--pm-primary-50); color: var(--pm-primary); }
+            &.g { background: var(--pm-green-bg); color: var(--pm-green); }
+            &.b { background: var(--pm-blue-bg); color: var(--pm-blue); }
+            &.a { background: var(--pm-amber-bg); color: var(--pm-amber); }
+        }
+
+        .k { font-size: 11px; color: var(--pm-muted); font-weight: 600; }
+        .v { font-size: 16px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+        .v small { font-size: 11px; font-weight: 600; margin-left: 4px; }
+
+        .trend-up { color: var(--pm-green); }
+        .trend-dn { color: var(--pm-red); }
+    }
+
+    // -- Cards ----------------------------------------------------------
+    .o_pm_section {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--pm-subtle);
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        margin: 26px 2px 12px;
+    }
+
+    .o_pm_cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .o_pm_card {
+        display: flex;
+        flex-direction: column;
+        padding: 18px 20px;
+        background: var(--pm-surface);
+        border: 1px solid var(--pm-border);
+        border-radius: var(--pm-r-lg);
+        box-shadow: var(--pm-shadow-md);
+        transition: .16s;
+
+        &:hover { box-shadow: var(--pm-shadow-lg); border-color: var(--pm-border-strong); }
+        &.wide { grid-column: 1 / -1; }
+
+        .card_head { display: flex; align-items: center; gap: 11px; margin-bottom: 16px; }
+
+        .card_ic {
+            width: 36px;
+            height: 36px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--pm-primary-50);
+            color: var(--pm-primary);
+
+            .o_pm_icon { width: 19px; height: 19px; }
+        }
+
+        .card_titles { flex: 1; min-width: 0; }
+        .card_titles h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+        .card_titles p { margin: 2px 0 0; font-size: 12px; color: var(--pm-subtle); }
+
+        .fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px 20px;
+            margin-bottom: 16px;
+
+            &.two { grid-template-columns: 1fr 1fr; }
+        }
+        &.wide .fields { grid-template-columns: repeat(5, 1fr); }
+
+        .field .fk { font-size: 11.5px; color: var(--pm-muted); font-weight: 500; margin-bottom: 3px; }
+        .field .fv {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex-wrap: wrap;
+
+            &.pos { color: var(--pm-green); }
+            &.neg { color: var(--pm-red); }
+        }
+
+        .card_foot {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-top: 14px;
+            border-top: 1px solid var(--pm-divider);
+
+            .o_pm_btn { margin-left: auto; }
+        }
+        .foot_note { font-size: 12px; color: var(--pm-subtle); }
+    }
+
+    // -- Tables ---------------------------------------------------------
+    .o_pm_tbl_wrap {
+        overflow-x: auto;
+        margin-bottom: 16px;
+        border: 1px solid var(--pm-border);
+        border-radius: var(--pm-r-md);
+    }
+
+    .o_pm_tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+
+        th {
+            text-align: left;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--pm-subtle);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            padding: 10px 12px;
+            background: var(--pm-bg);
+            border-bottom: 1px solid var(--pm-border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--pm-divider);
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: var(--pm-primary-50); }
+
+        .r { text-align: right; }
+        .c { text-align: center; }
+        .r .o_field_widget { justify-content: flex-end; }
+        .c .o_field_widget { justify-content: center; }
+        .pos { color: var(--pm-green); font-weight: 600; }
+    }
+
+    .o_pm_row_click { cursor: pointer; }
+
+    // -- Drawer ---------------------------------------------------------
+    // Both layers sit *below* Odoo's overlay container ($zindex-modal, 1055).
+    // Everything a field opens - the many2one "Search More" dialog, the create
+    // confirmation, a ValidationError raised by Save - renders in that
+    // container, so a drawer above it would swallow them.
+    .o_pm_backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(16, 24, 40, .32);
+        opacity: 0;
+        visibility: hidden;
+        transition: .22s;
+        z-index: 1040;
+
+        &.open { opacity: 1; visibility: visible; }
+    }
+
+    .o_pm_drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100vh;
+        width: 38%;
+        min-width: 460px;
+        max-width: 640px;
+        display: flex;
+        flex-direction: column;
+        background: var(--pm-surface);
+        box-shadow: var(--pm-shadow-drawer);
+        transform: translateX(100%);
+        transition: transform .28s cubic-bezier(.4, 0, .15, 1);
+        z-index: 1045;
+
+        // `transform: none`, NOT translateX(0). Any transform other than none
+        // makes this element the containing block for its position:fixed
+        // descendants, and Odoo positions every autocomplete dropdown by
+        // writing viewport coordinates onto a position:fixed element
+        // (core/position/utils.js). With a transform still applied, those
+        // coordinates get re-based on the drawer and the dropdown lands far off
+        // screen - which is why the many2one pickers in the packaging, barcode
+        // and vendor drawers appeared to do nothing.
+        &.open { transform: none; }
+
+        .drawer_head {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--pm-border);
+
+            .d_ic {
+                width: 40px;
+                height: 40px;
+                flex: none;
+                display: grid;
+                place-items: center;
+                border-radius: 11px;
+                background: var(--pm-primary-50);
+                color: var(--pm-primary);
+                .o_pm_icon { width: 20px; height: 20px; }
+            }
+
+            h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+            p { margin: 3px 0 0; font-size: 12.5px; color: var(--pm-muted); }
+        }
+
+        .drawer_close {
+            margin-left: auto;
+            width: 34px;
+            height: 34px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: var(--pm-r-sm);
+            border: 1px solid var(--pm-border);
+            background: var(--pm-surface);
+            color: var(--pm-muted);
+            cursor: pointer;
+
+            &:hover { background: var(--pm-bg); color: var(--pm-text); }
+        }
+
+        .drawer_body { flex: 1; overflow-y: auto; padding: 22px 24px; }
+
+        .drawer_foot {
+            display: flex;
+            gap: 10px;
+            padding: 16px 24px;
+            border-top: 1px solid var(--pm-border);
+            background: var(--pm-surface);
+
+            .o_pm_btn { flex: 1; justify-content: center; height: 42px; }
+        }
+    }
+
+    // -- Drawer forms ---------------------------------------------------
+    .o_pm_form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px 14px;
+    }
+
+    // Groups the New product drawer into Identity / Pricing / Availability;
+    // the editor drawers are short enough to stay one flat form.
+    .o_pm_section {
+        & + & { margin-top: 22px; }
+
+        .o_pm_section_title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--pm-border);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--pm-muted);
+
+            .o_pm_icon { width: 15px; height: 15px; color: var(--pm-primary); }
+        }
+    }
+
+    .form_row {
+        min-width: 0;
+
+        &.full { grid-column: 1 / -1; }
+        &.split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+    }
+
+    label.fl {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--pm-text);
+        margin-bottom: 7px;
+    }
+
+    // The image uploader is a bare <img>: box it so a small thumbnail (or the
+    // empty placeholder) still reads as a drop target rather than a stray icon.
+    .o_field_image img {
+        border: 1px solid var(--pm-border);
+        border-radius: var(--pm-r-sm);
+        background: var(--pm-bg);
+        object-fit: contain;
+        padding: 6px;
+    }
+
+    .o_pm_callout {
+        display: flex;
+        gap: 10px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        border-radius: var(--pm-r-sm);
+        background: var(--pm-primary-50);
+        border: 1px solid var(--pm-primary-100);
+
+        .o_pm_icon { color: var(--pm-primary); margin-top: 1px; }
+        p { margin: 0; font-size: 12.5px; line-height: 1.5; }
+        b { color: var(--pm-primary); }
+    }
+
+    // -- Quick pack ------------------------------------------------------
+    // One tap = one complete packaging line. The chips are the pack sizes this
+    // catalogue actually uses; anything else is typed next to them.
+    .o_pm_quick {
+        padding: 14px;
+        margin-bottom: 18px;
+        border: 1px solid var(--pm-border-strong);
+        border-radius: var(--pm-r-md);
+        background: var(--pm-surface);
+
+        .quick_row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quick_chip {
+            min-width: 48px;
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid var(--pm-border-strong);
+            border-radius: var(--pm-r-sm);
+            background: #fff;
+            color: var(--pm-text);
+            font-size: 14px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+
+            &:hover:not(:disabled) {
+                border-color: var(--pm-primary-200);
+                background: var(--pm-primary-50);
+                color: var(--pm-primary);
+            }
+            &.used, &:disabled {
+                background: var(--pm-bg);
+                border-color: var(--pm-border);
+                color: var(--pm-subtle);
+                cursor: default;
+            }
+        }
+
+        // The typed size and its button travel together, so a narrow drawer
+        // never wraps the Add button away from the box it belongs to.
+        .quick_custom {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quick_or {
+            font-size: 12px;
+            color: var(--pm-subtle);
+            padding: 0 2px;
+        }
+
+        .quick_input {
+            width: 88px;
+            height: 38px;
+            padding: 0 10px;
+            border: 1px solid var(--pm-border-strong);
+            border-radius: var(--pm-r-sm);
+            background: #fff;
+            font-size: 14px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+
+            &:focus { outline: none; border-color: var(--pm-primary); }
+        }
+
+        .quick_go {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 14px;
+            border: 1px solid var(--pm-primary);
+            border-radius: var(--pm-r-sm);
+            background: var(--pm-primary);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+
+            &:hover:not(:disabled) { background: var(--pm-primary-hover); }
+            &:disabled { opacity: .6; cursor: default; }
+            .o_pm_icon { width: 15px; height: 15px; }
+        }
+
+        .quick_note {
+            margin: 9px 0 0;
+            font-size: 11.5px;
+            line-height: 1.45;
+            color: var(--pm-muted);
+        }
+    }
+
+    // A pack line that reads as a multipack but holds one unit - the silent
+    // mispricing this drawer is meant to stop.
+    .o_pm_line_alert {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 2px 0 12px;
+        padding: 9px 11px;
+        border: 1px solid var(--pm-amber-br);
+        border-radius: var(--pm-r-sm);
+        background: var(--pm-amber-bg);
+        color: var(--pm-amber);
+
+        .o_pm_icon { width: 16px; height: 16px; flex: 0 0 auto; }
+        p { margin: 0; flex: 1 1 auto; font-size: 12.5px; line-height: 1.4; }
+
+        button {
+            flex: 0 0 auto;
+            height: 30px;
+            padding: 0 11px;
+            border: 1px solid var(--pm-amber-br);
+            border-radius: 7px;
+            background: #fff;
+            color: var(--pm-amber);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+
+            &:hover { background: var(--pm-amber-br); }
+        }
+    }
+
+    // -- Repeatable line editors ----------------------------------------
+    .o_pm_lines { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+
+    .o_pm_line_card {
+        position: relative;
+        padding: 14px;
+        border: 1px solid var(--pm-border);
+        border-radius: var(--pm-r-md);
+        background: var(--pm-bg);
+
+        .line_del {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border-radius: 7px;
+            border: 1px solid var(--pm-border-strong);
+            background: #fff;
+            color: var(--pm-muted);
+            cursor: pointer;
+            z-index: 1;
+
+            &:hover { background: var(--pm-red-bg); color: var(--pm-red); border-color: var(--pm-red-br); }
+            .o_pm_icon { width: 15px; height: 15px; }
+        }
+    }
+
+    .o_pm_rep_row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 8px;
+        padding: 10px;
+        border: 1px solid var(--pm-border);
+        border-radius: var(--pm-r-sm);
+        background: var(--pm-bg);
+
+        .rep_cell { flex: 1 1 140px; min-width: 0; }
+        .rep_cell.grow { flex: 2 1 200px; }
+
+        .rep_del {
+            flex: 0 0 auto;
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: var(--pm-r-sm);
+            border: 1px solid var(--pm-border-strong);
+            background: #fff;
+            color: var(--pm-muted);
+            cursor: pointer;
+
+            &:hover { background: var(--pm-red-bg); color: var(--pm-red); border-color: var(--pm-red-br); }
+        }
+    }
+
+    .ck_row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding-top: 2px;
+
+        .ck {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin: 0;
+            cursor: pointer;
+        }
+    }
+
+    .o_pm_add {
+        width: 100%;
+        height: 42px;
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px dashed var(--pm-primary-200);
+        border-radius: var(--pm-r-sm);
+        background: var(--pm-primary-50);
+        color: var(--pm-primary);
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+
+        &:hover { background: var(--pm-primary-100); }
+    }
+
+    // -- Odoo field widgets, re-skinned locally --------------------------
+    .o_field_widget {
+        display: inline-flex;
+        align-items: center;
+        min-width: 0;
+        max-width: 100%;
+
+        input.o_input,
+        textarea.o_input,
+        select.o_input {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--pm-border-strong);
+            border-radius: var(--pm-r-sm);
+            background: #fff;
+            font-size: 14px;
+            color: var(--pm-text);
+            outline: 0;
+            transition: .14s;
+
+            &:focus {
+                border-color: var(--pm-primary);
+                box-shadow: 0 0 0 4px var(--pm-primary-50);
+            }
+        }
+        textarea.o_input { height: auto; padding: 10px 12px; }
+    }
+
+    // Core paints invalid fields through --o-input-border-color, which the
+    // hard-coded border above wins against, so restate it locally. Without it
+    // a blocked Save gives no clue which line is missing a required value.
+    .o_field_widget.o_field_invalid {
+        input.o_input,
+        textarea.o_input,
+        select.o_input {
+            border-color: var(--pm-red);
+            background: var(--pm-red-bg);
+
+            &:focus { box-shadow: 0 0 0 4px var(--pm-red-bg); }
+        }
+    }
+
+    // MonetaryField paints the currency symbol through a second, absolutely
+    // positioned `span.o_input` layered over the real input. Both pick up the
+    // bordered input look above, so the overlay drew a stray line across Cost
+    // and Sale price - offset from the box, because the input has a fixed
+    // height while the overlay sits at the top of the content area. Put the
+    // box on the flex wrapper instead and let the two children render bare on
+    // identical metrics, so the symbol lands on its own value.
+    .o_field_widget.o_field_monetary > div {
+        padding: 8px 12px;
+        border: 1px solid var(--pm-border-strong);
+        border-radius: var(--pm-r-sm);
+        background: #fff;
+        transition: .14s;
+
+        &:focus-within {
+            border-color: var(--pm-primary);
+            box-shadow: 0 0 0 4px var(--pm-primary-50);
+        }
+
+        input.o_input,
+        span.o_input {
+            height: auto;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            font-size: 14px;
+            line-height: 22px;
+        }
+    }
+
+    .o_field_widget.o_field_monetary.o_field_invalid > div {
+        border-color: var(--pm-red);
+        background: var(--pm-red-bg);
+
+        &:focus-within { box-shadow: 0 0 0 4px var(--pm-red-bg); }
+    }
+
+    // Read-only cells and table cells keep the plain text look.
+    .field .fv .o_field_widget,
+    .o_pm_tbl .o_field_widget {
+        input.o_input,
+        textarea.o_input,
+        select.o_input {
+            height: auto;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+            font-size: inherit;
+            font-weight: inherit;
+            color: inherit;
+        }
+    }
+
+    // Checkboxes stay compact wherever they appear.
+    .o_field_boolean {
+        input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--pm-primary); }
+    }
+
+    // -- New product page ------------------------------------------------
+    // Reuses the record page's shell (topbar / head / cards); only the card
+    // bodies differ, since every field here is editable in place.
+    .o_pm_create {
+        .o_pm_img .o_pm_icon { width: 30px; height: 30px; color: var(--pm-primary); }
+
+        .o_pm_sub { margin: 3px 0 0; font-size: 12px; color: var(--pm-subtle); }
+
+        // The callout sits in the header slot the record page gives to its
+        // stats, which a product that does not exist yet has none of.
+        .o_pm_headnote {
+            flex: 1;
+            min-width: 220px;
+
+            .o_pm_callout { margin-bottom: 0; }
+        }
+
+        // Wide cards hold the long Identity form; three columns keep the
+        // inputs at a readable width instead of stretching across the page.
+        .o_pm_card.wide .o_pm_form { grid-template-columns: repeat(3, 1fr); }
+
+        // A bare checkbox is 16px tall next to 40px inputs, which pulls the
+        // whole grid row up; give it the same box so the rows line up.
+        .o_field_boolean { height: 40px; }
+
+        .o_pm_pagefoot {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: sticky;
+            bottom: 0;
+            margin-top: 16px;
+            padding: 14px 18px;
+            background: var(--pm-surface);
+            border: 1px solid var(--pm-border);
+            border-radius: var(--pm-r-lg);
+            box-shadow: var(--pm-shadow-lg);
+
+            .foot_note { flex: 1; min-width: 0; font-size: 12px; color: var(--pm-subtle); }
+        }
+    }
+
+    // -- Responsive -----------------------------------------------------
+    @media (max-width: 1400px) {
+        .o_pm_kpis { grid-template-columns: repeat(3, 1fr); }
+        .o_pm_card.wide .fields { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 1100px) {
+        .o_pm_cards { grid-template-columns: 1fr; }
+        .o_pm_card .fields { grid-template-columns: 1fr 1fr; }
+        .o_pm_headstats { display: none; }
+        .o_pm_core { border-right: 0; }
+        .o_pm_create .o_pm_head { flex-wrap: wrap; }
+        .o_pm_create .o_pm_card.wide .o_pm_form { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 800px) {
+        .o_pm_kpis { grid-template-columns: repeat(2, 1fr); }
+        .o_pm_drawer { width: 100%; min-width: 0; max-width: none; }
+        .o_pm_form { grid-template-columns: 1fr; }
+        .o_pm_create .o_pm_card.wide .o_pm_form { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Create page as a dialog (ProductCreatorDialog)
+//
+// Outside `.o_pm_app`, because it styles the modal the page is put *inside*.
+//
+// The page styles itself; the only thing it lacks in a modal is something to
+// scroll against. As a client action `.o_pm_app` fills the viewport, here it
+// has to fill the dialog - otherwise Bootstrap sizes the modal to the content
+// and the cards run off the bottom of the screen with no scrollbar.
+// ---------------------------------------------------------------------------
+
+.o_pm_creator_dialog {
+    height: 90vh;
+    max-height: 90vh;
+    border: 0;
+    overflow: hidden;
+
+    > .modal-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        padding: 0;
+
+        .o_pm_app,
+        .o_pm_page {
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+    }
+}
+
+@media (max-width: 767.98px) {
+    .o_pm_creator_dialog {
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+    }
+}

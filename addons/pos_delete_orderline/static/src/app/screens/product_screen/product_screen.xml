@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" inherit_id="point_of_sale_template"
+           xml:space="preserve">
+
+    <!--
+        Orderline is shared by the cart, the receipt, the ticket screen and the
+        order details, so the buttons are not hardcoded here any more: this
+        template only opens two slots. Only OrderSummary (below) fills them,
+        and it is also the only component that holds the real orderline record
+        the handlers need.
+
+        Both extensions are kept in this one file on purpose: a new file in the
+        manifest is only picked up after an Odoo restart (the running process
+        caches the module manifest), while an edit to an already-declared file
+        needs no more than an asset-bundle flush.
+    -->
+    <t t-inherit="point_of_sale.Orderline" t-inherit-mode="extension">
+
+        <!-- Remove-line icon, on the right of the line total. -->
+        <xpath expr="//div[@t-if='props.showTaxGroupLabels']" position="after">
+            <t t-slot="lineActions"/>
+        </xpath>
+
+        <xpath expr="//ul[hasclass('info-list')]" position="replace">
+            <ul class="info-list ms-2">
+                <li class="price-per-unit">
+                    <!-- Quantity stepper on the product screen; everywhere
+                         else this falls back to a plain quantity. -->
+                    <t t-slot="qtyControls">
+                        <em t-esc="Math.trunc(line.qty)" class="qty fst-normal fw-bolder me-1 ms-1"/>
+                    </t>
+                    x
+                    <s t-esc="(+line.oldUnitPrice).toFixed(2)" t-if="line.oldUnitPrice"/>
+                    <t t-esc="(+line.final_price).toFixed(2)" t-if="line.final_price &gt; 0"/>
+                    <t t-esc="(+line.unitPrice).toFixed(2)" t-if="line.final_price &lt;= 0"/>
+                    <span t-if="line.unit"> / <t t-esc="line.unit"/></span>
+                </li>
+            </ul>
+        </xpath>
+    </t>
+
+    <!--
+        The stepper and the remove icon are declared inside OrderSummary
+        because `line` is the real pos.order.line record in this scope. That is
+        what makes a single click enough: the handler is told which line was
+        clicked instead of having to look up the selected one.
+
+        `.stop` keeps the click off the parent <Orderline>, whose own handler
+        (OrderSummary.clickLine) toggles the line selection - that toggle is
+        what used to swallow every other click.
+    -->
+    <t t-inherit="point_of_sale.OrderSummary" t-inherit-mode="extension">
+        <xpath expr="//Orderline" position="inside">
+
+            <t t-set-slot="qtyControls">
+                <button class="btn btn-sm btn-success p-0 no-print me-1"
+                        style="width: 1.5rem; height: 1.5rem;"
+                        title="Increase quantity"
+                        t-att-disabled="!this.canStepQty(line)"
+                        t-on-click.stop="() => this.changeLineQty(line, 1)">+</button>
+
+                <em t-esc="Math.trunc(line.get_quantity())"
+                    class="qty fst-normal fw-bolder me-1 ms-1"/>
+
+                <button class="btn btn-sm btn-danger p-0 no-print ms-1"
+                        style="width: 1.5rem; height: 1.5rem;"
+                        title="Decrease quantity"
+                        t-att-disabled="!this.canDecreaseQty(line)"
+                        t-on-click.stop="() => this.changeLineQty(line, -1)">-</button>
+            </t>
+
+            <t t-set-slot="lineActions">
+                <i id="clear_icon" class="fa fa-times-circle no-print"
+                   style="margin-left: 3%; font-size: 30px; cursor: pointer;"
+                   role="button" title="Remove this product"
+                   t-on-click.stop="() => this.removeLine(line)"/>
+            </t>
+
+        </xpath>
+    </t>
+</templates>

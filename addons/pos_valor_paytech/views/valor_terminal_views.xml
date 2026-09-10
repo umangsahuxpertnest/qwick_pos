@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List view -->
+    <record id="view_valor_terminal_list" model="ir.ui.view">
+        <field name="name">valor.terminal.list</field>
+        <field name="model">valor.terminal</field>
+        <field name="arch" type="xml">
+            <list string="Valor Terminals">
+                <field name="name"/>
+                <field name="epi"/>
+                <field name="device_model"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'online'"
+                       decoration-danger="state == 'offline'"
+                       decoration-warning="state == 'busy'"
+                       decoration-muted="state == 'unknown'"/>
+                <field name="last_seen"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="transaction_count"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form view -->
+    <record id="view_valor_terminal_form" model="ir.ui.view">
+        <field name="name">valor.terminal.form</field>
+        <field name="model">valor.terminal</field>
+        <field name="arch" type="xml">
+            <form string="Valor Terminal">
+                <header>
+                    <button name="action_check_status" type="object"
+                            string="Check Status" class="btn-primary"/>
+                    <button name="action_settlement" type="object"
+                            string="Settle Batch"
+                            confirm="Close the current batch on this terminal? This settles all pending transactions."/>
+                    <button name="action_report_open" type="object"
+                            string="Open Report"/>
+                    <button name="action_report_close" type="object"
+                            string="Close Report"/>
+                    <button name="action_reprint" type="object"
+                            string="Reprint Last"/>
+                    <button name="action_param_download" type="object"
+                            string="Download Params"
+                            groups="base.group_no_one"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="unknown,online,offline,busy"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_transactions" type="object"
+                                class="oe_stat_button" icon="fa-list">
+                            <field name="transaction_count" widget="statinfo"
+                                   string="Transactions"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived"
+                            bg_color="bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Counter 1 PAX"/></h1>
+                    </div>
+                    <group>
+                        <group string="Device">
+                            <field name="epi" placeholder="2XXXXXXXXX"/>
+                            <field name="tid"/>
+                            <field name="mid"/>
+                            <field name="device_model"/>
+                        </group>
+                        <group string="Connection">
+                            <field name="connection_mode" widget="radio"/>
+                            <!-- Local (Direct TCP) -->
+                            <field name="local_ip"
+                                   placeholder="192.168.1.50"
+                                   invisible="connection_mode != 'local_tcp'"
+                                   required="connection_mode == 'local_tcp'"/>
+                            <field name="local_port"
+                                   invisible="connection_mode != 'local_tcp'"/>
+                            <!-- USB (Direct Serial) — no IP needed -->
+                            <field name="serial_port"
+                                   placeholder="auto-detect (or COM3 / /dev/ttyUSB0)"
+                                   invisible="connection_mode != 'usb'"/>
+                            <field name="baud_rate"
+                                   invisible="connection_mode != 'usb'"/>
+                            <!-- Shared by both direct modes -->
+                            <field name="agent_url"
+                                   invisible="connection_mode == 'cloud'"/>
+                        </group>
+                        <group string="Status">
+                            <field name="last_seen"/>
+                            <field name="last_error" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="API Credentials (this machine)"
+                           name="valor_machine_credentials"
+                           invisible="connection_mode != 'cloud'">
+                        <div class="text-muted" colspan="2">
+                            Enter this machine's own Valor APP ID / APP Key here.
+                            Leave a field blank to use the global value from Settings.
+                        </div>
+                        <group>
+                            <field name="app_id" placeholder="32-character APP ID"/>
+                            <field name="app_key" placeholder="32-character APP Key"/>
+                        </group>
+                        <group>
+                            <field name="channel_id"/>
+                            <field name="isv_cert_id"/>
+                            <field name="environment"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Linked POS Configurations">
+                            <field name="pos_config_ids" widget="many2many_tags"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search view -->
+    <record id="view_valor_terminal_search" model="ir.ui.view">
+        <field name="name">valor.terminal.search</field>
+        <field name="model">valor.terminal</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="epi"/>
+                <filter name="online" string="Online"
+                        domain="[('state', '=', 'online')]"/>
+                <filter name="offline" string="Offline"
+                        domain="[('state', '=', 'offline')]"/>
+                <filter name="archived" string="Archived"
+                        domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_model" string="Device Model"
+                            context="{'group_by': 'device_model'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_valor_terminal" model="ir.actions.act_window">
+        <field name="name">Valor Terminals</field>
+        <field name="res_model">valor.terminal</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_valor_terminal_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add your first Valor Paytech terminal
+            </p>
+            <p>
+                Register each physical Valor device with its EPI to start
+                processing card-present transactions in POS.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menus under Point of Sale > Configuration -->
+    <menuitem id="menu_valor_root"
+              name="Valor Paytech"
+              parent="point_of_sale.menu_point_root"
+              sequence="50"/>
+
+    <menuitem id="menu_valor_terminal"
+              name="Terminals"
+              parent="menu_valor_root"
+              action="action_valor_terminal"
+              sequence="10"/>
+
+</odoo>

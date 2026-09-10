@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="leap_top_report_action" model="ir.actions.report">
+        <field name="name">Top Report</field>
+        <field name="model">leap.top.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l4l_top_report.top_report_form</field>
+        <field name="report_file">l4l_top_report.top_report_form</field>
+    </record>
+
+    <template id="l4l_top_report.top_report_form">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-12" id="hash_data_consistency">
+                                <h1 class="text-center"
+                                    t-if="o.report_type == 'so_by_qty' or o.report_type == 'so_by_price'">
+                                    Top Selling Products
+                                </h1>
+                                <h1 class="text-center"
+                                    t-if="o.report_type == 'po_by_qty' or o.report_type == 'po_by_price'">
+                                    Top Purchased Products
+                                </h1>
+                                <h1 class="text-center" t-if="o.report_type == 'top_customer'">Top Customers</h1>
+                                <h1 class="text-center" t-if="o.report_type == 'top_vender'">Top Suppliers</h1>
+                                <h5 class="text-center">Date From &#160;<span t-out="o.start_date"
+                                                                              t-options='{"widget": "date","format": "dd/MM/yyyy"}'/>
+                                    to &#160;<span t-out="o.end_date"
+                                                   t-options='{"widget": "date","format": "dd/MM/yyyy"}'/>
+                                </h5>
+                                <br/>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12" id="hash_data_consistency_table">
+                                <table class="table table-bordered" style="table-layout: fixed">
+                                    <thead style="display: table-row-group">
+                                        <tr>
+                                            <th class="text-center" t-if="o.report_type == 'so_by_qty' or o.report_type == 'so_by_price' or o.report_type == 'po_by_qty' or o.report_type == 'po_by_price'">
+                                                Product
+                                            </th>
+                                            <th class="text-center" t-if="o.report_type == 'top_customer'">Customer</th>
+                                            <th class="text-center" t-if="o.report_type == 'top_vender'">Supplier</th>
+                                            <th class="text-center" t-if="o.report_type == 'so_by_qty' or o.report_type == 'po_by_qty'">
+                                                Quantity
+                                            </th>
+                                            <th class="text-center" t-if="o.report_type == 'so_by_price' or o.report_type == 'po_by_price' or o.report_type == 'top_customer' or o.report_type == 'top_vender'">
+                                                Price
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="total" t-value="0"/>
+                                        <t t-set="c_symbol" t-value="{'widget': 'monetary', 'display_currency': res_company.currency_id}" t-if="o.report_type == 'so_by_price' or o.report_type == 'po_by_price' or o.report_type == 'top_customer' or o.report_type == 'top_vender'"/>
+                                        <t t-set="c_symbol" t-value="{'widget': 'float', 'precision': 2}" t-if="o.report_type == 'so_by_qty' or o.report_type == 'po_by_qty'"/>
+                                        <t t-foreach="o.get_record()" t-as="a">
+                                            <tr>
+                                                <td style="padding-left:8px;">
+                                                    <span t-esc="a[0]"/>
+                                                </td>
+                                                <td class="text-end" style="padding-right:8px;">
+                                                    <span t-esc="a[1]"
+                                                          t-options='c_symbol'/>
+                                                </td>
+                                                <t t-set="total" t-value="total+a[1]"/>
+                                            </tr>
+                                        </t>
+                                        <tr style="background-color:#D5DADC;font-weight: bold;">
+                                            <td class="text-end">
+                                                Total
+                                            </td>
+                                            <td class="text-end" style="padding-right:8px;">
+                                                <span t-esc="total"
+                                                      t-options="c_symbol"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_inherit" model="ir.ui.view">
+        <field name="name">product.template.common.form.inherit</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <!-- <xpath expr="//label[@for='list_price']" position="before">
+                <label for="standard_price" id="standard_price_label"/>
+                <div name="standard_price_uom">
+                    <field name="standard_price"
+                        class="oe_inline"
+                        widget="monetary"
+                        options="{
+                            'currency_field': 'cost_currency_id',
+                            'field_digits': True,
+                        }"
+                    />
+                    <span groups="uom.group_uom">
+                        per
+                        <field name="uom_name" class="oe_inline"/>
+                    </span>
+                </div>
+            </xpath>
+            <xpath expr="//div[@name='standard_price_uom']" position="replace"/> -->
+            <xpath expr="//div[@name='list_price_uom']" position="after">
+                <!-- <field name="margin_percentage" string="Markup" placeholder="Enter markup here"/> -->
+                <field name="cost_markup_percentage" readonly="0" force_save="1" />
+                <field name="sale_markup_percentage" force_save="1"  />
+                <field name="is_ebt"  />
+            </xpath>
+        </field>
+    </record>
+</odoo>

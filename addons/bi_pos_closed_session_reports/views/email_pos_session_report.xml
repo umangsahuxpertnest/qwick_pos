@@ -1,0 +1,72 @@
+<odoo>
+
+    <!-- List view (inline editable) -->
+    <record id="add_session_email_repot" model="ir.ui.view">
+        <field name="name">add.session.email.repot.list</field>
+        <field name="model">add.session.email.repot</field>
+        <field name="arch" type="xml">
+            <list string="Session Report Recipients" editable="bottom">
+                <field name="name" placeholder="e.g. Store Manager"/>
+                <field name="email" placeholder="name@example.com" widget="email"/>
+                <field name="active" widget="boolean_toggle" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form view -->
+    <record id="add_session_email_repot_form" model="ir.ui.view">
+        <field name="name">add.session.email.repot.form</field>
+        <field name="model">add.session.email.repot</field>
+        <field name="arch" type="xml">
+            <form string="Session Report Recipient">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Recipient Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Store Manager"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <field name="email" widget="email" placeholder="name@example.com"/>
+                        <field name="active" widget="boolean_toggle"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search view -->
+    <record id="add_session_email_repot_search" model="ir.ui.view">
+        <field name="name">add.session.email.repot.search</field>
+        <field name="model">add.session.email.repot</field>
+        <field name="arch" type="xml">
+            <search string="Search Recipients">
+                <field name="name"/>
+                <field name="email"/>
+                <filter name="active" string="Active" domain="[('active', '=', True)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="pos_session_report_email_pdf" model="ir.actions.act_window">
+        <field name="name">Session Report Recipients</field>
+        <field name="res_model">add.session.email.repot</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="add_session_email_repot_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add an email recipient
+            </p>
+            <p>
+                These recipients automatically receive the POS Session Receipt
+                Report (PDF) by email whenever a session is closed.
+            </p>
+        </field>
+    </record>
+
+    <menuitem action="pos_session_report_email_pdf"
+              parent="pos_report_generator.pos_report_menu"
+              id="pos_session_report"
+              name="Session Report By Email"/>
+</odoo>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hn_utility_inherit_purchase_inherit_form" model="ir.ui.view">
+            <field name="name">hn.utility.purchase.inherit.form</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook/page[@name='products']/field[@name='order_line']/list/field[@name='taxes_id']" position="attributes">
+                    <attribute name="string">Tax</attribute>
+                   <attribute name="optional">hide</attribute>
+                </xpath>
+
+                <!-- <xpath expr="//notebook/page/field[@name='order_line']/list/field[@name='product_id']" position="replace">
+                    <field name="product_id" readonly="state in ['purchase', 'to approve','done', 'cancel']"
+                        required = "display_type == False" string="PRODU" context="{
+                        'order_line_id':context.get('active_id'),
+                        'create_date_model':'purchase.order.line',
+                        'partner_id':parent.partner_id, 
+                        'quantity':product_qty,
+                        'uom':product_uom, 
+                        'company_id': parent.company_id}" force_save="1" domain="[('purchase_ok', '=', True), '|', ('company_id', '=', False), ('company_id', '=', parent.company_id)]"/>
+                </xpath> -->
+
+             
+                <xpath expr="//notebook/page/field[@name='order_line']/list/field[@name='product_qty']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//notebook/page/field[@name='order_line']/list/field[@name='product_uom']" position="replace">
+                    <!-- <attribute name="column_invisible">1</attribute> -->
+                </xpath>
+
+                <!-- <xpath expr="//field[@name='product_uom']" position="attributes">
+                    <attribute name="string">hide</attribute>
+                </xpath> -->
+
+                <!-- <xpath expr="//notebook/page[@name='products']/field[@name='order_line']/list/field[@name='product_template_id']" position="attributes">
+                   <attribute name="optional">hide</attribute>
+                </xpath> -->
+                
+                <!-- <xpath expr="//notebook/page[@name='products']/field[@name='order_line']/list/field[@name='product_qty']" position="attributes">
+                    <attribute name="string">Qty</attribute>
+                </xpath> -->
+                
+                
+                <xpath expr="//field[@name='product_packaging_id']" position="after">
+                    <field name="packaging_price" string="Pkg Pr"/>
+                </xpath>
+                
+
+                <xpath expr="//field[@name='product_packaging_id']" position="attributes">
+                    <attribute name="string">Package</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='product_packaging_qty']" position="attributes">
+                    <attribute name="string">Pkg Qty</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='price_unit']" position="attributes">
+                    <attribute name="string">Unit Pr</attribute>
+                    <attribute name="decoration-danger">is_above_cost</attribute>
+                    <attribute name="decoration-success">not is_above_cost</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='price_unit']" position="after">
+                    <field name="markup" optional="hide"/>
+                    <field name="margin" optional="hide"/>
+                    <field name="on_hand_quantity" string="On-Hand Qty"/>
+                </xpath>
+
+                <field name="price_unit" position="before">
+                    <field name="product_qty" readonly="is_downpayment" string="Qty"/>
+                </field>
+
+
+                <xpath expr="//notebook/page/field[@name='order_line']/list/field[@name='product_template_id']" position="attributes">
+                    <!-- <attribute name="string">P </attribute> -->
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+
+            </field>
+        </record>
+
+    <!-- <record id="hn_utility_inherit_purchase_line_inherit_form" model="ir.ui.view">
+        <field name="name">hn.utility.purchase.line.inherit.form</field>
+        <field name="model">purchase.order.line</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//page[@name='products']/field[@name='order_line']/list/field[@name='product_id']" position="attributes">
+                <attribute name="string">1</attribute>
+            </xpath>
+            
+         
+            
+        </field>
+    </record> -->
+
+    <!-- <record id="view_purchase_order_form_custom" model="ir.ui.view">
+        <field name="name">purchase.order.form.inherit.custom</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/tree" position="inside">
+                
+            </xpath>
+        </field>
+    </record> -->
+
+    <record id="view_stock_scrap_tree_inherit" model="ir.ui.view">
+        <field name="name">stock.scrap.tree.inherit</field>
+        <field name="model">stock.scrap</field>
+        <field name="inherit_id" ref="stock.stock_scrap_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='scrap_qty']" position="before">
+                <field name="scrap_reason_tag_ids" widget="many2many_tags"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <record id="view_stock_scrap_search_inherit" model="ir.ui.view">
+        <field name="name">stock.scrap.search.inherit</field>
+        <field name="model">stock.scrap</field>
+        <field name="inherit_id" ref="stock.stock_scrap_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group " position="inside">
+                <filter string="Scrap Reason" name="scrap_reason" domain="[]" context="{'group_by':'scrap_reason_tag_ids'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

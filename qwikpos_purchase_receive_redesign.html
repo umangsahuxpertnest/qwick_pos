@@ -1,0 +1,1870 @@
+<title>Purchase &amp; Receiving Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+
+<style>
+/* ==================================================================
+   Tokens. The app canvas reuses the --pmx-* scale that already ships in
+   purchase_master.scss / receipt_master.scss, so this mockup and the live
+   pages are the same palette. The chrome and the annotation layer use their
+   own scale on purpose: nothing violet is ever product UI.
+   ================================================================== */
+:root {
+    --pmx-primary: #08805F;
+    --pmx-primary-hover: #067050;
+    --pmx-primary-50: #EFFBF7;
+    --pmx-primary-100: #D6F5EA;
+    --pmx-primary-200: #A9EBD5;
+
+    --pmx-bg: #F6F7F9;
+    --pmx-surface: #FFFFFF;
+    --pmx-border: #ECEEF2;
+    --pmx-border-strong: #E1E4EA;
+    --pmx-divider: #F0F1F4;
+    --pmx-text: #0F1728;
+    --pmx-muted: #667085;
+    --pmx-subtle: #98A2B3;
+
+    --pmx-green: #067647;   --pmx-green-bg: #ECFDF3;  --pmx-green-br: #ABEFC6;
+    --pmx-amber: #B54708;   --pmx-amber-bg: #FFFAEB;  --pmx-amber-br: #FEDF89;
+    --pmx-red:   #B42318;   --pmx-red-bg:   #FEF3F2;  --pmx-red-br:   #FECDCA;
+    --pmx-blue:  #175CD3;   --pmx-blue-bg:  #EFF8FF;  --pmx-blue-br:  #B2DDFF;
+
+    --pmx-shadow-sm: 0 1px 2px rgba(16,24,40,.05);
+    --pmx-shadow-md: 0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+    --pmx-shadow-lg: 0 12px 32px rgba(16,24,40,.10), 0 4px 8px rgba(16,24,40,.05);
+    --pmx-shadow-drawer: -16px 0 40px rgba(16,24,40,.18);
+
+    --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-pill: 999px;
+
+    /* Review chrome + annotation layer */
+    --chrome-bg: #0B1220;
+    --chrome-bg-2: #131C2E;
+    --chrome-line: #26314A;
+    --chrome-text: #E6EAF2;
+    --chrome-muted: #94A0B8;
+    --note: #6941C6;
+    --note-bg: #F4F0FF;
+    --note-br: #D9CEFB;
+    --note-ink: #53389E;
+
+    --font-app: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-ui: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--chrome-bg);
+    color: var(--pmx-text);
+    font-family: var(--font-app);
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: -.006em;
+    -webkit-font-smoothing: antialiased;
+}
+
+.num, .mono { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); letter-spacing: -.02em; }
+.muted { color: var(--pmx-subtle); }
+.pos { color: var(--pmx-green); }
+.neg { color: var(--pmx-red); }
+.warn { color: var(--pmx-amber); }
+
+:focus-visible { outline: 2px solid var(--pmx-primary); outline-offset: 2px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* ==================================================================
+   Review chrome — the frame around the mockup, not part of the product
+   ================================================================== */
+.chrome {
+    position: sticky; top: 0; z-index: 60;
+    display: flex; align-items: center; gap: 18px;
+    padding: 0 18px; height: 56px;
+    background: var(--chrome-bg);
+    border-bottom: 1px solid var(--chrome-line);
+    font-family: var(--font-ui);
+    color: var(--chrome-text);
+}
+.chrome__mark {
+    display: flex; align-items: baseline; gap: 9px;
+    font-size: 13px; font-weight: 600; letter-spacing: -.01em;
+    padding-right: 18px; border-right: 1px solid var(--chrome-line);
+}
+.chrome__mark b { color: #fff; }
+.chrome__mark span { color: var(--chrome-muted); font-weight: 400; font-size: 12px; }
+.chrome__dot { width: 7px; height: 7px; border-radius: 50%; background: #28C397; align-self: center; }
+
+.tabs { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+    appearance: none; border: 0; cursor: pointer; white-space: nowrap;
+    background: transparent; color: var(--chrome-muted);
+    font-family: inherit; font-size: 12.5px; font-weight: 500;
+    padding: 7px 12px; border-radius: var(--r-pill);
+    transition: background .14s, color .14s;
+}
+.tab:hover { background: var(--chrome-bg-2); color: var(--chrome-text); }
+.tab[aria-selected="true"] { background: #fff; color: #0B1220; font-weight: 600; }
+.tab small { font-family: var(--font-mono); opacity: .6; margin-left: 6px; font-size: 11px; }
+
+.chrome__tools { display: flex; align-items: center; gap: 10px; }
+.switch { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px; color: var(--chrome-muted); user-select: none; }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch .track {
+    width: 34px; height: 20px; border-radius: var(--r-pill);
+    background: var(--chrome-line); position: relative; transition: background .16s;
+}
+.switch .track::after {
+    content: ""; position: absolute; inset: 3px auto 3px 3px;
+    width: 14px; border-radius: 50%; background: #7D8AA5; transition: transform .16s, background .16s;
+}
+.switch input:checked + .track { background: rgba(105,65,198,.55); }
+.switch input:checked + .track::after { transform: translateX(14px); background: #C7B5F7; }
+.switch input:focus-visible + .track { outline: 2px solid #fff; outline-offset: 2px; }
+
+.chrome__btn {
+    appearance: none; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12.5px; font-weight: 600;
+    padding: 8px 13px; border-radius: var(--r-pill);
+    background: var(--note); border: 1px solid #7F56D9; color: #fff;
+    transition: background .14s;
+}
+.chrome__btn:hover { background: #5B34AE; }
+.chrome__btn .n {
+    font-family: var(--font-mono); font-size: 11px;
+    background: rgba(255,255,255,.22); border-radius: var(--r-pill); padding: 1px 6px;
+}
+
+/* Audit strip: the findings that live on the screen you are looking at */
+.strip {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 18px;
+    background: var(--chrome-bg-2);
+    border-bottom: 1px solid var(--chrome-line);
+    font-family: var(--font-ui); font-size: 12px; color: var(--chrome-muted);
+}
+.strip__lead { font-weight: 600; color: #B9A6F0; letter-spacing: .04em; text-transform: uppercase; font-size: 10.5px; }
+.strip__item {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 12px;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 11px 4px 5px; border-radius: var(--r-pill);
+    background: rgba(105,65,198,.16); border: 1px solid rgba(148,110,232,.4); color: #DCD2F8;
+    transition: background .14s;
+}
+.strip__item:hover { background: rgba(105,65,198,.34); }
+.strip__item i {
+    font-style: normal; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--note); color: #fff;
+    display: grid; place-items: center;
+}
+
+/* ==================================================================
+   Screens
+   ================================================================== */
+.stage { background: var(--pmx-bg); min-height: calc(100vh - 56px); }
+.screen { display: none; }
+.screen.on { display: block; }
+
+.page { max-width: 1560px; margin: 0 auto; }
+
+/* Topbar — mirrors .o_pmx_topbar */
+.topbar {
+    position: sticky; top: 56px; z-index: 30;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px;
+    background: rgba(255,255,255,.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--pmx-border);
+}
+.crumb { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.crumb a { color: var(--pmx-primary); cursor: pointer; text-decoration: none; }
+.crumb a:hover { text-decoration: underline; }
+.crumb .sep { color: var(--pmx-subtle); font-weight: 400; }
+.crumb .cur { color: var(--pmx-text); }
+
+.search {
+    flex: 1; max-width: 460px;
+    display: flex; align-items: center; gap: 9px;
+    background: var(--pmx-bg); border: 1px solid var(--pmx-border-strong);
+    border-radius: var(--r-pill); padding: 0 14px; height: 38px;
+    transition: border-color .14s, box-shadow .14s;
+}
+.search:focus-within { border-color: var(--pmx-primary-200); box-shadow: 0 0 0 3px var(--pmx-primary-50); }
+.search input {
+    flex: 1; border: 0; background: none; outline: none;
+    font-family: inherit; font-size: 13.5px; color: var(--pmx-text);
+}
+.search svg { color: var(--pmx-subtle); }
+
+.topright { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.btn {
+    appearance: none; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+    height: 38px; padding: 0 15px; border-radius: var(--r-sm);
+    background: var(--pmx-surface); border: 1px solid var(--pmx-border-strong); color: var(--pmx-text);
+    box-shadow: var(--pmx-shadow-sm);
+    transition: background .14s, border-color .14s, box-shadow .14s;
+}
+.btn:hover { background: var(--pmx-bg); border-color: var(--pmx-subtle); }
+.btn.primary { background: var(--pmx-primary); border-color: var(--pmx-primary); color: #fff; }
+.btn.primary:hover { background: var(--pmx-primary-hover); border-color: var(--pmx-primary-hover); }
+.btn.ghost { background: transparent; box-shadow: none; }
+.btn.sm { height: 32px; padding: 0 11px; font-size: 12.5px; }
+.btn.icon { width: 38px; padding: 0; justify-content: center; }
+.btn.icon.sm { width: 32px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.icon { width: 17px; height: 17px; flex: none; }
+
+.content { padding: 20px 20px 60px; display: flex; flex-direction: column; gap: 16px; }
+
+/* KPI ribbon — mirrors .o_pmx_kpis */
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; }
+@media (max-width: 1180px) { .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.kpi {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--pmx-surface); border: 1px solid var(--pmx-border);
+    border-radius: var(--r-md); padding: 13px 15px; box-shadow: var(--pmx-shadow-sm);
+}
+.kpi__ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+.kpi__ic.v { background: var(--pmx-primary-50); color: var(--pmx-primary); }
+.kpi__ic.a { background: var(--pmx-amber-bg); color: var(--pmx-amber); }
+.kpi__ic.b { background: var(--pmx-blue-bg); color: var(--pmx-blue); }
+.kpi__ic.g { background: var(--pmx-green-bg); color: var(--pmx-green); }
+.kpi__ic.r { background: var(--pmx-red-bg); color: var(--pmx-red); }
+.kpi__k { font-size: 11.5px; font-weight: 500; color: var(--pmx-muted); letter-spacing: .01em; }
+.kpi__v { font-size: 19px; font-weight: 600; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.kpi__v small { font-size: 11.5px; font-weight: 500; color: var(--pmx-subtle); letter-spacing: 0; }
+.kpi__v small.dn { color: var(--pmx-red); }
+.kpi__spark { margin-left: auto; flex: none; }
+
+/* Chips — mirrors .o_pmx_chips */
+.chiprow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip {
+    appearance: none; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12.5px; font-weight: 600; color: var(--pmx-muted);
+    height: 32px; padding: 0 13px; border-radius: var(--r-pill);
+    background: var(--pmx-surface); border: 1px solid var(--pmx-border-strong);
+    transition: background .14s, color .14s, border-color .14s;
+}
+.chip:hover { border-color: var(--pmx-subtle); color: var(--pmx-text); }
+.chip.on { background: var(--pmx-primary); border-color: var(--pmx-primary); color: #fff; }
+.chip .n { font-family: var(--font-mono); font-size: 11px; opacity: .7; }
+.chip.on .n { opacity: .85; }
+
+.seg { margin-left: auto; display: flex; background: var(--pmx-surface); border: 1px solid var(--pmx-border-strong); border-radius: var(--r-pill); padding: 3px; }
+.seg button {
+    appearance: none; cursor: pointer; border: 0; background: transparent;
+    font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--pmx-muted);
+    padding: 5px 13px; border-radius: var(--r-pill); transition: background .14s, color .14s;
+}
+.seg button[aria-pressed="true"] { background: var(--pmx-primary-50); color: var(--pmx-primary); }
+
+/* Cards — mirrors .o_pmx_card */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; align-items: start; }
+.card {
+    background: var(--pmx-surface); border: 1px solid var(--pmx-border);
+    border-radius: var(--r-lg); box-shadow: var(--pmx-shadow-md); overflow: hidden;
+}
+.card.wide { grid-column: 1 / -1; }
+.card__head { display: flex; align-items: center; gap: 11px; padding: 15px 17px; border-bottom: 1px solid var(--pmx-divider); flex-wrap: wrap; }
+.card__ic { width: 32px; height: 32px; border-radius: 9px; background: var(--pmx-primary-50); color: var(--pmx-primary); display: grid; place-items: center; flex: none; }
+.card__titles { flex: 1; min-width: 180px; }
+.card__titles h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.card__titles p { margin: 2px 0 0; font-size: 12px; color: var(--pmx-muted); line-height: 1.4; }
+.card__foot {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 11px 17px; background: #FCFCFD; border-top: 1px solid var(--pmx-divider);
+    font-size: 11.5px; color: var(--pmx-subtle);
+}
+.card__foot .btn { margin-left: auto; }
+.section { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--pmx-subtle); padding: 8px 2px 0; }
+
+/* Badges — mirrors .o_pmx_badge */
+.badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 600; line-height: 1;
+    padding: 4px 9px; border-radius: var(--r-pill);
+    background: var(--pmx-bg); border: 1px solid var(--pmx-border-strong); color: var(--pmx-muted);
+    white-space: nowrap;
+}
+.badge .d { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.ok   { background: var(--pmx-green-bg); border-color: var(--pmx-green-br); color: var(--pmx-green); }
+.badge.info { background: var(--pmx-blue-bg);  border-color: var(--pmx-blue-br);  color: var(--pmx-blue); }
+.badge.warn { background: var(--pmx-amber-bg); border-color: var(--pmx-amber-br); color: var(--pmx-amber); }
+.badge.bad  { background: var(--pmx-red-bg);   border-color: var(--pmx-red-br);   color: var(--pmx-red); }
+.badge.note { background: var(--note-bg); border-color: var(--note-br); color: var(--note-ink); }
+
+/* Tables — mirrors .o_pmx_tbl */
+.tblwrap { overflow-x: auto; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.tbl th {
+    text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .045em; text-transform: uppercase;
+    color: var(--pmx-subtle); padding: 10px 14px; background: #FCFCFD;
+    border-bottom: 1px solid var(--pmx-border); white-space: nowrap; position: sticky; top: 0;
+}
+table.tbl td { padding: 11px 14px; border-bottom: 1px solid var(--pmx-divider); white-space: nowrap; }
+table.tbl tbody tr:last-child td { border-bottom: 0; }
+table.tbl .r { text-align: right; }
+table.tbl .c { text-align: center; }
+tr.rowlink { cursor: pointer; transition: background .12s; }
+tr.rowlink:hover { background: var(--pmx-primary-50); }
+tr.late td:first-child { box-shadow: inset 3px 0 0 var(--pmx-red); }
+tr.sel { background: var(--pmx-primary-50); }
+.ref { font-family: var(--font-mono); font-weight: 600; font-size: 12.5px; }
+.vend { font-weight: 500; }
+.subtle { color: var(--pmx-muted); }
+
+/* Bulk action bar */
+.bulk {
+    display: none; align-items: center; gap: 10px;
+    padding: 10px 17px; background: var(--pmx-primary-50); border-bottom: 1px solid var(--pmx-primary-200);
+    font-size: 13px; font-weight: 600; color: var(--pmx-primary);
+}
+.bulk.on { display: flex; }
+.bulk .btn { height: 30px; font-size: 12px; }
+.bulk .spacer { flex: 1; }
+input[type="checkbox"] { accent-color: var(--pmx-primary); width: 15px; height: 15px; cursor: pointer; }
+
+/* Record header — mirrors .o_pmx_head */
+.head {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: var(--pmx-surface); border: 1px solid var(--pmx-border);
+    border-radius: var(--r-lg); padding: 18px; box-shadow: var(--pmx-shadow-md);
+}
+.avatar { width: 46px; height: 46px; border-radius: 13px; background: var(--pmx-primary); color: #fff; display: grid; place-items: center; flex: none; }
+.avatar .icon { width: 23px; height: 23px; }
+.core { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 11px; }
+.titlerow { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.recname { font-size: 22px; font-weight: 700; letter-spacing: -.025em; font-family: var(--font-mono); }
+.star { color: #F79009; }
+.meta { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12.5px; color: var(--pmx-muted); }
+.meta b { color: var(--pmx-text); font-weight: 600; margin-left: 5px; }
+.headstats { display: flex; gap: 26px; flex: none; padding-left: 22px; border-left: 1px solid var(--pmx-divider); }
+@media (max-width: 900px) { .head { flex-wrap: wrap; } .headstats { border-left: 0; padding-left: 0; } }
+.pstat .k { font-size: 11px; color: var(--pmx-muted); font-weight: 500; }
+.pstat .v { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.pstat .v.big { font-size: 21px; }
+
+/* Status rail — mirrors .o_pmx_rail */
+.rail { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
+.step { display: flex; align-items: center; gap: 8px; padding-right: 14px; }
+.step:not(:last-child)::after { content: ""; width: 26px; height: 1px; background: var(--pmx-border-strong); margin-left: 6px; }
+.step .dot {
+    width: 18px; height: 18px; border-radius: 50%; flex: none;
+    border: 1.5px solid var(--pmx-border-strong); background: var(--pmx-surface);
+    display: grid; place-items: center; color: #fff;
+}
+.step .dot .icon { width: 11px; height: 11px; }
+.step .lb { font-size: 12px; font-weight: 500; color: var(--pmx-subtle); }
+.step.done .dot { background: var(--pmx-primary); border-color: var(--pmx-primary); }
+.step.done .lb { color: var(--pmx-muted); }
+.step.on .dot { border-color: var(--pmx-primary); box-shadow: 0 0 0 3px var(--pmx-primary-100); }
+.step.on .lb { color: var(--pmx-primary); font-weight: 600; }
+
+/* Editable grid — mirrors .o_pmx_grid */
+table.grid td { padding: 7px 10px; }
+table.grid th { padding: 9px 10px; }
+table.grid .cell {
+    display: inline-flex; align-items: center; min-height: 30px; padding: 3px 8px;
+    border: 1px solid transparent; border-radius: 6px;
+    transition: border-color .12s, background .12s;
+}
+table.grid .cell.edit:hover { border-color: var(--pmx-border-strong); background: var(--pmx-surface); }
+table.grid .cell.edit { cursor: text; background: #FCFCFD; border-color: var(--pmx-border); }
+table.grid tbody tr:hover { background: #FCFCFD; }
+.prodcell { display: flex; flex-direction: column; gap: 1px; min-width: 220px; white-space: normal; }
+.prodcell b { font-weight: 600; }
+.prodcell span { font-family: var(--font-mono); font-size: 11px; color: var(--pmx-subtle); }
+.rowdel { appearance: none; border: 0; background: none; cursor: pointer; color: var(--pmx-subtle); padding: 4px; border-radius: 6px; opacity: 0; transition: opacity .12s, color .12s, background .12s; }
+tr:hover .rowdel { opacity: 1; }
+.rowdel:hover { color: var(--pmx-red); background: var(--pmx-red-bg); }
+.addrow { display: flex; gap: 8px; padding: 11px 14px; flex-wrap: wrap; border-top: 1px solid var(--pmx-divider); }
+.add {
+    appearance: none; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: var(--pmx-primary);
+    background: var(--pmx-primary-50); border: 1px dashed var(--pmx-primary-200);
+    padding: 7px 12px; border-radius: var(--r-sm); transition: background .14s;
+}
+.add:hover { background: var(--pmx-primary-100); }
+.add.ghost { color: var(--pmx-muted); background: transparent; border-color: var(--pmx-border-strong); }
+.add.ghost:hover { background: var(--pmx-bg); }
+.totals { display: flex; gap: 24px; margin-left: auto; align-items: baseline; }
+.totals .t { display: flex; gap: 8px; align-items: baseline; }
+.totals .k { font-size: 11.5px; color: var(--pmx-muted); }
+.totals .v { font-size: 14px; font-weight: 600; }
+.totals .v.big { font-size: 18px; letter-spacing: -.02em; }
+
+/* Field list inside cards */
+.fields { padding: 6px 17px 12px; display: flex; flex-direction: column; }
+.fields.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.field { display: flex; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--pmx-divider); }
+.fields.two .field:nth-last-child(-n+2) { border-bottom: 0; }
+.fields:not(.two) .field:last-child { border-bottom: 0; }
+.fk { font-size: 12px; color: var(--pmx-muted); flex: none; width: 132px; }
+.fv { font-size: 13px; font-weight: 500; text-align: right; margin-left: auto; }
+.list { padding: 4px 9px 9px; display: flex; flex-direction: column; gap: 4px; }
+.listrow {
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+    padding: 9px 10px; border-radius: var(--r-sm); transition: background .12s;
+}
+.listrow:hover { background: var(--pmx-primary-50); }
+.listrow .l { flex: 1; min-width: 0; }
+.listrow .l b { font-family: var(--font-mono); font-size: 12.5px; display: block; }
+.listrow .l span { font-size: 11.5px; color: var(--pmx-subtle); }
+
+/* Callouts */
+.warnbar, .okbar {
+    display: flex; align-items: flex-start; gap: 10px; margin: 0 14px 12px;
+    padding: 11px 13px; border-radius: var(--r-sm); font-size: 12.5px; line-height: 1.5;
+}
+.warnbar { background: var(--pmx-amber-bg); border: 1px solid var(--pmx-amber-br); color: #93370D; }
+.okbar { background: var(--pmx-green-bg); border: 1px solid var(--pmx-green-br); color: #05603A; }
+.warnbar .icon, .okbar .icon { margin-top: 1px; flex: none; }
+
+/* ==================================================================
+   New components proposed by this review
+   ================================================================== */
+
+/* Scan-to-receive bar */
+.scanbar {
+    display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
+    padding: 15px 17px; background: linear-gradient(180deg, #FFFFFF 0%, #FBFDFC 100%);
+    border-bottom: 1px solid var(--pmx-divider);
+}
+@media (max-width: 900px) { .scanbar { grid-template-columns: 1fr; } }
+.scanfield {
+    display: flex; align-items: center; gap: 11px;
+    background: var(--pmx-surface); border: 2px solid var(--pmx-primary-200);
+    border-radius: var(--r-md); padding: 0 15px; height: 52px;
+    box-shadow: 0 0 0 4px var(--pmx-primary-50);
+    transition: border-color .14s, box-shadow .14s;
+}
+.scanfield:focus-within { border-color: var(--pmx-primary); box-shadow: 0 0 0 4px var(--pmx-primary-100); }
+.scanfield input {
+    flex: 1; border: 0; background: none; outline: none;
+    font-family: var(--font-mono); font-size: 16px; font-weight: 500; letter-spacing: .02em;
+    color: var(--pmx-text);
+}
+.scanfield input::placeholder { font-family: var(--font-app); font-weight: 400; letter-spacing: 0; color: var(--pmx-subtle); }
+.scanfield .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--pmx-primary); flex: none; animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.75); } }
+.scanprog { display: flex; align-items: center; gap: 14px; }
+.scanprog .cnt { font-size: 22px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.scanprog .cnt small { font-size: 13px; font-weight: 500; color: var(--pmx-subtle); }
+.meter { width: 128px; height: 7px; border-radius: var(--r-pill); background: var(--pmx-border); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--pmx-primary); border-radius: var(--r-pill); transition: width .3s ease; }
+.scanlog {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 9px;
+    font-size: 12.5px; color: var(--pmx-muted); min-height: 22px;
+}
+.scanlog .tag {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    padding: 2px 7px; border-radius: 5px; background: var(--pmx-green-bg); color: var(--pmx-green);
+}
+.scanlog .tag.miss { background: var(--pmx-red-bg); color: var(--pmx-red); }
+.scanlog b { color: var(--pmx-text); }
+@keyframes flash { 0% { background: var(--pmx-primary-100); } 100% { background: transparent; } }
+tr.flash td { animation: flash .7s ease-out; }
+
+.unmatched { margin: 0 14px 12px; border: 1px solid var(--pmx-red-br); background: var(--pmx-red-bg); border-radius: var(--r-sm); padding: 11px 13px; display: none; }
+.unmatched.on { display: block; }
+.unmatched h4 { margin: 0 0 8px; font-size: 12.5px; color: #912018; }
+.unmatched .u { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 12.5px; }
+.unmatched .u .code { font-family: var(--font-mono); font-weight: 600; }
+.unmatched .u .btn { margin-left: auto; height: 28px; font-size: 12px; }
+
+/* Variance pill */
+.var { font-family: var(--font-mono); font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: var(--r-pill); }
+.var.zero { color: var(--pmx-subtle); background: transparent; }
+.var.short { color: var(--pmx-red); background: var(--pmx-red-bg); }
+.var.over { color: var(--pmx-amber); background: var(--pmx-amber-bg); }
+.var.none { color: var(--pmx-red); background: var(--pmx-red-bg); border: 1px dashed var(--pmx-red-br); }
+
+/* Discrepancy summary */
+.discrep { display: flex; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid var(--pmx-divider); background: #FCFCFD; }
+.dtile {
+    display: flex; align-items: center; gap: 10px; flex: 1; min-width: 150px;
+    padding: 10px 13px; border-radius: var(--r-sm); border: 1px solid var(--pmx-border); background: var(--pmx-surface);
+}
+.dtile .n { font-size: 19px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.dtile .l { font-size: 11.5px; color: var(--pmx-muted); line-height: 1.3; }
+.dtile.short { border-color: var(--pmx-red-br); background: var(--pmx-red-bg); }
+.dtile.short .n { color: var(--pmx-red); }
+.dtile.over { border-color: var(--pmx-amber-br); background: var(--pmx-amber-bg); }
+.dtile.over .n { color: var(--pmx-amber); }
+.dtile.ok { border-color: var(--pmx-green-br); background: var(--pmx-green-bg); }
+.dtile.ok .n { color: var(--pmx-green); }
+
+/* Invoice reconciliation */
+.recon { padding: 15px 17px; display: flex; flex-direction: column; gap: 11px; }
+.recline { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.recline .k { color: var(--pmx-muted); }
+.recline .v { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.recline.total { border-top: 1px solid var(--pmx-border); padding-top: 11px; font-size: 14px; }
+.recline.total .v { font-size: 17px; letter-spacing: -.02em; }
+.recinput {
+    display: flex; align-items: center; gap: 8px; background: var(--pmx-bg);
+    border: 1px solid var(--pmx-border-strong); border-radius: var(--r-sm); padding: 0 11px; height: 36px;
+    margin-left: auto; width: 132px;
+}
+.recinput span { color: var(--pmx-subtle); font-size: 13px; }
+.recinput input {
+    width: 100%; border: 0; background: none; outline: none; text-align: right;
+    font-family: var(--font-mono); font-size: 13.5px; font-weight: 600; color: var(--pmx-text);
+}
+
+/* Label queue */
+.labelq { padding: 6px 9px 12px; display: flex; flex-direction: column; gap: 3px; }
+.labelrow { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: var(--r-sm); font-size: 12.5px; }
+.labelrow:hover { background: var(--pmx-bg); }
+.labelrow .p { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.labelrow .was { color: var(--pmx-subtle); text-decoration: line-through; font-variant-numeric: tabular-nums; }
+.labelrow .now { font-weight: 600; color: var(--pmx-green); font-variant-numeric: tabular-nums; }
+
+/* Attachments */
+.attach { display: flex; gap: 10px; padding: 13px 17px; flex-wrap: wrap; }
+.slip {
+    display: flex; align-items: center; gap: 9px; padding: 9px 12px;
+    border: 1px solid var(--pmx-border-strong); border-radius: var(--r-sm); background: var(--pmx-surface);
+    font-size: 12.5px; font-weight: 500;
+}
+.slip .thumb { width: 30px; height: 30px; border-radius: 6px; background: var(--pmx-blue-bg); color: var(--pmx-blue); display: grid; place-items: center; flex: none; }
+.slip span { color: var(--pmx-subtle); font-weight: 400; font-size: 11.5px; }
+.slip.add { border-style: dashed; color: var(--pmx-muted); cursor: pointer; }
+
+/* Suggested-order drawer content */
+.sugg { display: flex; flex-direction: column; gap: 2px; }
+.suggrow { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--pmx-divider); }
+.suggrow:last-child { border-bottom: 0; }
+.suggrow .p { flex: 1; min-width: 0; }
+.suggrow .p b { display: block; font-size: 13px; font-weight: 600; }
+.suggrow .p span { font-size: 11.5px; color: var(--pmx-subtle); }
+.suggrow .q { text-align: right; }
+.suggrow .q b { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.suggrow .q span { display: block; font-size: 11px; color: var(--pmx-subtle); }
+
+/* Drawer */
+.backdrop { position: fixed; inset: 0; background: rgba(16,24,40,.42); opacity: 0; pointer-events: none; transition: opacity .22s; z-index: 70; }
+.backdrop.on { opacity: 1; pointer-events: auto; }
+.drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 94vw); z-index: 80;
+    background: var(--pmx-surface); box-shadow: var(--pmx-shadow-drawer);
+    transform: translateX(100%); transition: transform .26s cubic-bezier(.32,.72,0,1);
+    display: flex; flex-direction: column;
+}
+.drawer.on { transform: none; }
+.drawer__head { display: flex; align-items: flex-start; gap: 12px; padding: 20px; border-bottom: 1px solid var(--pmx-border); }
+.drawer__head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.015em; }
+.drawer__head p { margin: 3px 0 0; font-size: 12.5px; color: var(--pmx-muted); }
+.drawer__head .d_ic { width: 34px; height: 34px; border-radius: 10px; background: var(--pmx-primary-50); color: var(--pmx-primary); display: grid; place-items: center; flex: none; }
+.drawer__close { margin-left: auto; appearance: none; border: 0; background: none; cursor: pointer; color: var(--pmx-subtle); padding: 5px; border-radius: 6px; }
+.drawer__close:hover { background: var(--pmx-bg); color: var(--pmx-text); }
+.drawer__body { flex: 1; overflow: auto; padding: 20px; }
+.drawer__foot { display: flex; gap: 10px; justify-content: flex-end; padding: 15px 20px; border-top: 1px solid var(--pmx-border); background: #FCFCFD; }
+.callout { display: flex; gap: 10px; padding: 12px 13px; border-radius: var(--r-sm); background: var(--pmx-blue-bg); border: 1px solid var(--pmx-blue-br); color: #194185; font-size: 12.5px; line-height: 1.5; margin-bottom: 16px; }
+.callout .icon { flex: none; margin-top: 1px; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.formrow { display: flex; flex-direction: column; gap: 6px; }
+.formrow.full { grid-column: 1 / -1; }
+.fl { font-size: 12px; font-weight: 600; color: var(--pmx-muted); }
+.fake {
+    height: 38px; border: 1px solid var(--pmx-border-strong); border-radius: var(--r-sm);
+    background: var(--pmx-surface); display: flex; align-items: center; padding: 0 11px;
+    font-size: 13px; color: var(--pmx-text);
+}
+.fake.ro { background: var(--pmx-bg); color: var(--pmx-muted); }
+
+/* ==================================================================
+   Annotation layer — visible only while "Show review notes" is on
+   ================================================================== */
+[data-tag] { position: relative; }
+body.annotate [data-tag] {
+    outline: 1.5px dashed var(--note);
+    outline-offset: 3px;
+    border-radius: var(--r-sm);
+}
+body.annotate [data-tag]::after {
+    content: attr(data-tag);
+    position: absolute; top: -11px; left: -11px; z-index: 20;
+    width: 21px; height: 21px; border-radius: 50%;
+    background: var(--note); color: #fff;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    display: grid; place-items: center;
+    box-shadow: 0 2px 6px rgba(83,56,158,.4);
+    pointer-events: none;
+}
+body.annotate [data-tag].tag-right::after { left: auto; right: -11px; }
+body.annotate .card > [data-tag] { padding-top: 30px; }
+body.annotate .card > [data-tag]::after { top: 6px; left: 14px; }
+body.annotate .tblwrap th[data-tag] { padding-left: 28px; outline-offset: -1px; }
+body.annotate .tblwrap th[data-tag].r { padding-left: 28px; }
+body.annotate .tblwrap th[data-tag]::after {
+    top: 50%; left: 5px; transform: translateY(-50%);
+    width: 17px; height: 17px; font-size: 9.5px;
+}
+.newpill { display: none; }
+body.annotate .newpill {
+    display: inline-flex; align-items: center;
+    font-family: var(--font-ui); font-size: 10px; font-weight: 700; letter-spacing: .06em;
+    padding: 3px 7px; border-radius: var(--r-pill);
+    background: var(--note-bg); border: 1px solid var(--note-br); color: var(--note-ink);
+}
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(105,65,198,.5); } 100% { box-shadow: 0 0 0 16px rgba(105,65,198,0); } }
+.ping { animation: ping .8s ease-out 2; border-radius: var(--r-md); }
+
+/* Audit slide-over */
+.audit {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 96vw); z-index: 90;
+    background: var(--chrome-bg); color: var(--chrome-text); font-family: var(--font-ui);
+    transform: translateX(100%); transition: transform .26s cubic-bezier(.32,.72,0,1);
+    display: flex; flex-direction: column; box-shadow: -20px 0 50px rgba(0,0,0,.4);
+}
+.audit.on { transform: none; }
+.audit__head { padding: 22px 24px 18px; border-bottom: 1px solid var(--chrome-line); display: flex; align-items: flex-start; gap: 14px; }
+.audit__head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; color: #fff; }
+.audit__head p { margin: 5px 0 0; font-size: 12.5px; color: var(--chrome-muted); line-height: 1.5; max-width: 46ch; }
+.audit__close { margin-left: auto; appearance: none; border: 0; background: var(--chrome-bg-2); color: var(--chrome-muted); cursor: pointer; padding: 7px; border-radius: 8px; flex: none; }
+.audit__close:hover { color: #fff; }
+.audit__body { flex: 1; overflow: auto; padding: 8px 24px 32px; }
+.audit__group { padding: 20px 0 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #B9A6F0; }
+.finding { display: flex; gap: 13px; padding: 15px 0; border-bottom: 1px solid var(--chrome-line); }
+.finding:last-child { border-bottom: 0; }
+.finding .n {
+    flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--note); color: #fff;
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; display: grid; place-items: center;
+}
+.finding h3 { margin: 0 0 5px; font-size: 13.5px; font-weight: 600; color: #fff; letter-spacing: -.01em; }
+.finding p { margin: 0 0 7px; font-size: 12.5px; line-height: 1.55; color: #C3CCDD; }
+.finding .why { font-size: 11.5px; color: var(--chrome-muted); line-height: 1.5; }
+.finding .why b { color: #B9A6F0; font-weight: 600; }
+.finding .go {
+    appearance: none; cursor: pointer; font-family: inherit; margin-top: 9px;
+    font-size: 11.5px; font-weight: 600; color: #DCD2F8;
+    background: rgba(105,65,198,.2); border: 1px solid rgba(148,110,232,.4);
+    padding: 5px 11px; border-radius: var(--r-pill);
+}
+.finding .go:hover { background: rgba(105,65,198,.4); }
+.audit__note { margin-top: 22px; padding: 15px; border-radius: var(--r-md); background: var(--chrome-bg-2); border: 1px solid var(--chrome-line); font-size: 12px; line-height: 1.6; color: var(--chrome-muted); }
+.audit__note b { color: var(--chrome-text); }
+.audit__note a { color: #8FE3C6; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h2.2l2.4 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 7H5.4"/></symbol>
+  <symbol id="i-dollar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 3-4 3 2 4-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h1V9.5L18 6h-4v11h1"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
+  <symbol id="i-invoice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 12h7"/><path d="M9 16h7"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5.2 5.2L20 6.9"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M15 4v16"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.6 8 18 9.6 13.6 11.2 12 15.6 10.4 11.2 6 9.6 10.4 8Z"/><path d="M18.5 15.5 19.2 17.4 21 18.1l-1.8.7-.7 1.9-.7-1.9-1.8-.7 1.8-.7Z"/></symbol>
+</svg>
+
+<header class="chrome">
+  <div class="chrome__mark"><span class="chrome__dot"></span><b>QwikPOS</b> <span>Back office · design review</span></div>
+  <nav class="tabs" role="tablist" aria-label="Screens">
+    <button class="tab" role="tab" aria-selected="true" data-screen="po-board">Purchase Orders <small>board</small></button>
+    <button class="tab" role="tab" aria-selected="false" data-screen="po-order">Purchase Order <small>P00238</small></button>
+    <button class="tab" role="tab" aria-selected="false" data-screen="rc-board">Receipts <small>board</small></button>
+    <button class="tab" role="tab" aria-selected="false" data-screen="rc-receipt">Receiving <small>WH/IN/00418</small></button>
+  </nav>
+  <div class="chrome__tools">
+    <label class="switch"><input type="checkbox" id="annotateToggle" checked><span class="track"></span>Review notes</label>
+    <button class="chrome__btn" id="auditOpen"><svg class="icon"><use href="#i-sparkles"/></svg>What changed <span class="n">10</span></button>
+  </div>
+</header>
+
+<div class="strip">
+  <span class="strip__lead">On this screen</span>
+  <div id="stripItems" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+</div>
+
+<main class="stage">
+
+<!-- ================================================================ -->
+<!-- SCREEN 1 — Purchase order board                                  -->
+<!-- ================================================================ -->
+<section class="screen on" id="po-board">
+  <div class="page">
+    <header class="topbar">
+      <div class="crumb"><span class="cur">Purchase Orders</span></div>
+      <div class="search">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input type="text" id="poSearch" placeholder="Search by reference, vendor or vendor reference…">
+      </div>
+      <div class="topright">
+        <button class="btn" data-tag="1" id="suggestBtn"><svg class="icon"><use href="#i-sparkles"/></svg>Suggested order<span class="newpill" style="margin-left:6px">NEW</span></button>
+        <button class="btn primary"><svg class="icon"><use href="#i-plus"/></svg>New order</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="kpis">
+        <div class="kpi"><div class="kpi__ic v"><svg class="icon"><use href="#i-cart"/></svg></div>
+          <div><div class="kpi__k">Open orders</div><div class="kpi__v num">14 <small>$86,420.55</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic a"><svg class="icon"><use href="#i-alert"/></svg></div>
+          <div><div class="kpi__k">Late</div><div class="kpi__v num">3 <small class="dn">past expected arrival</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic b"><svg class="icon"><use href="#i-truck"/></svg></div>
+          <div><div class="kpi__k">Awaiting receipt</div><div class="kpi__v num">9</div></div></div>
+        <div class="kpi"><div class="kpi__ic g"><svg class="icon"><use href="#i-invoice"/></svg></div>
+          <div><div class="kpi__k">To bill</div><div class="kpi__v num">5</div></div></div>
+        <div class="kpi" data-tag="5"><div class="kpi__ic v"><svg class="icon"><use href="#i-chart"/></svg></div>
+          <div style="min-width:0"><div class="kpi__k">Committed this month</div><div class="kpi__v num">$142,880 <small>· 31 orders</small></div></div>
+          <svg class="kpi__spark" width="72" height="30" viewBox="0 0 72 30" role="img" aria-label="Weekly committed spend, eight weeks, trending up to $142,880">
+            <polyline points="3,22 12,19 21,23 30,16 39,18 48,12 57,14 66,6" fill="none" stroke="#08805F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="66" cy="6" r="3" fill="#08805F"/><circle cx="66" cy="6" r="6" fill="#08805F" opacity=".15"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="chiprow">
+        <button class="chip on" data-filter="open">Open <span class="n">14</span></button>
+        <button class="chip" data-filter="draft">Draft <span class="n">4</span></button>
+        <button class="chip" data-filter="purchase">Purchase Order <span class="n">10</span></button>
+        <button class="chip" data-filter="late">Late <span class="n">3</span></button>
+        <button class="chip" data-filter="all">All <span class="n">38</span></button>
+        <div class="seg" data-tag="4"><button aria-pressed="true">List</button><button aria-pressed="false">By vendor</button></div>
+      </div>
+
+      <div class="card wide">
+        <div class="bulk" id="poBulk">
+          <span id="poBulkCount">0 selected</span>
+          <div class="spacer"></div>
+          <button class="btn sm"><svg class="icon"><use href="#i-check"/></svg>Confirm</button>
+          <button class="btn sm"><svg class="icon"><use href="#i-mail"/></svg>Send by email</button>
+          <button class="btn sm"><svg class="icon"><use href="#i-print"/></svg>Print</button>
+          <button class="btn sm ghost" id="poBulkClear">Clear</button>
+        </div>
+        <div class="tblwrap">
+          <table class="tbl">
+            <thead><tr>
+              <th style="width:36px"><input type="checkbox" id="poAll" aria-label="Select all orders"></th>
+              <th>Reference</th><th>Vendor</th><th>Order date</th><th>Expected</th><th>Buyer</th>
+              <th>Status</th><th>Receipt</th><th>Billing</th><th class="r">Untaxed</th><th class="r">Total</th>
+            </tr></thead>
+            <tbody id="poRows"></tbody>
+          </table>
+        </div>
+        <div class="card__foot"><span id="poFoot">Newest first · showing 11 of 38 orders</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- SCREEN 2 — Purchase order page                                   -->
+<!-- ================================================================ -->
+<section class="screen" id="po-order">
+  <div class="page">
+    <header class="topbar">
+      <button class="btn icon ghost" data-goto="po-board" title="Back to orders"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="crumb"><a data-goto="po-board">Purchase Orders</a><span class="sep">/</span><span class="cur mono">P00238</span></div>
+      <div class="topright">
+        <button class="btn ghost sm"><svg class="icon"><use href="#i-print"/></svg>Print</button>
+        <button class="btn ghost sm"><svg class="icon"><use href="#i-mail"/></svg>Send by Email</button>
+        <button class="btn primary sm"><svg class="icon"><use href="#i-invoice"/></svg>Create Bill</button>
+        <button class="btn icon ghost sm" title="More actions"><svg class="icon"><use href="#i-dots"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="head">
+        <div class="avatar"><svg class="icon"><use href="#i-cart"/></svg></div>
+        <div class="core">
+          <div class="titlerow">
+            <span class="recname">P00238</span>
+            <span class="badge info"><span class="d"></span>Purchase Order</span>
+            <span class="badge bad">Late by 3 days</span>
+            <span class="badge warn">Partially received</span>
+            <span class="star">★</span>
+          </div>
+          <div class="rail">
+            <div class="step done"><span class="dot"><svg class="icon"><use href="#i-check"/></svg></span><span class="lb">Draft</span></div>
+            <div class="step done"><span class="dot"><svg class="icon"><use href="#i-check"/></svg></span><span class="lb">Sent</span></div>
+            <div class="step on"><span class="dot"></span><span class="lb">Purchase Order</span></div>
+            <div class="step"><span class="dot"></span><span class="lb">Received</span></div>
+            <div class="step"><span class="dot"></span><span class="lb">Billed</span></div>
+          </div>
+          <div class="meta">
+            <span>Vendor<b>Southern Glazer's Wine &amp; Spirits</b></span>
+            <span>Vendor ref<b class="mono">SGW-88214</b></span>
+            <span>Ordered<b>09/02/2026</b></span>
+            <span>Expected<b class="neg">09/05/2026</b></span>
+            <span>Buyer<b>Anita Patel</b></span>
+          </div>
+        </div>
+        <div class="headstats">
+          <div class="pstat"><div class="k">Untaxed</div><div class="v num" id="poUntaxed">$9,638.80</div></div>
+          <div class="pstat"><div class="k">Taxes</div><div class="v num">$771.10</div></div>
+          <div class="pstat"><div class="k">Total</div><div class="v big num" id="poTotal">$10,409.90</div></div>
+        </div>
+      </section>
+
+      <div class="kpis">
+        <div class="kpi"><div class="kpi__ic v"><svg class="icon"><use href="#i-dollar"/></svg></div>
+          <div><div class="kpi__k">Order total</div><div class="kpi__v num">$10,409.90 <small>· $9,638.80 untaxed</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic b"><svg class="icon"><use href="#i-box"/></svg></div>
+          <div><div class="kpi__k">Lines</div><div class="kpi__v num">9 <small>· 576 units</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic g"><svg class="icon"><use href="#i-truck"/></svg></div>
+          <div><div class="kpi__k">Received</div><div class="kpi__v num">89% <small>· 514 units</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic a"><svg class="icon"><use href="#i-invoice"/></svg></div>
+          <div><div class="kpi__k">Billed</div><div class="kpi__v num">0% <small>· 0 units</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic v"><svg class="icon"><use href="#i-calendar"/></svg></div>
+          <div><div class="kpi__k">Expected arrival</div><div class="kpi__v num">09/05/2026 <small class="dn">· 91% on time</small></div></div></div>
+      </div>
+
+      <div class="section">Order lines</div>
+      <div class="cards">
+        <div class="card wide">
+          <div class="card__head">
+            <div class="card__ic"><svg class="icon"><use href="#i-box"/></svg></div>
+            <div class="card__titles">
+              <h3>Order lines</h3>
+              <p>Edit any cell in place — prices, packs and totals recompute through Odoo's own onchange</p>
+            </div>
+            <span class="badge">9 lines</span>
+            <span class="badge bad" data-tag="3" id="marginChip">3 below 22% margin</span>
+            <button class="btn ghost sm"><svg class="icon"><use href="#i-columns"/></svg>Columns</button>
+          </div>
+
+          <div class="tblwrap">
+            <table class="tbl grid">
+              <thead><tr>
+                <th style="min-width:230px">Product</th>
+                <th>Package</th><th class="r">Pkg Qty</th><th class="r">Pkg Price</th>
+                <th class="r">Qty</th><th class="r">Unit Price</th><th class="r">Current Cost</th>
+                <th class="r">On Hand</th>
+                <th class="r" data-tag="2">Sold 30d</th>
+                <th class="r" data-tag="2">Wks Supply</th>
+                <th class="r" data-tag="2">Retail</th>
+                <th class="r" data-tag="2">Margin</th>
+                <th class="r">Subtotal</th><th style="width:34px"></th>
+              </tr></thead>
+              <tbody id="poLineRows"></tbody>
+            </table>
+          </div>
+
+          <div class="addrow">
+            <button class="add"><svg class="icon"><use href="#i-plus"/></svg>Add a product</button>
+            <button class="add ghost"><svg class="icon"><use href="#i-note"/></svg>Section</button>
+            <button class="add ghost"><svg class="icon"><use href="#i-note"/></svg>Note</button>
+            <button class="add ghost"><svg class="icon"><use href="#i-search"/></svg>Catalog</button>
+            <button class="add ghost" data-tag="1" id="suggestBtn2"><svg class="icon"><use href="#i-sparkles"/></svg>Order guide<span class="newpill" style="margin-left:6px">NEW</span></button>
+          </div>
+
+          <div class="card__foot">
+            <span>Pack price divided by the pack quantity feeds the unit price</span>
+            <div class="totals">
+              <div class="t"><span class="k">Untaxed</span><span class="v num">$9,638.80</span></div>
+              <div class="t"><span class="k">Taxes</span><span class="v num">$771.10</span></div>
+              <div class="t"><span class="k">Total</span><span class="v big num">$10,409.90</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">Order management</div>
+      <div class="cards">
+        <div class="card">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-truck"/></svg></div>
+            <div class="card__titles"><h3>Receipts</h3><p>Incoming shipments raised by this order</p></div></div>
+          <div class="list">
+            <div class="listrow" data-goto="rc-receipt"><div class="l"><b>WH/IN/00412</b><span>Received 09/03/2026 · 62 units</span></div><span class="badge ok">Done</span></div>
+            <div class="listrow" data-goto="rc-receipt"><div class="l"><b>WH/IN/00418</b><span>Scheduled 09/05/2026 · 514 units</span></div><span class="badge info">Ready</span></div>
+          </div>
+          <div class="card__foot"><span>Opens the Receipt Master page</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-calendar"/></svg></div>
+            <div class="card__titles"><h3>Scheduling</h3><p>Dates and where the goods land</p></div></div>
+          <div class="fields">
+            <div class="field"><div class="fk">Order Deadline</div><div class="fv">09/02/2026 14:20</div></div>
+            <div class="field"><div class="fk">Expected Arrival</div><div class="fv neg">09/05/2026</div></div>
+            <div class="field"><div class="fk">Deliver To</div><div class="fv">Ave Liquor: Receipts</div></div>
+            <div class="field"><div class="fk">Confirmation Date</div><div class="fv">09/02/2026 15:02</div></div>
+          </div>
+          <div class="card__foot"><span>Expected arrival drives the late flag</span>
+            <button class="btn ghost sm" data-drawer="scheduling"><svg class="icon"><use href="#i-pencil"/></svg>Edit scheduling</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-truck"/></svg></div>
+            <div class="card__titles"><h3>Vendor &amp; terms</h3><p>Who you buy from and on what terms</p></div></div>
+          <div class="fields">
+            <div class="field"><div class="fk">Vendor</div><div class="fv">Southern Glazer's Wine &amp; Spirits</div></div>
+            <div class="field"><div class="fk">Vendor Reference</div><div class="fv mono">SGW-88214</div></div>
+            <div class="field"><div class="fk">Payment Terms</div><div class="fv">Net 30 days</div></div>
+            <div class="field"><div class="fk">Buyer</div><div class="fv">Anita Patel</div></div>
+            <div class="field"><div class="fk">Currency</div><div class="fv">USD</div></div>
+          </div>
+          <div class="card__foot"><span>Frozen once the order is confirmed</span>
+            <button class="btn ghost sm" data-drawer="vendor"><svg class="icon"><use href="#i-pencil"/></svg>Edit vendor</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-history"/></svg></div>
+            <div class="card__titles"><h3>Vendor history</h3><p>Confirmed spend with this vendor, last 12 months</p></div></div>
+          <div class="fields">
+            <div class="field"><div class="fk">Orders</div><div class="fv num">47</div></div>
+            <div class="field"><div class="fk">Committed</div><div class="fv num">$418,206.40</div></div>
+            <div class="field"><div class="fk">On-time rate</div><div class="fv num pos">91%</div></div>
+            <div class="field"><div class="fk">Last order</div><div class="fv"><a style="color:var(--pmx-primary);font-weight:600;cursor:pointer" class="mono">P00224</a></div></div>
+            <div class="field"><div class="fk">Last order total</div><div class="fv num">$8,914.20</div></div>
+          </div>
+          <div class="card__foot"><span>This order excluded · confirmed and locked only</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-invoice"/></svg></div>
+            <div class="card__titles"><h3>Billing</h3><p>Vendor bills matched to this order</p></div></div>
+          <div class="fields">
+            <div class="field"><div class="fk">Billing Status</div><div class="fv"><span class="badge warn">To Bill</span></div></div>
+            <div class="field"><div class="fk">Bills</div><div class="fv num">0</div></div>
+          </div>
+          <div class="card__foot"><span>Create Bill lives in the header actions</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-shield"/></svg></div>
+            <div class="card__titles"><h3>Audit</h3><p>Ownership &amp; last change</p></div></div>
+          <div class="fields two">
+            <div class="field"><div class="fk">Created by</div><div class="fv">A. Patel</div></div>
+            <div class="field"><div class="fk">Created on</div><div class="fv">09/02/2026</div></div>
+            <div class="field"><div class="fk">Updated by</div><div class="fv">M. Rivera</div></div>
+            <div class="field"><div class="fk">Last updated</div><div class="fv">09/05/2026</div></div>
+          </div>
+          <div class="card__foot"><span>Full chatter lives on the standard form</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- SCREEN 3 — Receipt board                                         -->
+<!-- ================================================================ -->
+<section class="screen" id="rc-board">
+  <div class="page">
+    <header class="topbar">
+      <div class="crumb"><span class="cur">Receipts</span></div>
+      <div class="search">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input type="text" id="rcSearch" placeholder="Search by reference, vendor or source document…">
+      </div>
+      <div class="topright">
+        <button class="btn" data-tag="6" data-goto="rc-receipt"><svg class="icon"><use href="#i-scan"/></svg>Scan to receive<span class="newpill" style="margin-left:6px">NEW</span></button>
+        <button class="btn primary"><svg class="icon"><use href="#i-plus"/></svg>New receipt</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="kpis">
+        <div class="kpi"><div class="kpi__ic v"><svg class="icon"><use href="#i-truck"/></svg></div>
+          <div><div class="kpi__k">To process</div><div class="kpi__v num">11 <small>· 7 ready</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic a"><svg class="icon"><use href="#i-alert"/></svg></div>
+          <div><div class="kpi__k">Late</div><div class="kpi__v num">2 <small class="dn">past scheduled date</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic b"><svg class="icon"><use href="#i-note"/></svg></div>
+          <div><div class="kpi__k">Draft</div><div class="kpi__v num">3 <small>not confirmed yet</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic a"><svg class="icon"><use href="#i-history"/></svg></div>
+          <div><div class="kpi__k">Backorders</div><div class="kpi__v num">4 <small>open, partly received</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic g"><svg class="icon"><use href="#i-box"/></svg></div>
+          <div><div class="kpi__k">Received this month</div><div class="kpi__v num">38 <small>· 9,412 units</small></div></div></div>
+      </div>
+
+      <div class="chiprow">
+        <button class="chip on" data-filter="todo">To process <span class="n">11</span></button>
+        <button class="chip" data-filter="assigned">Ready <span class="n">7</span></button>
+        <button class="chip" data-filter="waiting">Waiting <span class="n">4</span></button>
+        <button class="chip" data-filter="late">Late <span class="n">2</span></button>
+        <button class="chip" data-filter="backorder">Backorders <span class="n">4</span></button>
+        <button class="chip" data-filter="all">All <span class="n">64</span></button>
+      </div>
+
+      <div class="card wide">
+        <div class="tblwrap">
+          <table class="tbl">
+            <thead><tr>
+              <th>Reference</th><th>Receive from</th><th>Source document</th><th>Operation type</th>
+              <th>Scheduled</th><th>Effective</th><th>Responsible</th><th>Status</th>
+            </tr></thead>
+            <tbody id="rcRows"></tbody>
+          </table>
+        </div>
+        <div class="card__foot"><span id="rcFoot">Latest schedule first · showing 10 of 64 receipts</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- SCREEN 4 — Receiving page                                        -->
+<!-- ================================================================ -->
+<section class="screen" id="rc-receipt">
+  <div class="page">
+    <header class="topbar">
+      <button class="btn icon ghost" data-goto="rc-board" title="Back to receipts"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="crumb"><a data-goto="rc-board">Receipts</a><span class="sep">/</span><span class="cur mono">WH/IN/00418</span></div>
+      <div class="topright">
+        <button class="btn ghost sm"><svg class="icon"><use href="#i-print"/></svg>Print</button>
+        <button class="btn ghost sm"><svg class="icon"><use href="#i-history"/></svg>Return</button>
+        <button class="btn primary sm" id="validateBtn"><svg class="icon"><use href="#i-check"/></svg>Validate</button>
+        <button class="btn icon ghost sm" title="More actions"><svg class="icon"><use href="#i-dots"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="head">
+        <div class="avatar"><svg class="icon"><use href="#i-truck"/></svg></div>
+        <div class="core">
+          <div class="titlerow">
+            <span class="recname">WH/IN/00418</span>
+            <span class="badge info"><span class="d"></span>Ready</span>
+            <span class="badge warn">Backorder of WH/IN/00412</span>
+            <span class="star">★</span>
+          </div>
+          <div class="rail">
+            <div class="step done"><span class="dot"><svg class="icon"><use href="#i-check"/></svg></span><span class="lb">Draft</span></div>
+            <div class="step done"><span class="dot"><svg class="icon"><use href="#i-check"/></svg></span><span class="lb">Waiting</span></div>
+            <div class="step on"><span class="dot"></span><span class="lb">Ready</span></div>
+            <div class="step"><span class="dot"></span><span class="lb">Done</span></div>
+          </div>
+          <div class="meta">
+            <span>From<b>Southern Glazer's Wine &amp; Spirits</b></span>
+            <span>Source<b class="mono">P00238</b></span>
+            <span>Operation<b>Ave Liquor: Receipts</b></span>
+            <span>Scheduled<b>09/08/2026 08:00</b></span>
+            <span>Responsible<b>Marco Rivera</b></span>
+          </div>
+        </div>
+        <div class="headstats">
+          <div class="pstat"><div class="k">Demand</div><div class="v num">576</div></div>
+          <div class="pstat"><div class="k">Received</div><div class="v num" id="hsReceived">514</div></div>
+          <div class="pstat"><div class="k">Value</div><div class="v big num" id="hsValue">$8,736.60</div></div>
+        </div>
+      </section>
+
+      <div class="kpis">
+        <div class="kpi"><div class="kpi__ic v"><svg class="icon"><use href="#i-box"/></svg></div>
+          <div><div class="kpi__k">Still to receive</div><div class="kpi__v num" id="kpiRemain">62 <small>· of 576 units</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic g"><svg class="icon"><use href="#i-truck"/></svg></div>
+          <div><div class="kpi__k">Received</div><div class="kpi__v num" id="kpiPct">89% <small>· 514 units</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic a"><svg class="icon"><use href="#i-alert"/></svg></div>
+          <div><div class="kpi__k">Discrepancies</div><div class="kpi__v num" id="kpiDisc">4 <small>lines off demand</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic v"><svg class="icon"><use href="#i-dollar"/></svg></div>
+          <div><div class="kpi__k">Receipt value</div><div class="kpi__v num" id="kpiValue">$8,736.60 <small>at landed cost</small></div></div></div>
+        <div class="kpi"><div class="kpi__ic b"><svg class="icon"><use href="#i-calendar"/></svg></div>
+          <div><div class="kpi__k">Scheduled</div><div class="kpi__v num">09/08/2026 <small>· today, on time</small></div></div></div>
+      </div>
+
+      <div class="section">Operations</div>
+      <div class="cards">
+        <div class="card wide">
+          <div class="card__head">
+            <div class="card__ic"><svg class="icon"><use href="#i-box"/></svg></div>
+            <div class="card__titles">
+              <h3>Products to receive</h3>
+              <p>Scan the case, or edit any cell in place — quantities post through stock's own onchange</p>
+            </div>
+            <span class="badge">9 lines</span>
+            <span class="badge bad" id="discBadge">4 off demand</span>
+            <button class="btn ghost sm" id="receiveAll"><svg class="icon"><use href="#i-download"/></svg>Receive all</button>
+            <button class="btn ghost sm"><svg class="icon"><use href="#i-columns"/></svg>Columns</button>
+          </div>
+
+          <!-- Scan-to-receive -->
+          <div class="scanbar" data-tag="6">
+            <div class="scanfield">
+              <span class="pulse"></span>
+              <svg class="icon" style="color:var(--pmx-primary)"><use href="#i-scan"/></svg>
+              <input type="text" id="scanInput" placeholder="Scan a case barcode, or type it and press Enter" autocomplete="off" spellcheck="false">
+              <button class="btn sm" id="scanDemo">Demo scan</button>
+            </div>
+            <div class="scanprog">
+              <div class="cnt"><span id="scanCount">514</span> <small>/ 576 units</small></div>
+              <div class="meter"><i id="scanMeter" style="width:89%"></i></div>
+            </div>
+            <div class="scanlog" id="scanLog">
+              <span class="tag">LAST</span><b>Barefoot Pinot Grigio 1.5L</b> · +6 units (1 case) · 66 of 60 received
+            </div>
+          </div>
+
+          <div class="unmatched" id="unmatched">
+            <h4>1 scan did not match a line on this receipt</h4>
+            <div class="u"><span class="code" id="unmatchedCode">049000042566</span><span class="muted">not on P00238 and not in the catalog</span>
+              <button class="btn sm">Add to receipt</button><button class="btn sm ghost">Dismiss</button></div>
+          </div>
+
+          <div class="tblwrap">
+            <table class="tbl grid">
+              <thead><tr>
+                <th style="min-width:240px">Product</th>
+                <th>Packaging</th>
+                <th class="r">Demand</th>
+                <th class="r">Received</th>
+                <th class="c" data-tag="7">Variance</th>
+                <th class="r">Cost Price</th>
+                <th class="r" data-tag="9">New Cost</th>
+                <th class="r" data-tag="9">Retail</th>
+                <th class="r" data-tag="9">Margin</th>
+                <th>Lot / Serial</th>
+                <th>Final Location</th>
+                <th style="width:34px"></th>
+              </tr></thead>
+              <tbody id="rcLineRows"></tbody>
+            </table>
+          </div>
+
+          <div class="discrep" data-tag="7">
+            <div class="dtile ok"><div class="n" id="dOk">5</div><div class="l">Lines matched<br>demand exactly</div></div>
+            <div class="dtile short"><div class="n" id="dShort">2</div><div class="l">Short<br><span id="dShortU">24 units missing</span></div></div>
+            <div class="dtile over"><div class="n" id="dOver">1</div><div class="l">Over-shipped<br><span id="dOverU">6 units extra</span></div></div>
+            <div class="dtile short"><div class="n" id="dNone">1</div><div class="l">Not scanned<br><span id="dNoneU">44 units outstanding</span></div></div>
+          </div>
+
+          <div class="addrow">
+            <button class="add"><svg class="icon"><use href="#i-plus"/></svg>Add a product</button>
+            <button class="add ghost"><svg class="icon"><use href="#i-search"/></svg>Catalog</button>
+          </div>
+
+          <div class="card__foot">
+            <span id="backNote">Validating creates a backorder for the 62 units still outstanding</span>
+            <div class="totals">
+              <div class="t"><span class="k">Demand</span><span class="v num">576</span></div>
+              <div class="t"><span class="k">Received</span><span class="v num" id="ftReceived">514</span></div>
+              <div class="t"><span class="k">Value</span><span class="v big num" id="ftValue">$8,736.60</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">Reconciliation</div>
+      <div class="cards">
+        <!-- Invoice check -->
+        <div class="card" data-tag="8">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-invoice"/></svg></div>
+            <div class="card__titles"><h3>Invoice check</h3><p>Match the distributor invoice against what actually landed</p></div>
+            <span class="newpill">NEW</span></div>
+          <div class="recon">
+            <div class="recline"><span class="k">Invoice number</span><div class="recinput" style="width:160px"><input type="text" value="SGW-88214-A" style="text-align:left" aria-label="Invoice number"></div></div>
+            <div class="recline"><span class="k">Invoice total</span><div class="recinput"><span>$</span><input type="text" id="invTotal" value="8,912.45" aria-label="Invoice total"></div></div>
+            <div class="recline"><span class="k">Received at cost</span><span class="v" id="reconReceived">$8,736.60</span></div>
+            <div class="recline"><span class="k">Freight</span><span class="v">$95.00</span></div>
+            <div class="recline"><span class="k">CT bottle deposit</span><span class="v">$80.85</span></div>
+            <div class="recline total"><span class="k">Unexplained variance</span><span class="v" id="reconVar">$0.00</span></div>
+          </div>
+          <div class="okbar" id="reconBar" style="margin-top:0">
+            <svg class="icon"><use href="#i-check"/></svg>
+            <span id="reconMsg">Invoice reconciles once freight and deposits are accounted for. Safe to bill.</span>
+          </div>
+          <div class="card__foot"><span>Carries through to Create Bill on P00238</span>
+            <button class="btn ghost sm"><svg class="icon"><use href="#i-image"/></svg>Attach invoice</button></div>
+        </div>
+
+        <!-- Price & label queue -->
+        <div class="card" data-tag="9">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-tag"/></svg></div>
+            <div class="card__titles"><h3>Price changes &amp; shelf tags</h3><p>Cost went up on this delivery — set retail before the case hits the floor</p></div>
+            <span class="newpill">NEW</span></div>
+          <div class="labelq">
+            <div class="labelrow"><span class="p">Hennessy VS 750ml</span><span class="was">$41.99</span><span style="color:var(--pmx-subtle)">&rarr;</span><span class="now">$44.99</span></div>
+            <div class="labelrow"><span class="p">Corona Extra 12pk Btl</span><span class="was">$19.99</span><span style="color:var(--pmx-subtle)">&rarr;</span><span class="now">$21.49</span></div>
+          </div>
+          <div class="warnbar" style="margin-top:4px">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <span>Both would have dropped under the 22% margin floor at the old retail. Suggested prices restore 28.7% and 21.1%.</span>
+          </div>
+          <div class="card__foot"><span>2 shelf tags queued</span>
+            <button class="btn ghost sm"><svg class="icon"><use href="#i-print"/></svg>Print shelf tags (2)</button></div>
+        </div>
+
+        <!-- Packing slip -->
+        <div class="card" data-tag="10">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-image"/></svg></div>
+            <div class="card__titles"><h3>Packing slip &amp; photos</h3><p>Proof for the short and damaged cases when you claim credit</p></div>
+            <span class="newpill">NEW</span></div>
+          <div class="attach">
+            <div class="slip"><span class="thumb"><svg class="icon"><use href="#i-invoice"/></svg></span>Packing slip.pdf<span>2 pages</span></div>
+            <div class="slip"><span class="thumb"><svg class="icon"><use href="#i-image"/></svg></span>Damaged case<span>IMG_4471</span></div>
+            <div class="slip add"><svg class="icon"><use href="#i-plus"/></svg>Add photo</div>
+          </div>
+          <div class="card__foot"><span>Attached to the transfer, visible on the vendor bill</span></div>
+        </div>
+      </div>
+
+      <div class="section">Receipt management</div>
+      <div class="cards">
+        <div class="card">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-cart"/></svg></div>
+            <div class="card__titles"><h3>Source &amp; contact</h3><p>Who the goods come from and what raised this receipt</p></div></div>
+          <div class="fields">
+            <div class="field"><div class="fk">Receive From</div><div class="fv">Southern Glazer's Wine &amp; Spirits</div></div>
+            <div class="field"><div class="fk">Source Document</div><div class="fv mono">P00238</div></div>
+            <div class="field"><div class="fk">Responsible</div><div class="fv">Marco Rivera</div></div>
+          </div>
+          <div class="list">
+            <div class="listrow" data-goto="po-order"><div class="l"><b>P00238</b><span>Purchase order · 09/02/2026</span></div><span class="num">$10,409.90</span></div>
+          </div>
+          <div class="card__foot"><span>Frozen once the receipt is validated</span>
+            <button class="btn ghost sm" data-drawer="source"><svg class="icon"><use href="#i-pencil"/></svg>Edit source</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-pin"/></svg></div>
+            <div class="card__titles"><h3>Operation &amp; locations</h3><p>Which operation type handles it and where the goods land</p></div></div>
+          <div class="fields">
+            <div class="field"><div class="fk">Operation Type</div><div class="fv">Ave Liquor: Receipts</div></div>
+            <div class="field"><div class="fk">Source Location</div><div class="fv">Partners/Vendors</div></div>
+            <div class="field"><div class="fk">Destination</div><div class="fv">WH/Stock</div></div>
+            <div class="field"><div class="fk">Shipping Policy</div><div class="fv">As soon as possible</div></div>
+          </div>
+          <div class="card__foot"><span>Changing it re-runs stock's own onchange</span>
+            <button class="btn ghost sm" data-drawer="operation"><svg class="icon"><use href="#i-pencil"/></svg>Edit operation</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-history"/></svg></div>
+            <div class="card__titles"><h3>Related transfers</h3><p>Backorders and returns tied to this receipt</p></div></div>
+          <div class="list">
+            <div class="listrow"><div class="l"><b>WH/IN/00412</b><span>This receipt is a backorder of</span></div><span class="badge ok">Done</span></div>
+          </div>
+          <div class="card__foot"><span>Opens Odoo's own transfer form</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><div class="card__ic"><svg class="icon"><use href="#i-truck"/></svg></div>
+            <div class="card__titles"><h3>Vendor history</h3><p>Receipts from this contact, last 12 months</p></div></div>
+          <div class="fields">
+            <div class="field"><div class="fk">Received</div><div class="fv num">44</div></div>
+            <div class="field"><div class="fk">Still open</div><div class="fv num">3</div></div>
+            <div class="field"><div class="fk">Short-ship rate</div><div class="fv num warn">6.2%</div></div>
+            <div class="field"><div class="fk">Last receipt</div><div class="fv"><a style="color:var(--pmx-primary);font-weight:600;cursor:pointer" class="mono">WH/IN/00412</a></div></div>
+          </div>
+          <div class="card__foot"><span>This receipt excluded · incoming transfers only</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Drawer -->
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer__head">
+    <div class="d_ic"><svg class="icon"><use href="#i-pencil"/></svg></div>
+    <div><h2 id="drawerTitle">Edit scheduling</h2><p id="drawerSub">Dates and where the goods land</p></div>
+    <button class="drawer__close" id="drawerClose" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="drawer__body" id="drawerBody"></div>
+  <div class="drawer__foot">
+    <button class="btn ghost" id="drawerCancel">Close</button>
+    <button class="btn primary" id="drawerSave">Save changes</button>
+  </div>
+</aside>
+
+<!-- Audit slide-over -->
+<aside class="audit" id="audit" role="dialog" aria-modal="true" aria-labelledby="auditTitle">
+  <div class="audit__head">
+    <div>
+      <h2 id="auditTitle">What this redesign changes</h2>
+      <p>Ten findings from reading the two live modules against what US retail POS back-offices ship today. Each is drawn into the mockup and numbered to match.</p>
+    </div>
+    <button class="audit__close" id="auditClose" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="audit__body" id="auditBody"></div>
+</aside>
+
+<script>
+(function () {
+    "use strict";
+
+    var money = function (n) {
+        return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    var pct = function (n) { return n.toFixed(1) + "%"; };
+    var el = function (id) { return document.getElementById(id); };
+
+    /* ---------------------------------------------------------------- */
+    /* Data                                                             */
+    /* ---------------------------------------------------------------- */
+
+    var STATES = {
+        draft:    { label: "Draft", tone: "" },
+        purchase: { label: "Purchase Order", tone: "info" },
+        locked:   { label: "Locked", tone: "ok" },
+        cancel:   { label: "Cancelled", tone: "bad" },
+        waiting:  { label: "Waiting", tone: "warn" },
+        assigned: { label: "Ready", tone: "info" },
+        done:     { label: "Done", tone: "ok" }
+    };
+
+    var ORDERS = [
+        { ref: "P00238", vendor: "Southern Glazer's Wine & Spirits", ordered: "09/02/2026", expected: "09/05/2026", buyer: "A. Patel",  state: "purchase", receipt: "Partial", billing: "To Bill",         untaxed: 9638.80,  total: 10409.90, late: true,  open: true },
+        { ref: "P00237", vendor: "Republic National Distributing",   ordered: "09/02/2026", expected: "09/08/2026", buyer: "A. Patel",  state: "purchase", receipt: "Pending", billing: "Nothing to Bill", untaxed: 14205.00, total: 15341.40, late: false, open: true },
+        { ref: "P00236", vendor: "Breakthru Beverage Group",         ordered: "09/01/2026", expected: "09/04/2026", buyer: "M. Rivera", state: "purchase", receipt: "Full",    billing: "To Bill",         untaxed: 6480.25,  total: 6998.67,  late: true,  open: true },
+        { ref: "P00235", vendor: "Eagle Rock Distributing",          ordered: "09/01/2026", expected: "09/09/2026", buyer: "M. Rivera", state: "draft",    receipt: "—",       billing: "—",               untaxed: 3120.00,  total: 3369.60,  late: false, open: true },
+        { ref: "P00234", vendor: "Johnson Brothers Liquor",          ordered: "08/31/2026", expected: "09/07/2026", buyer: "A. Patel",  state: "purchase", receipt: "Pending", billing: "Nothing to Bill", untaxed: 11880.40, total: 12830.83, late: false, open: true },
+        { ref: "P00233", vendor: "Empire Merchants",                 ordered: "08/30/2026", expected: "09/02/2026", buyer: "D. Osei",   state: "purchase", receipt: "Partial", billing: "To Bill",         untaxed: 8460.00,  total: 9136.80,  late: true,  open: true },
+        { ref: "P00232", vendor: "Coca-Cola Consolidated",           ordered: "08/30/2026", expected: "09/06/2026", buyer: "D. Osei",   state: "draft",    receipt: "—",       billing: "—",               untaxed: 1842.60,  total: 1990.01,  late: false, open: true },
+        { ref: "P00231", vendor: "Allied Beverage Group",            ordered: "08/29/2026", expected: "09/05/2026", buyer: "A. Patel",  state: "purchase", receipt: "Pending", billing: "Nothing to Bill", untaxed: 7315.00,  total: 7900.20,  late: false, open: true },
+        { ref: "P00230", vendor: "Opici Family Distributing",        ordered: "08/28/2026", expected: "09/03/2026", buyer: "M. Rivera", state: "locked",   receipt: "Full",    billing: "Billed",          untaxed: 4980.00,  total: 5378.40,  late: false, open: false },
+        { ref: "P00229", vendor: "Frito-Lay Direct",                 ordered: "08/28/2026", expected: "09/01/2026", buyer: "D. Osei",   state: "locked",   receipt: "Full",    billing: "Billed",          untaxed: 2264.75,  total: 2445.93,  late: false, open: false },
+        { ref: "P00228", vendor: "Martignetti Companies",            ordered: "08/27/2026", expected: "09/10/2026", buyer: "A. Patel",  state: "draft",    receipt: "—",       billing: "—",               untaxed: 5640.00,  total: 6091.20,  late: false, open: true }
+    ];
+
+    // packQty * packSize = qty; packPrice / packSize = unit price
+    var POLINES = [
+        { p: "Tito's Handmade Vodka 750ml",  sku: "619947000013", pack: "Case of 12", size: 12, cases: 10, packPrice: 186.00, cost: 15.20, onHand: 46, sold: 132, retail: 24.99 },
+        { p: "Jack Daniel's Old No.7 1L",    sku: "082184090473", pack: "Case of 12", size: 12, cases: 6,  packPrice: 270.00, cost: 22.10, onHand: 28, sold: 61,  retail: 32.99 },
+        { p: "Josh Cellars Cabernet 750ml",  sku: "083085300036", pack: "Case of 12", size: 12, cases: 8,  packPrice: 114.00, cost: 9.40,  onHand: 52, sold: 88,  retail: 15.99 },
+        { p: "Hennessy VS 750ml",            sku: "088076175013", pack: "Case of 12", size: 12, cases: 4,  packPrice: 372.00, cost: 30.40, onHand: 11, sold: 24,  retail: 41.99 },
+        { p: "Corona Extra 12pk Btl",        sku: "070481700126", pack: "Case of 2",  size: 2,  cases: 20, packPrice: 32.80,  cost: 16.10, onHand: 24, sold: 96,  retail: 19.99 },
+        { p: "White Claw Variety 12pk",      sku: "635985132014", pack: "Case of 2",  size: 2,  cases: 24, packPrice: 30.60,  cost: 15.05, onHand: 30, sold: 140, retail: 18.99 },
+        { p: "Bacardi Superior 1.75L",       sku: "080480280024", pack: "Case of 6",  size: 6,  cases: 8,  packPrice: 126.00, cost: 20.75, onHand: 14, sold: 33,  retail: 28.99 },
+        { p: "Barefoot Pinot Grigio 1.5L",   sku: "085000019283", pack: "Case of 6",  size: 6,  cases: 10, packPrice: 63.00,  cost: 10.35, onHand: 36, sold: 74,  retail: 14.99 },
+        { p: "Modelo Especial 12pk Can",     sku: "070481001056", pack: "Case of 2",  size: 2,  cases: 22, packPrice: 33.20,  cost: 16.30, onHand: 26, sold: 118, retail: 20.49 }
+    ];
+    var MARGIN_FLOOR = 22;
+
+    var PICKINGS = [
+        { ref: "WH/IN/00418", from: "Southern Glazer's Wine & Spirits", src: "P00238", sched: "09/08/2026 08:00", eff: "—", resp: "M. Rivera", state: "assigned", bo: true,  late: false },
+        { ref: "WH/IN/00417", from: "Republic National Distributing",   src: "P00237", sched: "09/08/2026 08:00", eff: "—", resp: "M. Rivera", state: "waiting",  bo: false, late: false },
+        { ref: "WH/IN/00416", from: "Eagle Rock Distributing",          src: "P00235", sched: "09/04/2026 08:00", eff: "—", resp: "D. Osei",   state: "draft",    bo: false, late: true  },
+        { ref: "WH/IN/00415", from: "Johnson Brothers Liquor",          src: "P00234", sched: "09/09/2026 08:00", eff: "—", resp: "A. Patel",  state: "assigned", bo: false, late: false },
+        { ref: "WH/IN/00414", from: "Empire Merchants",                 src: "P00233", sched: "09/02/2026 08:00", eff: "—", resp: "D. Osei",   state: "assigned", bo: true,  late: true  },
+        { ref: "WH/IN/00413", from: "Allied Beverage Group",            src: "P00231", sched: "09/10/2026 08:00", eff: "—", resp: "M. Rivera", state: "waiting",  bo: false, late: false },
+        { ref: "WH/IN/00412", from: "Southern Glazer's Wine & Spirits", src: "P00238", sched: "09/03/2026 08:00", eff: "09/03/2026 10:12", resp: "M. Rivera", state: "done", bo: false, late: false },
+        { ref: "WH/IN/00411", from: "Breakthru Beverage Group",         src: "P00236", sched: "09/04/2026 08:00", eff: "09/04/2026 09:40", resp: "M. Rivera", state: "done", bo: true,  late: false },
+        { ref: "WH/IN/00410", from: "Coca-Cola Consolidated",           src: "P00232", sched: "09/11/2026 08:00", eff: "—", resp: "D. Osei",   state: "draft",    bo: false, late: false },
+        { ref: "WH/IN/00409", from: "Opici Family Distributing",        src: "P00230", sched: "09/01/2026 08:00", eff: "08/31/2026 14:05", resp: "A. Patel", state: "done", bo: false, late: false }
+    ];
+
+    var MOVES = [
+        { p: "Tito's Handmade Vodka 750ml", sku: "619947000013", pack: "Case of 12", size: 12, demand: 120, got: 120, cost: 15.50, newCost: 15.50, retail: 24.99, newRetail: null, lot: "—",           loc: "WH/Stock" },
+        { p: "Jack Daniel's Old No.7 1L",   sku: "082184090473", pack: "Case of 12", size: 12, demand: 72,  got: 72,  cost: 22.50, newCost: 22.50, retail: 32.99, newRetail: null, lot: "—",           loc: "WH/Stock" },
+        { p: "Josh Cellars Cabernet 750ml", sku: "083085300036", pack: "Case of 12", size: 12, demand: 96,  got: 84,  cost: 9.50,  newCost: 9.50,  retail: 15.99, newRetail: null, lot: "—",           loc: "WH/Stock" },
+        { p: "Hennessy VS 750ml",           sku: "088076175013", pack: "Case of 12", size: 12, demand: 48,  got: 48,  cost: 31.00, newCost: 31.85, retail: 41.99, newRetail: 44.99, lot: "—",          loc: "WH/Stock" },
+        { p: "Corona Extra 12pk Btl",       sku: "070481700126", pack: "Case of 2",  size: 2,  demand: 40,  got: 40,  cost: 16.40, newCost: 16.95, retail: 19.99, newRetail: 21.49, lot: "BB 03/2027", loc: "WH/Stock" },
+        { p: "White Claw Variety 12pk",     sku: "635985132014", pack: "Case of 2",  size: 2,  demand: 48,  got: 36,  cost: 15.30, newCost: 15.30, retail: 18.99, newRetail: null, lot: "BB 02/2027", loc: "WH/Stock" },
+        { p: "Bacardi Superior 1.75L",      sku: "080480280024", pack: "Case of 6",  size: 6,  demand: 48,  got: 48,  cost: 21.00, newCost: 21.00, retail: 28.99, newRetail: null, lot: "—",           loc: "WH/Stock/Backroom" },
+        { p: "Barefoot Pinot Grigio 1.5L",  sku: "085000019283", pack: "Case of 6",  size: 6,  demand: 60,  got: 66,  cost: 10.50, newCost: 10.50, retail: 14.99, newRetail: null, lot: "—",           loc: "WH/Stock" },
+        { p: "Modelo Especial 12pk Can",    sku: "070481001056", pack: "Case of 2",  size: 2,  demand: 44,  got: 0,   cost: 16.60, newCost: 16.60, retail: 20.49, newRetail: null, lot: "BB 04/2027", loc: "WH/Stock" }
+    ];
+    var FREIGHT = 95.00, DEPOSIT = 80.85;
+
+    var SUGGEST = [
+        { p: "Tito's Handmade Vodka 750ml", par: 96,  onHand: 46, sold: 132, cases: 5, size: 12 },
+        { p: "White Claw Variety 12pk",     par: 72,  onHand: 30, sold: 140, cases: 21, size: 2 },
+        { p: "Modelo Especial 12pk Can",    par: 60,  onHand: 26, sold: 118, cases: 17, size: 2 },
+        { p: "Hennessy VS 750ml",           par: 24,  onHand: 11, sold: 24,  cases: 2, size: 12 },
+        { p: "Corona Extra 12pk Btl",       par: 60,  onHand: 24, sold: 96,  cases: 18, size: 2 }
+    ];
+
+    var FINDINGS = [
+        { n: 1, screen: "po-board", also: ["po-order"], group: "Purchase orders", t: "Replenishment has no entry point",
+          b: "Every purchase order starts from an empty form. Add a <b>Suggested order</b> action that reads par level against on-hand and 30-day sell-through and pre-fills the lines in whole cases, which the buyer then trims.",
+          w: "<b>Korona</b> generates distributor POs from par levels automatically; <b>Square for Retail</b> raises a PO when stock crosses a low-stock point. This is the single feature liquor buyers name first." },
+        { n: 2, screen: "po-order", group: "Purchase orders", t: "The buyer orders blind",
+          b: "<b>Sold 30d</b>, <b>Weeks of supply</b> and <b>Retail</b> are pulled into the grid by default instead of sitting behind the Columns chooser marked <code>optional: \"hide\"</code>. Deciding a case count without sell-through in view is guesswork.",
+          w: "<b>Lightspeed Retail</b> and <b>Korona</b> both put sell-through and cover beside the quantity field while the order is being written." },
+        { n: 3, screen: "po-order", group: "Purchase orders", t: "Margin is only visible if you go looking",
+          b: "A margin floor turns the existing <code>margin</code> field into a guard: lines under 22% are flagged red inline and counted in a chip on the card header, so a bad buy is caught before the order is sent, not after the case is on the shelf.",
+          w: "Beer and seltzer routinely land under 20% in this data. Every category-managed retail POS surfaces a margin threshold at order entry." },
+        { n: 4, screen: "po-board", group: "Purchase orders", t: "One order at a time",
+          b: "Row selection plus a bulk bar — Confirm, Send by email, Print — for the Monday morning pass where eight drafts go out at once. Also a <b>By vendor</b> grouping for buyers who work one distributor at a time.",
+          w: "Standard on every board in this class; its absence forces the user back to Odoo's own list view, which is the thing this page replaced." },
+        { n: 5, screen: "po-board", group: "Purchase orders", t: "The spend KPI has no direction",
+          b: "\"Committed this month\" gets an eight-week sparkline with an emphasized endpoint, so the number reads as rising or falling at a glance rather than sitting there as a bare figure.",
+          w: "Cheap to add, and it is the one number an owner checks daily." },
+        { n: 6, screen: "rc-receipt", also: ["rc-board"], group: "Receiving", t: "There is no way to scan a delivery in",
+          b: "A persistent <b>scan field</b> above the grid: scan the case barcode, the matching line takes a full case, the row flashes, the counter moves. Unrecognised scans drop into a tray instead of being silently lost.",
+          w: "This is the biggest gap. <b>Lightspeed</b> ships a dedicated Scanner app and is rolling out OCR-based receiving for 2026; scan-to-receive is table stakes in US retail POS. Today this page can only be typed into." },
+        { n: 7, screen: "rc-receipt", group: "Receiving", t: "Short and over shipments do not stand out",
+          b: "A <b>Variance</b> column shows received minus demand per line, and a four-tile summary counts matched, short, over-shipped and never-scanned lines with their unit totals — the numbers you read out to the distributor on the phone.",
+          w: "Best practice is to record what actually arrived and document the difference immediately. The current page shows Demand and Received side by side and leaves the subtraction to the user." },
+        { n: 8, screen: "rc-receipt", group: "Receiving", t: "The distributor invoice is never checked",
+          b: "An <b>Invoice check</b> card: key the invoice number and total, and it reconciles against received-at-cost plus freight and bottle deposit. Anything left over is flagged before Create Bill runs.",
+          w: "Invoice-to-receipt matching is where liquor stores lose money — this is the moment the discrepancy is cheap to fix, and the data is already on screen." },
+        { n: 9, screen: "rc-receipt", group: "Receiving", t: "Cost rises, retail does not follow",
+          b: "The existing Cost Price / Updated Price pair is extended with <b>Retail</b> and <b>Margin</b>, and every changed retail queues a shelf tag. Two lines on this delivery would have fallen under the margin floor at the old price.",
+          w: "<b>Lightspeed</b> lets retailers update pricing during the receiving flow and print labels in-house the day stock arrives — otherwise the case sells all week at last month's margin." },
+        { n: 10, screen: "rc-receipt", group: "Receiving", t: "No proof for a credit claim",
+          b: "A packing-slip and photo strip on the receipt. Short cases and breakage get photographed at the door and stay attached to the transfer and the vendor bill.",
+          w: "Documenting a discrepancy with photos at receipt is the standard advice, and it is what the distributor asks for when you claim the credit." }
+    ];
+
+    /* ---------------------------------------------------------------- */
+    /* Rendering                                                        */
+    /* ---------------------------------------------------------------- */
+
+    function badge(label, tone) {
+        return '<span class="badge ' + (tone || "") + '">' + label + "</span>";
+    }
+
+    var poFilter = "open", poQuery = "";
+
+    function renderOrders() {
+        var rows = ORDERS.filter(function (o) {
+            if (poFilter === "open" && !o.open) { return false; }
+            if (poFilter === "draft" && o.state !== "draft") { return false; }
+            if (poFilter === "purchase" && o.state !== "purchase") { return false; }
+            if (poFilter === "late" && !o.late) { return false; }
+            if (poQuery) {
+                var hay = (o.ref + " " + o.vendor + " " + o.buyer).toLowerCase();
+                if (hay.indexOf(poQuery) === -1) { return false; }
+            }
+            return true;
+        });
+        el("poRows").innerHTML = rows.length ? rows.map(function (o) {
+            var st = STATES[o.state];
+            var recTone = o.receipt === "Full" ? "ok" : o.receipt === "Partial" ? "warn" : o.receipt === "Pending" ? "info" : "";
+            var bilTone = o.billing === "Billed" ? "ok" : o.billing === "To Bill" ? "warn" : "";
+            return '<tr class="rowlink ' + (o.late ? "late" : "") + '" data-ref="' + o.ref + '">' +
+                '<td><input type="checkbox" class="poCheck" aria-label="Select ' + o.ref + '"></td>' +
+                '<td><span class="ref">' + o.ref + "</span></td>" +
+                '<td class="vend">' + o.vendor + "</td>" +
+                '<td class="subtle">' + o.ordered + "</td>" +
+                '<td class="' + (o.late ? "neg" : "subtle") + '">' + o.expected + "</td>" +
+                '<td class="subtle">' + o.buyer + "</td>" +
+                "<td>" + badge(st.label, st.tone) + "</td>" +
+                "<td>" + (o.receipt === "—" ? '<span class="muted">—</span>' : badge(o.receipt, recTone)) + "</td>" +
+                "<td>" + (o.billing === "—" ? '<span class="muted">—</span>' : badge(o.billing, bilTone)) + "</td>" +
+                '<td class="r num subtle">' + money(o.untaxed) + "</td>" +
+                '<td class="r num" style="font-weight:600">' + money(o.total) + "</td>" +
+                "</tr>";
+        }).join("") : '<tr><td colspan="11" class="muted">No purchase order matches this filter.</td></tr>';
+        el("poFoot").textContent = "Newest first · showing " + rows.length + " of 38 orders";
+        wireOrderRows();
+    }
+
+    function wireOrderRows() {
+        Array.prototype.forEach.call(document.querySelectorAll("#poRows tr.rowlink"), function (tr) {
+            tr.addEventListener("click", function (e) {
+                if (e.target.type === "checkbox") { return; }
+                go("po-order");
+            });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll(".poCheck"), function (cb) {
+            cb.addEventListener("change", function () {
+                cb.closest("tr").classList.toggle("sel", cb.checked);
+                syncBulk();
+            });
+        });
+    }
+
+    function syncBulk() {
+        var n = document.querySelectorAll(".poCheck:checked").length;
+        el("poBulk").classList.toggle("on", n > 0);
+        el("poBulkCount").textContent = n + (n === 1 ? " order selected" : " orders selected");
+    }
+
+    function renderPoLines() {
+        var below = 0;
+        el("poLineRows").innerHTML = POLINES.map(function (l) {
+            var qty = l.cases * l.size;
+            var unit = l.packPrice / l.size;
+            var margin = ((l.retail - unit) / l.retail) * 100;
+            var weeks = l.sold ? (l.onHand / l.sold) * (30 / 7) : 0;
+            var lowCover = weeks < 1.2;
+            if (margin < MARGIN_FLOOR) { below += 1; }
+            return "<tr>" +
+                '<td><span class="prodcell"><b>' + l.p + "</b><span>" + l.sku + "</span></span></td>" +
+                '<td><span class="cell edit">' + l.pack + "</span></td>" +
+                '<td class="r"><span class="cell edit num">' + l.cases + "</span></td>" +
+                '<td class="r"><span class="cell edit num">' + money(l.packPrice) + "</span></td>" +
+                '<td class="r num" style="font-weight:600">' + qty + "</td>" +
+                '<td class="r"><span class="cell edit num">' + money(unit) + "</span></td>" +
+                '<td class="r num subtle">' + money(l.cost) + "</td>" +
+                '<td class="r num">' + l.onHand + "</td>" +
+                '<td class="r num">' + l.sold + "</td>" +
+                '<td class="r num ' + (lowCover ? "warn" : "") + '" style="font-weight:' + (lowCover ? "600" : "400") + '">' + weeks.toFixed(1) + "</td>" +
+                '<td class="r"><span class="cell edit num">' + money(l.retail) + "</span></td>" +
+                '<td class="r num" style="font-weight:600;color:' + (margin < MARGIN_FLOOR ? "var(--pmx-red)" : "var(--pmx-green)") + '">' + pct(margin) + "</td>" +
+                '<td class="r num" style="font-weight:600">' + money(qty * unit) + "</td>" +
+                '<td><button class="rowdel" aria-label="Remove line"><svg class="icon"><use href="#i-trash"/></svg></button></td>' +
+                "</tr>";
+        }).join("");
+        el("marginChip").textContent = below + " below " + MARGIN_FLOOR + "% margin";
+    }
+
+    var rcFilter = "todo", rcQuery = "";
+
+    function renderPickings() {
+        var rows = PICKINGS.filter(function (p) {
+            if (rcFilter === "todo" && p.state === "done") { return false; }
+            if (rcFilter === "assigned" && p.state !== "assigned") { return false; }
+            if (rcFilter === "waiting" && p.state !== "waiting") { return false; }
+            if (rcFilter === "late" && !p.late) { return false; }
+            if (rcFilter === "backorder" && !p.bo) { return false; }
+            if (rcQuery) {
+                var hay = (p.ref + " " + p.from + " " + p.src).toLowerCase();
+                if (hay.indexOf(rcQuery) === -1) { return false; }
+            }
+            return true;
+        });
+        el("rcRows").innerHTML = rows.length ? rows.map(function (p) {
+            var st = STATES[p.state];
+            return '<tr class="rowlink ' + (p.late ? "late" : "") + '">' +
+                '<td><span class="ref">' + p.ref + "</span>" + (p.bo ? ' <span class="badge warn" style="margin-left:6px">BO</span>' : "") + "</td>" +
+                '<td class="vend">' + p.from + "</td>" +
+                '<td><span class="ref subtle">' + p.src + "</span></td>" +
+                '<td class="subtle">Ave Liquor: Receipts</td>' +
+                '<td class="' + (p.late ? "neg" : "subtle") + '">' + p.sched + "</td>" +
+                '<td class="subtle">' + p.eff + "</td>" +
+                '<td class="subtle">' + p.resp + "</td>" +
+                "<td>" + badge(st.label, st.tone) + "</td>" +
+                "</tr>";
+        }).join("") : '<tr><td colspan="8" class="muted">No receipt matches this filter.</td></tr>';
+        el("rcFoot").textContent = "Latest schedule first · showing " + rows.length + " of 64 receipts";
+        Array.prototype.forEach.call(document.querySelectorAll("#rcRows tr.rowlink"), function (tr) {
+            tr.addEventListener("click", function () { go("rc-receipt"); });
+        });
+    }
+
+    function renderMoves(flashSku) {
+        var demand = 0, got = 0, value = 0, ok = 0, short = 0, over = 0, none = 0, shortU = 0, overU = 0, noneU = 0;
+
+        el("rcLineRows").innerHTML = MOVES.map(function (m) {
+            var v = m.got - m.demand;
+            demand += m.demand; got += m.got; value += m.got * m.newCost;
+            if (m.got === 0) { none += 1; noneU += m.demand; }
+            else if (v === 0) { ok += 1; }
+            else if (v < 0) { short += 1; shortU += -v; }
+            else { over += 1; overU += v; }
+
+            var vCls = m.got === 0 ? "none" : v === 0 ? "zero" : v < 0 ? "short" : "over";
+            var vTxt = m.got === 0 ? "not scanned" : v === 0 ? "—" : (v > 0 ? "+" : "") + v;
+            var retail = m.newRetail || m.retail;
+            var margin = ((retail - m.newCost) / retail) * 100;
+            var costUp = m.newCost > m.cost;
+
+            return '<tr' + (m.sku === flashSku ? ' class="flash"' : "") + ">" +
+                '<td><span class="prodcell"><b>' + m.p + "</b><span>" + m.sku + "</span></span></td>" +
+                "<td>" + m.pack + "</td>" +
+                '<td class="r num">' + m.demand + "</td>" +
+                '<td class="r"><span class="cell edit num" style="font-weight:600">' + m.got + "</span></td>" +
+                '<td class="c"><span class="var ' + vCls + '">' + vTxt + "</span></td>" +
+                '<td class="r num subtle">' + money(m.cost) + "</td>" +
+                '<td class="r"><span class="cell edit num"' + (costUp ? ' style="color:var(--pmx-amber);font-weight:600"' : "") + ">" + money(m.newCost) + "</span></td>" +
+                '<td class="r"><span class="cell edit num"' + (m.newRetail ? ' style="color:var(--pmx-green);font-weight:600"' : "") + ">" + money(retail) + "</span></td>" +
+                '<td class="r num" style="font-weight:600;color:' + (margin < MARGIN_FLOOR ? "var(--pmx-red)" : "var(--pmx-green)") + '">' + pct(margin) + "</td>" +
+                '<td class="subtle mono" style="font-size:12px">' + m.lot + "</td>" +
+                '<td class="subtle">' + m.loc + "</td>" +
+                '<td><button class="rowdel" aria-label="Remove line"><svg class="icon"><use href="#i-trash"/></svg></button></td>' +
+                "</tr>";
+        }).join("");
+
+        var share = Math.round((got / demand) * 100);
+        var disc = short + over + none;
+        el("scanCount").textContent = got;
+        el("scanMeter").style.width = Math.min(100, share) + "%";
+        el("hsReceived").textContent = got;
+        el("hsValue").textContent = money(value);
+        el("ftReceived").textContent = got;
+        el("ftValue").textContent = money(value);
+        el("kpiRemain").innerHTML = Math.max(0, demand - got) + " <small>· of " + demand + " units</small>";
+        el("kpiPct").innerHTML = share + "% <small>· " + got + " units</small>";
+        el("kpiDisc").innerHTML = disc + " <small>lines off demand</small>";
+        el("kpiValue").innerHTML = money(value) + " <small>at landed cost</small>";
+        el("discBadge").textContent = disc + " off demand";
+        el("discBadge").className = "badge " + (disc ? "bad" : "ok");
+        el("dOk").textContent = ok;
+        el("dShort").textContent = short; el("dShortU").textContent = shortU + " units missing";
+        el("dOver").textContent = over;   el("dOverU").textContent = overU + " units extra";
+        el("dNone").textContent = none;   el("dNoneU").textContent = noneU + " units outstanding";
+        el("reconReceived").textContent = money(value);
+        var out = demand - got;
+        el("backNote").textContent = out > 0
+            ? "Validating creates a backorder for the " + out + " units still outstanding"
+            : "Nothing outstanding — validating closes this receipt with no backorder";
+        reconcile(value);
+    }
+
+    function reconcile(value) {
+        var raw = parseFloat(el("invTotal").value.replace(/[^0-9.]/g, "")) || 0;
+        var diff = raw - (value + FREIGHT + DEPOSIT);
+        el("reconVar").textContent = (diff < 0 ? "-" : "") + money(Math.abs(diff));
+        var bar = el("reconBar"), msg = el("reconMsg");
+        if (Math.abs(diff) < 0.005) {
+            bar.className = "okbar"; bar.style.marginTop = "0";
+            msg.textContent = "Invoice reconciles once freight and deposits are accounted for. Safe to bill.";
+            el("reconVar").style.color = "var(--pmx-green)";
+        } else if (diff > 0) {
+            bar.className = "warnbar"; bar.style.marginTop = "0";
+            msg.textContent = "The invoice bills " + money(diff) + " more than what landed. Check the short-shipped lines before creating the bill.";
+            el("reconVar").style.color = "var(--pmx-red)";
+        } else {
+            bar.className = "warnbar"; bar.style.marginTop = "0";
+            msg.textContent = money(-diff) + " more arrived than the invoice covers. Ask for a supplementary invoice or send the over-shipment back.";
+            el("reconVar").style.color = "var(--pmx-amber)";
+        }
+    }
+
+    /* ---------------------------------------------------------------- */
+    /* Scanning                                                         */
+    /* ---------------------------------------------------------------- */
+
+    function logScan(html, miss) {
+        el("scanLog").innerHTML = '<span class="tag' + (miss ? " miss" : "") + '">' + (miss ? "NO MATCH" : "LAST") + "</span>" + html;
+    }
+
+    function scan(code) {
+        code = (code || "").trim();
+        if (!code) { return; }
+        var m = null;
+        for (var i = 0; i < MOVES.length; i++) { if (MOVES[i].sku === code) { m = MOVES[i]; break; } }
+        if (!m) {
+            el("unmatchedCode").textContent = code;
+            el("unmatched").classList.add("on");
+            logScan("<b>" + code + "</b> is not on this receipt — parked in the tray below.", true);
+            return;
+        }
+        m.got += m.size;
+        renderMoves(m.sku);
+        logScan("<b>" + m.p + "</b> · +" + m.size + " units (1 case) · " + m.got + " of " + m.demand + " received");
+    }
+
+    el("scanInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { scan(el("scanInput").value); el("scanInput").value = ""; }
+    });
+    el("scanDemo").addEventListener("click", function () {
+        var target = MOVES.filter(function (m) { return m.got < m.demand; })[0];
+        scan(target ? target.sku : "049000042566");
+    });
+    el("receiveAll").addEventListener("click", function () {
+        MOVES.forEach(function (m) { m.got = m.demand; });
+        renderMoves();
+        logScan("Every line set to its demanded quantity. Nothing outstanding.");
+    });
+    el("invTotal").addEventListener("input", function () {
+        var value = MOVES.reduce(function (s, m) { return s + m.got * m.newCost; }, 0);
+        reconcile(value);
+    });
+    el("validateBtn").addEventListener("click", function () {
+        var out = MOVES.reduce(function (s, m) { return s + Math.max(0, m.demand - m.got); }, 0);
+        var got = MOVES.reduce(function (s, m) { return s + m.got; }, 0);
+        logScan(out
+            ? "Validate would move <b>" + got + " units</b> into WH/Stock and raise a backorder for the " + out + " still outstanding."
+            : "Validate would move <b>all " + got + " units</b> into WH/Stock. No backorder needed.");
+        el("scanLog").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    /* ---------------------------------------------------------------- */
+    /* Navigation, drawers, annotations                                 */
+    /* ---------------------------------------------------------------- */
+
+    function go(id) {
+        Array.prototype.forEach.call(document.querySelectorAll(".screen"), function (s) {
+            s.classList.toggle("on", s.id === id);
+        });
+        Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+            t.setAttribute("aria-selected", String(t.dataset.screen === id));
+        });
+        renderStrip(id);
+        window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+        t.addEventListener("click", function () { go(t.dataset.screen); });
+    });
+    document.addEventListener("click", function (e) {
+        var g = e.target.closest("[data-goto]");
+        if (g) { go(g.dataset.goto); }
+    });
+
+    function renderStrip(screen) {
+        var items = FINDINGS.filter(function (f) {
+            return f.screen === screen || (f.also || []).indexOf(screen) !== -1;
+        });
+        el("stripItems").innerHTML = items.map(function (f) {
+            return '<button class="strip__item" data-find="' + f.n + '"><i>' + f.n + "</i>" + f.t + "</button>";
+        }).join("");
+        Array.prototype.forEach.call(document.querySelectorAll(".strip__item"), function (b) {
+            b.addEventListener("click", function () { focusTag(b.dataset.find); });
+        });
+    }
+
+    function focusTag(n) {
+        var target = document.querySelector(".screen.on [data-tag='" + n + "']");
+        if (!target) { return; }
+        document.body.classList.add("annotate");
+        el("annotateToggle").checked = true;
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.classList.add("ping");
+        setTimeout(function () { target.classList.remove("ping"); }, 1700);
+    }
+
+    el("annotateToggle").addEventListener("change", function (e) {
+        document.body.classList.toggle("annotate", e.target.checked);
+    });
+
+    /* Chips */
+    Array.prototype.forEach.call(document.querySelectorAll("#po-board .chip"), function (c) {
+        c.addEventListener("click", function () {
+            document.querySelectorAll("#po-board .chip").forEach(function (x) { x.classList.remove("on"); });
+            c.classList.add("on"); poFilter = c.dataset.filter; renderOrders(); syncBulk();
+        });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#rc-board .chip"), function (c) {
+        c.addEventListener("click", function () {
+            document.querySelectorAll("#rc-board .chip").forEach(function (x) { x.classList.remove("on"); });
+            c.classList.add("on"); rcFilter = c.dataset.filter; renderPickings();
+        });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#po-board .seg button"), function (b) {
+        b.addEventListener("click", function () {
+            document.querySelectorAll("#po-board .seg button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+            b.setAttribute("aria-pressed", "true");
+        });
+    });
+
+    el("poSearch").addEventListener("input", function (e) { poQuery = e.target.value.toLowerCase(); renderOrders(); syncBulk(); });
+    el("rcSearch").addEventListener("input", function (e) { rcQuery = e.target.value.toLowerCase(); renderPickings(); });
+    el("poAll").addEventListener("change", function (e) {
+        document.querySelectorAll(".poCheck").forEach(function (cb) {
+            cb.checked = e.target.checked; cb.closest("tr").classList.toggle("sel", cb.checked);
+        });
+        syncBulk();
+    });
+    el("poBulkClear").addEventListener("click", function () {
+        el("poAll").checked = false;
+        document.querySelectorAll(".poCheck").forEach(function (cb) { cb.checked = false; cb.closest("tr").classList.remove("sel"); });
+        syncBulk();
+    });
+
+    /* Drawers */
+    var DRAWERS = {
+        scheduling: { t: "Edit scheduling", s: "Dates and where the goods land", f: [
+            ["Order Deadline", "09/02/2026 14:20"], ["Expected Arrival", "09/05/2026"],
+            ["Deliver To", "Ave Liquor: Receipts"], ["Dropship Address", "—"]] },
+        vendor: { t: "Edit vendor & terms", s: "Frozen once the order is confirmed", f: [
+            ["Vendor", "Southern Glazer's Wine & Spirits", true], ["Vendor Reference", "SGW-88214"],
+            ["Buyer", "Anita Patel"], ["Payment Terms", "Net 30 days"], ["Currency", "USD"], ["Source Document", "—"]] },
+        source: { t: "Edit source & contact", s: "Who the goods come from and what raised this receipt", f: [
+            ["Receive From", "Southern Glazer's Wine & Spirits", true], ["Source Document", "P00238"],
+            ["Responsible", "Marco Rivera"], ["Assign Owner", "—"]] },
+        operation: { t: "Edit operation & locations", s: "Changing it re-runs stock's own onchange", f: [
+            ["Operation Type", "Ave Liquor: Receipts", true], ["Source Location", "Partners/Vendors"],
+            ["Destination Location", "WH/Stock"], ["Shipping Policy", "As soon as possible"]] }
+    };
+
+    function openDrawer(key) {
+        var d = DRAWERS[key];
+        if (!d) { return; }
+        el("drawerTitle").textContent = d.t;
+        el("drawerSub").textContent = d.s;
+        el("drawerBody").innerHTML =
+            '<div class="callout"><svg class="icon"><use href="#i-info"/></svg>' +
+            "<p style=\"margin:0\">Every field here is the field Odoo already stores. Saving writes through the same <code>onchange</code> chain the standard form uses.</p></div>" +
+            '<div class="form">' + d.f.map(function (row) {
+                return '<div class="formrow' + (row[2] ? " full" : "") + '"><label class="fl">' + row[0] +
+                       '</label><div class="fake">' + row[1] + "</div></div>";
+            }).join("") + "</div>";
+        el("drawer").classList.add("on");
+        el("backdrop").classList.add("on");
+    }
+    function closeDrawer() { el("drawer").classList.remove("on"); el("backdrop").classList.remove("on"); }
+
+    document.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-drawer]");
+        if (b) { openDrawer(b.dataset.drawer); }
+    });
+    el("drawerClose").addEventListener("click", closeDrawer);
+    el("drawerCancel").addEventListener("click", closeDrawer);
+    el("drawerSave").addEventListener("click", closeDrawer);
+    el("backdrop").addEventListener("click", function () { closeDrawer(); closeSuggest(); });
+
+    /* Suggested order drawer */
+    function openSuggest() {
+        el("drawerTitle").textContent = "Suggested order · Southern Glazer's";
+        el("drawerSub").textContent = "Below par, ordered up in whole cases";
+        el("drawerBody").innerHTML =
+            '<div class="callout"><svg class="icon"><use href="#i-info"/></svg>' +
+            '<p style="margin:0">Par level against on-hand and 30-day sell-through. Nothing is written until you add the lines — quantities are rounded up to the vendor\'s case size.</p></div>' +
+            '<div class="sugg">' + SUGGEST.map(function (s) {
+                var weeks = ((s.onHand / s.sold) * (30 / 7)).toFixed(1);
+                return '<div class="suggrow"><input type="checkbox" checked aria-label="Include ' + s.p + '">' +
+                    '<div class="p"><b>' + s.p + "</b><span>On hand " + s.onHand + " · par " + s.par +
+                    " · sold " + s.sold + "/30d · " + weeks + " wks cover</span></div>" +
+                    '<div class="q"><b>' + s.cases + "</b><span>cases (" + (s.cases * s.size) + " units)</span></div></div>";
+            }).join("") + "</div>";
+        el("drawerSave").textContent = "Add 5 lines to P00238";
+        el("drawer").classList.add("on");
+        el("backdrop").classList.add("on");
+    }
+    function closeSuggest() { el("drawerSave").textContent = "Save changes"; }
+    el("suggestBtn").addEventListener("click", openSuggest);
+    el("suggestBtn2").addEventListener("click", openSuggest);
+
+    /* Audit panel */
+    var groups = {};
+    FINDINGS.forEach(function (f) { (groups[f.group] = groups[f.group] || []).push(f); });
+    el("auditBody").innerHTML = Object.keys(groups).map(function (g) {
+        return '<div class="audit__group">' + g + "</div>" + groups[g].map(function (f) {
+            return '<div class="finding"><span class="n">' + f.n + "</span><div><h3>" + f.t + "</h3><p>" + f.b +
+                '</p><div class="why">' + f.w + '</div><button class="go" data-jump="' + f.n + '" data-screen="' + f.screen + '">Show me →</button></div></div>';
+        }).join("");
+    }).join("") +
+    '<div class="audit__note"><b>Nothing here needs a new database field.</b> Sold-30d, weeks of supply, retail and margin all come from records this database already holds; the scan field, variance, invoice check and label queue are read-and-write against <code>stock.move</code>, <code>product.template</code> and existing attachments. That keeps the two modules\' founding constraint intact.</div>';
+
+    el("auditOpen").addEventListener("click", function () { el("audit").classList.add("on"); });
+    el("auditClose").addEventListener("click", function () { el("audit").classList.remove("on"); });
+    document.addEventListener("click", function (e) {
+        var j = e.target.closest("[data-jump]");
+        if (!j) { return; }
+        el("audit").classList.remove("on");
+        go(j.dataset.screen);
+        setTimeout(function () { focusTag(j.dataset.jump); }, 120);
+    });
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { el("audit").classList.remove("on"); closeDrawer(); }
+    });
+
+    /* Boot */
+    renderOrders();
+    renderPoLines();
+    renderPickings();
+    renderMoves();
+    renderStrip("po-board");
+    document.body.classList.add("annotate");
+})();
+</script>

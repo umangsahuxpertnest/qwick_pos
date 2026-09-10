@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <record id="pax_master_view_form" model="ir.ui.view">
+        <field name="name">pax_master.view.form</field>
+        <field name="model">pax.master</field>
+        <field name="arch" type="xml">
+            <form string="Color Master">
+                <sheet>
+                    <group>
+                        <field name="name" required="True" />
+                        <field name="ip" required="True" />
+                        <field name="port" required="True" />
+                        <field name="protocol" required="True" />
+                        
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="pax_master_view_tree" model="ir.ui.view">
+        <field name="name">pax.master.tree.view</field>
+        <field name="model">pax.master</field>
+        <field name="arch" type="xml">
+            <list string="PAX Device Master">
+                <field name="name" />
+                <field name="ip" />
+                <field name="port" />
+                 <field name="protocol"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pax_master_view_window" model="ir.actions.act_window">
+        <field name="name">POS Devices</field>
+        <field name="res_model">pax.master</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                    Add POS Devices
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="pax_pos_payment_menun" action="pax_master_view_window" parent="point_of_sale.menu_point_config_product" name="Pax Devices" sequence="5" groups="point_of_sale.group_pos_manager" />
+
+</odoo>

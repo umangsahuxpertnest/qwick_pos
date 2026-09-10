@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<template id="report_product_template_history">
+    <t t-call="web.html_container">
+    	<t t-call="web.external_layout">
+        <div class="page">
+            <t t-foreach="docs" t-as="product">
+                <t t-call="pw_purchase_price_history.report_simple_label">
+                    <t t-set="product" t-value="product"/>
+                </t>
+            </t>
+        </div>
+    </t>
+    </t>
+</template>
+<template id="report_variant_product_history">
+    <t t-call="web.html_container">
+    	<t t-call="web.external_layout">
+        <div class="page">
+            <t t-foreach="docs" t-as="product">
+                <t t-call="pw_purchase_price_history.report_simple_label">
+                    <t t-set="product" t-value="product"/>
+                </t>
+            </t>
+        </div>
+    </t>
+    </t>
+</template>
+<template id="report_simple_label">
+    <h3 class="text-center"><strong>Purchase Price History</strong></h3><br/>
+	<br/>
+    <table class="table table-sm">
+        <thead>
+            <tr>
+		        <th class="text-left" width="25%">Product</th>
+		        <th class="text-left">Vendor</th>
+		        <th class="text-left">Order#</th>
+		        <th class="text-left">Order Date</th>
+		        <th class="text-right">Quantity</th>
+                <th class="text-right">UoM</th>
+		        <th class="text-right">Unit Price</th>
+		        <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr t-foreach="product.history_ids" t-as="line">
+                <td class="text-left">
+                    <span t-field="line.product_id"/>
+                </td>
+                <td class="text-left">
+                    <span t-field="line.partner_id"/>
+                </td>
+                <td class="text-left">
+                    <span t-field="line.order_id"/>
+                </td>
+                <td class="text-left">
+                    <span t-field="line.date_order"/>
+                </td>
+                <td class="text-left">
+                    <span t-field="line.product_qty"/>
+                </td>
+                <td class="text-right">
+                    <span t-field="line.product_uom"/>
+                </td>
+                <td class="text-right">
+                    <span t-field="line.price_unit"/>
+                </td>
+                <td class="text-right">
+                    <span t-field="line.price_subtotal"/>
+                </td>
+            </tr>
+   		</tbody>
+	</table>
+</template>
+</odoo>

@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+
+
+
+<t t-name="OrderlineRemoveDecimal"
+   t-inherit="point_of_sale.Orderline"
+   t-inherit-mode="extension"
+   owl="1">
+
+    <xpath expr="//span[contains(@class, 'qty')]" position="replace">
+        <span class="qty d-inline-block px-1 fw-bolder">
+            <t t-esc="Math.trunc(line.qty)"/>
+        </span>
+    </xpath>
+
+</t>
+    <t t-name="ReceiptHeader" t-inherit="point_of_sale.ReceiptHeader" t-inherit-mode="extension" owl="1">
+        <xpath expr="//img" position="attributes">
+            <attribute name="class">d-none</attribute>
+        </xpath>
+        <xpath expr="//br[1]" position="replace">
+        </xpath>
+        <xpath expr="//div[hasclass('pos-receipt-contact')]/div[1]" position="attributes">
+            <attribute name="class">fw-bolder</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('pos-receipt-contact')]/div[1]" position="after">
+            <div t-if="props.data.company.street">
+                <t t-esc="props.data.company.street"/>
+            </div>
+            <div t-if="props.data.company.city">
+                <t t-esc="props.data.company.city"/>,
+                <t t-if="props.data.company.state_id">
+                    (<t t-esc="props.data.company.state_id.name"/>)
+                </t>
+                ,
+                <t t-if="props.data.company.zip" t-esc="props.data.company.zip"/>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('cashier')]" position="attributes">
+            <attribute name="class">cashier d-none</attribute>
+        </xpath>
+        <xpath expr="//div[@t-if='props.data.trackingNumber and !props.data.bigTrackingNumber']" position="attributes">
+            <attribute name="class">d-none</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('pos-receipt-contact')]" position="after">
+            <div class="border border-black border-end-0 border-start-0 justify-content-between my-2 d-flex w-100">
+                <t t-out='console.log("props.data.date  ",props)'/>
+                <div class="">
+                    <span t-esc="props.data.date"/>
+                    <br/>
+                    <span t-esc="props.data.time"/>
+                </div>
+                <div class=""></div>
+                <div class=""><br/>
+                    INV:
+                    <span t-esc="props.data.trackingNumber"/></div>
+            </div>
+            <!-- <div class="fw-bolder my-2">*** COPY *** COPY *** COPY *** </div> -->
+            <div class="text-end align-self-end"># of Items:<span t-esc="props.data.item_count"/></div>
+        </xpath>
+    </t>
+
+
+    <t t-name="OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension" owl="1">
+        <OrderWidget position="before">
+            <div class="border-black border-bottom d-flex fw-bolder justify-content-between">
+                <div class="">Description</div>
+                <div class="">Amount</div>
+            </div>
+
+
+        </OrderWidget>
+
+        <xpath expr="//t[@t-if='!props.basic_receipt']" position="after">
+            <t t-if="!props.basic_receipt">
+                <t t-out='console.log("props receipt",props)'/>
+                <t t-set="taxTotals" t-value="props.data.taxTotals"/>
+                <div t-if="taxTotals and taxTotals.has_tax_groups" class="pos-receipt-taxes">
+
+                    <t t-foreach="taxTotals.subtotals" t-as="subtotal" t-key="subtotal.name">
+                        <div class="d-flex align-self-end w-60 border-top border-black">
+                            <span t-if="showTaxGroupLabels" class="me-2" style="visibility: hidden;">A</span>
+                            <!--                            <span class="text-nowrap mw-100" t-out="subtotal.name + ':'"/>-->
+                            <span class="text-nowrap mw-100"
+                                  t-out="subtotal.name === 'Untaxed Amount' ? 'Subtotal:' : subtotal.name + ':'"/>
+                            <span t-esc="props.formatCurrency(subtotal.base_amount_currency)" class="ms-auto"/>
+                        </div>
+
+                        <div t-foreach="subtotal.tax_groups" t-as="tax_group" t-key="tax_group.id"
+                             class="d-flex align-self-end w-60">
+                            <t t-if="showTaxGroupLabels">
+                                <span t-if="tax_group.group_label" t-out="tax_group.group_label" class="me-2"/>
+                                <span t-else="" class="me-2" style="visibility: hidden;">A</span>
+                            </t>
+                            <span>
+                                <span t-esc="tax_group.group_name  + ':'"/>
+                                <t t-if="!taxTotals.same_tax_base">
+                                    on
+                                    <span t-esc="props.formatCurrency(tax_group.base_amount_currency)"/>
+                                </t>
+                            </span>
+                            <span t-esc="props.formatCurrency(tax_group.tax_amount_currency)" class="ms-auto"/>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="d-flex ms-auto w-60" t-foreach="props.data.paymentlines" t-as="line" t-key="line_index">
+                <t t-out='console.log("line  ",props)'/>
+                    <t t-if="line.name != 'TOTAL'">
+                        <!--
+                            Helper (acts like SQL "LIKE"): case-insensitive match on the
+                            payment-method name. Any name that contains "pax" or equals
+                            "card" is treated as a card payment, regardless of casing
+                            or punctuation (e.g. "PAX Terminal", "Pax_Terminal", "PAX").
+
+                            isReturn -> the payment line is a refund (amount is negative).
+                            When a refund happens, suffix " Return" to the label so the
+                            receipt reads "Card Return", "Cash Return", etc.
+                        -->
+                        <t t-set="lname" t-value="(line.name || '').toLowerCase()"/>
+                        <t t-set="isCardPayment" t-value="lname.includes('pax') or lname === 'card'"/>
+                        <t t-set="isReturn" t-value="line.amount &lt; 0"/>
+
+                        <!-- Card-type payments display as "Card"; everything else keeps its real name.
+                             If the line is a refund, append " Return" to the label. -->
+                        <t t-set="base_name" t-value="isCardPayment ? 'Card' : line.name"/>
+                        <t t-set="display_name" t-value="base_name + (isReturn ? ' Return' : '')"/>
+                        <span class="text-nowrap mw-100" t-out="display_name + ':'"/>
+
+                        <t t-if="isCardPayment and props.data.orderlines">
+                            <!-- Sum up the card_price from every orderline in the receipt -->
+                            <t t-set="total_card_price"
+                               t-value="props.data.orderlines.reduce((sum, ol) =&gt; sum + (ol.card_price || 0), 0)"/>
+                            <span t-esc="props.formatCurrency(total_card_price)"
+                                  class="pos-receipt-right-align ms-auto"/>
+                        </t>
+                        <t t-else="">
+                            <span t-esc="props.formatCurrency(line.amount)" class="pos-receipt-right-align ms-auto"/>
+                        </t>
+                    </t>
+                </div>
+
+                <div t-if="'order_change' in taxTotals" class="d-flex ms-auto w-60">
+                    <span class="text-nowrap mw-100" t-out="props.data.label_change + ':'"/>
+                    <span t-esc="props.formatCurrency(taxTotals.order_sign * taxTotals.order_change)"
+                          class="pos-receipt-right-align ms-auto"/>
+                </div>
+
+                <!-- Extra Payment Info -->
+
+                <t t-if="props.data.total_discount">
+                    <div class="text-center">
+                        <t t-out="props.data.label_discounts"/>
+                        <span t-esc="props.formatCurrency(props.data.total_discount)"
+                              class="pos-receipt-right-align ms-auto"/>
+                    </div>
+                </t>
+
+                <div class="before-footer"/>
+                <!-- <div class="fw-bolder my-2 text-center">*** COPY *** COPY *** COPY *** </div> -->
+                <t t-set="likey" t-value="0"/>
+                <t t-foreach="props.data.paymentlines.filter((li) =&gt; (li.name || '').toLowerCase().includes('pax'))"
+                   t-as="line" t-key="likey">
+                    <div class="text-center" t-if="line.ticket">
+                        <t t-set="payment_info" t-value="props.data.headerData.parseJson(line.ticket)"/>
+                        <t t-set="addInfo"
+                           t-value="props.data.headerData.parseInfo(payment_info?.AdditionalInformation)"/>
+                        <t t-set="accountInfo" t-value="payment_info?.AccountInformation"/>
+                        <t t-set="hostInfo" t-value="payment_info?.HostInformation"/>
+                        <t t-set="traceInfo" t-value="payment_info?.TraceInformation"/>
+
+                        <t t-if="accountInfo[1] == '0'">
+                            <t t-set="entryType" t-value="'Manual'"/>
+                        </t>
+                        <t t-if="accountInfo[1] == '1'">
+                            <t t-set="entryType" t-value="'Swipe'"/>
+                        </t>
+                        <t t-if="accountInfo[1] == '2'">
+                            <t t-set="entryType" t-value="'Contactless'"/>
+                        </t>
+                        <t t-if="accountInfo[1] == '3'">
+                            <t t-set="entryType" t-value="'Scanner'"/>
+                        </t>
+                        <t t-if="accountInfo[1] == '4'">
+                            <t t-set="entryType" t-value="'Chip'"/>
+                        </t>
+                        <t t-if="accountInfo[1] == '5'">
+                            <t t-set="entryType" t-value="'Chip Fall Back Swipe'"/>
+                        </t>
+
+                        <div class="text-start" t-if="addInfo">
+                            <div style="text-transform: uppercase;" class="">TYPE :<t t-esc="addInfo.EDCTYPE"/>
+                            </div>
+                            <div style="text-transform: uppercase;" class="">ACCT# :<t t-esc="accountInfo[0]"/></div>
+                            <div style="text-transform: uppercase;" class="">ENTRY :<t t-esc="entryType"/></div>
+                            <div style="text-transform: uppercase;" class="">DATE-TIME:<t t-esc="props.data.date"/>
+                            </div>
+                            <div style="text-transform: uppercase;" class="">REF# :<t t-esc="traceInfo[0]"/></div>
+                            <div style="text-transform: uppercase;" class="">AUTH :<t t-esc="hostInfo[2]"/></div>
+                            <!-- <div style="text-transform: uppercase;" class="">NAME :</div> -->
+                            <div style="text-transform: uppercase;" class="">APPNM :<t t-esc="addInfo.APPLAB"/></div>
+                            <div style="text-transform: uppercase;" class="">AID :<t t-esc="addInfo.AID"/>
+                            </div>
+                            <div style="text-transform: uppercase;" class="">TVR :<t t-esc="addInfo.TVR"/>
+                            </div>
+                            <div style="text-transform: uppercase;" class="">IAD :<t t-esc="addInfo.IAD"/>
+                            </div>
+                            <div style="text-transform: uppercase;" class="">TSI :<t t-esc="addInfo.TSI"/>
+                            </div>
+                            <div style="text-transform: uppercase;" class="">CVM :<t t-esc="entryType"/>
+                            </div>
+                        </div>
+                    </div>
+                    <t t-set="likey" t-value="likey+1"/>
+                </t>
+                <div t-if="props.data.pos_qr_code">
+                    <br/>
+                    <div class="pos-receipt-order-data mb-2">
+                        Need an invoice for your purchase ?
+                    </div>
+                </div>
+
+                <div t-if="['qr_code', 'qr_code_and_url'].includes(props.data.headerData.company.point_of_sale_ticket_portal_url_display_mode) and props.data.pos_qr_code"
+                     class="mb-2">
+                    <img id="posqrcode" t-att-src="props.data.pos_qr_code" class="pos-receipt-logo"/>
+                </div>
+
+                <div t-if="props.data.pos_qr_code">
+                    <div class="pos-receipt-order-data">
+                        Unique Code: <t t-esc="props.data.ticket_code"/>
+                    </div>
+                </div>
+
+                <div t-if="['url', 'qr_code_and_url'].includes(props.data.headerData.company.point_of_sale_ticket_portal_url_display_mode) and props.data.pos_qr_code">
+                    <div class="pos-receipt-order-data"
+                         t-attf-class="{{ props.data.ticket_portal_url_display_mode === 'qr_code_and_url' ? 'mt-3' : '' }}">
+                        Portal URL: <t t-out="props.data.base_url"/>/pos/ticket
+                    </div>
+                </div>
+            </t>
+        </xpath>
+
+        <!-- TODO: Add payment lines -->
+        <!-- <xpath expr="//div[hasclass('paymentlines')]" position="replace">
+			<t t-foreach="props.data.paymentlines" t-as="line" t-key="line.id">
+				<div>
+					<t t-esc="line.name" />
+					<span class="pos-receipt-right-align">
+					<t t-esc="props.formatCurrency(line.amount, false)"/>
+						<t t-if="line.currency_amount">
+						 (<t t-esc="(line.currency_amount)"/>)
+						</t>
+					</span>
+				</div>
+			</t>
+		</xpath> -->
+
+        <xpath expr="//div[hasclass('pos-receipt-amount')]" position="replace">
+			<t t-if="props.data.total_bank_charge > 0">
+				<div class="pos-receipt-amount">
+					TOTAL
+					<span t-esc="env.utils.formatCurrency(props.data.total_paid + props.data.total_bank_charge)"
+                          class="pos-receipt-right-align"/>
+				</div>
+			</t>
+            <t t-else="">
+				<div class="pos-receipt-amount">
+					TOTAL
+					<span t-esc="props.formatCurrency(props.data.amount_total)" class="pos-receipt-right-align"/>
+				</div>
+			</t>
+		</xpath>
+
+        <xpath expr="//t[@t-if='!props.basic_receipt']" position="attributes">
+            <attribute name="t-if">false</attribute>
+        </xpath>
+
+        <xpath expr="//div[hasclass('before-footer')]" position="after">
+
+        </xpath>
+
+        <!-- <xpath expr="//div[@class='pos-receipt-order-data'][5]/p" position="replace"> -->
+        <xpath expr="(//div[@class='pos-receipt-order-data'])[last()]/p" position="replace">
+            <!-- Remove the text by replacing it with nothing -->
+            <p>Powered by QWIK POS</p>
+            <!--
+                Small logo below the "Powered by QWIK POS" text.
+                Replace the src below with the path to your logo file,
+                e.g. /your_module_name/static/src/img/logo.png
+                Adjust height (currently 20px) for desired size.
+            -->
+           
+            <div class="text-center" style="margin-top: 4px;">
+                <img src="/pos_pax/static/src/img/qwik-pos-logo.png"
+                     style="height: 50px; width: auto; max-width: 80%;"
+                     alt="logo"/>
+</div>
+        </xpath>
+        <xpath expr="//div[hasclass('pos-payment-terminal-receipt')]" position="attributes">
+            <attribute name="style">display:none</attribute>
+        </xpath>
+    </t>
+
+</templates>

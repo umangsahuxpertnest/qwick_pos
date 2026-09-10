@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="bi_pos_theme.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <!-- <xpath expr="//SelectPartnerButton" position="replace">
+        </xpath> -->
+        <xpath expr="//button[@t-if='!props.showRemainingButtons and !ui.isSmall and props.onClickMore']" position="replace">
+        </xpath>
+        <xpath expr="//t[@t-if='!props.showRemainingButtons || (ui.isSmall and props.showRemainingButtons)']" position="replace">
+        </xpath>
+        <xpath expr="//button[hasclass('o_pricelist_button')]" position="before">
+            <t t-if="props.showRemainingButtons || (ui.isSmall and props.showRemainingButtons)">
+                <OrderlineNoteButton
+                    label="internalNoteLabel()"
+                    getter="(orderline) => orderline.getNote()"
+                    class="buttonClass"
+                    setter="(orderline, note) => orderline.setNote(note)" />
+            </t>
+
+        </xpath>
+
+    </t>
+
+    <!-- The pad container and its overflow tile.
+
+         NOTE the deliberately distinct t-name. Two templates in this module are
+         already both called "bi_pos_theme.ControlButtons" (here and in
+         product_screen.xml); a duplicate t-name does not merge, the later
+         registration replaces the earlier, so one of those two sets of xpaths
+         is silently lost. Adding a third under the same name would make that
+         worse. Left as-is for now and reported separately.
+
+         t-ref gives button_pad.js a handle on the grid, so it no longer has to
+         guess at the DOM with a global querySelectorAll after render. -->
+    <t t-name="bi_pos_theme.ControlButtonsPad" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('control-buttons-modal')]" position="attributes">
+            <attribute name="t-ref">qpPad</attribute>
+        </xpath>
+
+        <!-- Hidden tiles live behind this. It is not decoration: this theme
+             xpath-removes core's `more-btn`, so without it a hidden button has
+             no route back. -->
+        <xpath expr="//div[hasclass('control-buttons-modal')]" position="inside">
+            <button t-if="qpState.hiddenCount or qpState.moreOpen"
+                    class="qp-more-tile"
+                    t-att-class="{ 'qp-more-tile-open': qpState.moreOpen }"
+                    t-att-aria-expanded="qpState.moreOpen"
+                    t-on-click="() => this.qpToggleMore()">
+                <i t-attf-class="fa {{ qpState.moreOpen ? 'fa-arrow-left' : 'fa-ellipsis-h' }}" role="img"/>
+                <span class="qp-tile-label">
+                    <t t-if="qpState.moreOpen">Back</t>
+                    <t t-else="">More (<t t-esc="qpState.hiddenCount"/>)</t>
+                </span>
+            </button>
+        </xpath>
+    </t>
+</templates>
