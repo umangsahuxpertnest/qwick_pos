@@ -1,4 +1,4 @@
-from odoo import fields, models, api
+from odoo import fields, models, api, _
 import base64
 import base64, os
 import csv
@@ -484,3 +484,27 @@ class PosSessionButtonPad(models.Model):
         if 'pos.button.mapping' not in data:
             data += ['pos.button.mapping']
         return data
+
+
+class ResConfigSettingsButtonPad(models.TransientModel):
+    _inherit = 'res.config.settings'
+
+    def action_qp_open_button_settings(self):
+        """Open the selected register's form, where UI Button Settings lives.
+
+        The button rows belong to pos.config, not to res.config.settings, so
+        they cannot be edited from the Settings page itself -- but Settings is
+        the first place anyone looks for them, and following a link beats being
+        told the tab is somewhere else.
+        """
+        self.ensure_one()
+        if not self.pos_config_id:
+            raise UserError(_("Choose a point of sale at the top of this page first."))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('UI Button Settings'),
+            'res_model': 'pos.config',
+            'res_id': self.pos_config_id.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
