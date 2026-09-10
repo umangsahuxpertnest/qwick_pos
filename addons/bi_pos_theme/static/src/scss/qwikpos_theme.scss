@@ -2496,40 +2496,66 @@
 }
 
 // ---------------------------------------------------------------------------
-// Control-button pad -- overflow ("More") and per-tile state
+// Control-button pad: the main pad, the More sheet, and per-tile state.
 //
-// button_pad.js owns the arrangement: it sets `order` on each tile and toggles
-// the two classes below. It never moves a node, so an OWL re-render cannot
-// undo the layout.
+// button_pad.js owns the arrangement. It sets `order` on each tile and toggles
+// the classes below; it never moves a node, so an OWL re-render cannot undo the
+// layout. Everything here is presentation for the two states that arrangement
+// can be in.
 // ---------------------------------------------------------------------------
 
-// A tile the config hides. Present in the DOM, reachable behind More.
+// The pad's scroll wrapper is the sheet's positioning context. `overflow:hidden`
+// only while the sheet is up, so the pad itself keeps scrolling normally when a
+// register has been configured with more than a screenful of primary tiles.
+.pos .rightpane > .position-relative > .control-buttons.custom-scroll {
+    position: relative;
+
+    &.qp-sheet-host { overflow: hidden !important; }
+}
+
+// A tile that belongs to the other set. Present in the DOM either way: whichever
+// set is off screen still has its handlers, its t-if and its disabled state, and
+// is one class away from being back.
 .pos .rightpane .control-buttons-modal > .qp-tile-off {
     display: none !important;
 }
 
-// The overflow tile always sorts last, in both directions.
+// Six tiles instead of twenty-five means each one can be a real touch target
+// rather than a 96px chip, and the freed height is what finally lets the product
+// list share this column.
+.pos .rightpane .control-buttons.control-buttons-modal:not(.qp-sheet-open) {
+    grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)) !important;
+
+    > button { min-height: 104px !important; font-size: 13.5px !important; }
+    > button .fa,
+    > button .oi { font-size: 24px; }
+    > button img { height: 32px !important; }
+}
+
+// ---------------------------------------------------------------------------
+// The way in.
+// ---------------------------------------------------------------------------
 .pos .rightpane .control-buttons-modal > .qp-more-tile {
-    order: 99999;
+    order: 2147483000;                       // always last, whatever is configured
     display: flex !important;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 86px;
+    min-height: 104px;
     padding: 10px 8px;
     border: 1px dashed var(--qp-border-strong) !important;
     border-radius: 14px !important;
     background-color: var(--qp-surface);
     color: var(--qp-muted);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     line-height: 1.25;
     text-align: center;
     box-shadow: var(--qp-shadow-sm);
     transition: transform .12s, box-shadow .12s, border-color .12s, color .12s;
 
-    .fa { font-size: 20px; }
+    .fa { font-size: 22px; }
 
     &:hover {
         transform: translateY(-1px);
@@ -2540,38 +2566,177 @@
     &:active { transform: translateY(0); }
 }
 
-// While the overflow set is showing, the tile reads as the way back out.
-.pos .rightpane .control-buttons-modal > .qp-more-tile.qp-more-tile-open {
-    border-style: solid !important;
-    border-color: var(--qp-primary) !important;
-    background-color: var(--qp-primary-50);
-    color: var(--qp-primary);
+// ---------------------------------------------------------------------------
+// The More sheet.
+//
+// It is the same grid, lifted over the pad and re-dressed: a titled surface with
+// its own scroll, section headings, and a Done button. Anchoring it to the
+// wrapper rather than the viewport keeps it inside the column it belongs to on
+// every screen size, with no fixed-position or z-index arithmetic to get wrong.
+// ---------------------------------------------------------------------------
+.pos .rightpane .control-buttons.control-buttons-modal.qp-sheet-open {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    align-content: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0 !important;
+    padding: 0 12px 14px !important;
+    background-color: var(--qp-surface);
+    border: 1px solid var(--qp-border-strong);
+    border-radius: var(--qp-r-lg);
+    box-shadow: var(--qp-shadow-lg);
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important;
+
+    > button { min-height: 82px !important; font-size: 12px !important; }
 }
 
-// A quiet marker so it is obvious at a glance which set is on screen.
-.pos .rightpane .control-buttons-modal.qp-more-open {
-    position: relative;
-    padding-top: 26px !important;
+.pos .rightpane .control-buttons-modal > .qp-sheet-head {
+    order: -2147483000;
+    grid-column: 1 / -1;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 -12px 4px;
+    padding: 12px 14px 10px;
+    background-color: var(--qp-surface);
+    border-bottom: 1px solid var(--qp-border);
+    border-radius: var(--qp-r-lg) var(--qp-r-lg) 0 0;
+}
 
-    &::before {
-        content: "Hidden buttons";
-        position: absolute;
-        inset: 0 0 auto 0;
-        height: 20px;
-        display: flex;
-        align-items: center;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .09em;
-        text-transform: uppercase;
-        color: var(--qp-muted);
+.pos .rightpane .control-buttons-modal > .qp-sheet-head .qp-sheet-title {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--qp-text);
+
+    .fa { font-size: 15px; color: var(--qp-muted); }
+}
+
+.pos .rightpane .control-buttons-modal > .qp-sheet-head .qp-sheet-close {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border: 1px solid var(--qp-primary) !important;
+    border-radius: var(--qp-r-pill) !important;
+    background-color: var(--qp-primary);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+
+    &:hover { background-color: var(--qp-primary-hover); }
+    &:active { background-color: var(--qp-primary-press); }
+}
+
+// Section headings. Full-width grid items whose `order` puts them at the head of
+// their own group's band, so the sections read top to bottom without the tiles
+// ever leaving the one grid.
+.pos .rightpane .control-buttons-modal > .qp-group-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    margin: 8px 0 -2px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--qp-subtle);
+
+    &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        margin-left: 10px;
+        background-color: var(--qp-divider);
     }
 }
 
-// Logo artwork written by button_pad.js (an <img>, not innerHTML).
+// Logo artwork and injected icons written by button_pad.js (elements, never
+// innerHTML: a label is data).
 .pos .rightpane .control-buttons-modal > button .qp-tile-logo {
     height: 28px !important;
     width: auto !important;
     margin: 0 !important;
     object-fit: contain;
+}
+
+.pos .rightpane .control-buttons-modal > button > .qp-tile-icon {
+    margin: 0 !important;
+}
+
+// ---------------------------------------------------------------------------
+// Responsive.
+//
+// The generic tile-grid breakpoints further up this file target
+// `.control-buttons.control-buttons-modal`; the two rules above add a `:not()`
+// / `.qp-sheet-open` and therefore outrank them at every width. So the two
+// states have to retune their own minimum tile size from here, or a 284px pane
+// would try to honour the 146px main-pad minimum and collapse to one column.
+//
+// Right-pane widths, from the breakpoints above: 1600+ 448px, 1600- 420,
+// 1400- 396, 1200- 340, 992- 284. Below 768 the right pane IS the screen.
+// ---------------------------------------------------------------------------
+@media (max-width: 1599px) {
+    .pos .rightpane .control-buttons.control-buttons-modal:not(.qp-sheet-open) {
+        grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)) !important;
+    }
+}
+
+@media (max-width: 1399px) {
+    .pos .rightpane .control-buttons.control-buttons-modal:not(.qp-sheet-open) {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)) !important;
+    }
+    .pos .rightpane .control-buttons.control-buttons-modal.qp-sheet-open {
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important;
+    }
+}
+
+@media (max-width: 1199px) {
+    .pos .rightpane .control-buttons.control-buttons-modal:not(.qp-sheet-open) {
+        grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)) !important;
+
+        > button { min-height: 92px !important; font-size: 12.5px !important; }
+    }
+    .pos .rightpane .control-buttons.control-buttons-modal.qp-sheet-open {
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important;
+
+        > button { min-height: 76px !important; font-size: 11.5px !important; }
+    }
+    .pos .rightpane .control-buttons-modal > .qp-more-tile {
+        min-height: 92px;
+        font-size: 12.5px;
+    }
+}
+
+@media (max-width: 991px) {
+    .pos .rightpane .control-buttons.control-buttons-modal:not(.qp-sheet-open) {
+        grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)) !important;
+    }
+    .pos .rightpane .control-buttons.control-buttons-modal.qp-sheet-open {
+        grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)) !important;
+    }
+    .pos .rightpane .control-buttons-modal > .qp-sheet-head .qp-sheet-title { font-size: 13px; }
+}
+
+// Phone. The right pane is the whole screen here, so the sheet is already
+// full-bleed and the tiles can go back up to thumb size.
+@media (max-width: 767px) {
+    .pos .rightpane .control-buttons.control-buttons-modal:not(.qp-sheet-open) {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
+
+        > button { min-height: 96px !important; font-size: 13px !important; }
+    }
+    .pos .rightpane .control-buttons.control-buttons-modal.qp-sheet-open {
+        border-radius: var(--qp-r-md);
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)) !important;
+
+        > button { min-height: 82px !important; font-size: 12px !important; }
+    }
 }

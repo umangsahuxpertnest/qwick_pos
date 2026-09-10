@@ -1,5 +1,16 @@
 # -*- coding: utf-8 -*-
 """
+SUPERSEDED (bi_pos_theme 18.0.20.0.0) -- kept for history, do not run.
+
+Every limitation this script works around has since been fixed structurally:
+rows carry a stable `button_id` so renaming no longer breaks the link, the
+original_name collisions it cleaned up are merged by
+`pos.config._qp_sync_button_catalog()`, and hiding a tile now moves it into the
+More sheet instead of making it unreachable. Use `_ops/sync_button_catalog.py`,
+or "Restore default layout" on the register's UI Button Settings page.
+
+--- original header follows -------------------------------------------------
+
 The safe subset of the POS button-pad cleanup: the parts that demonstrably work.
 
 CONTEXT -- why this is only a subset

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
     <t t-name="bi_pos_theme.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
-        <!-- <xpath expr="//SelectPartnerButton" position="replace">
-        </xpath> -->
+        <!-- Core's inline "Actions" overflow button is removed: this theme
+             renders the full pad in the right-hand column instead, so a second
+             route to the same list would be two doors onto one room. The More
+             sheet below is what replaces it. -->
         <xpath expr="//button[@t-if='!props.showRemainingButtons and !ui.isSmall and props.onClickMore']" position="replace">
         </xpath>
         <xpath expr="//t[@t-if='!props.showRemainingButtons || (ui.isSmall and props.showRemainingButtons)']" position="replace">
@@ -20,36 +22,67 @@
 
     </t>
 
-    <!-- The pad container and its overflow tile.
+    <!-- The pad container, its overflow tile, and the More sheet.
 
-         NOTE the deliberately distinct t-name. Two templates in this module are
-         already both called "bi_pos_theme.ControlButtons" (here and in
-         product_screen.xml); a duplicate t-name does not merge, the later
-         registration replaces the earlier, so one of those two sets of xpaths
-         is silently lost. Adding a third under the same name would make that
-         worse. Left as-is for now and reported separately.
+         The distinct t-name is a readability choice, not a workaround. Two
+         templates in this module are both called "bi_pos_theme.ControlButtons"
+         (here and in product_screen.xml), and that is fine: verified in-browser
+         2026-09-11 that Odoo MERGES same-named t-inherit extension templates:
+         probes injected through both rendered together. A separate name simply
+         makes it obvious which file owns which xpaths.
 
-         t-ref gives button_pad.js a handle on the grid, so it no longer has to
-         guess at the DOM with a global querySelectorAll after render. -->
+         t-ref gives button_pad.js a handle on the grid, so it never has to go
+         looking for it with a global querySelector after render. -->
     <t t-name="bi_pos_theme.ControlButtonsPad" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('control-buttons-modal')]" position="attributes">
             <attribute name="t-ref">qpPad</attribute>
         </xpath>
 
-        <!-- Hidden tiles live behind this. It is not decoration: this theme
-             xpath-removes core's `more-btn`, so without it a hidden button has
-             no route back. -->
         <xpath expr="//div[hasclass('control-buttons-modal')]" position="inside">
-            <button t-if="qpState.hiddenCount or qpState.moreOpen"
+            <!-- The More sheet's own chrome.
+
+                 The sheet is not a separate container: it IS this grid, wearing
+                 a different face. That is deliberate. Every tile in it is the
+                 real button a module contributed, with its own t-if, its own
+                 disabled state and its own handler still attached, so an
+                 action does not behave differently for having been reached
+                 through More. Building a dialog of copies would have meant
+                 re-implementing twenty-odd handlers and re-deciding when each
+                 one is available.
+
+                 What changes is presentation only: button_pad.js flips which
+                 set carries `qp-tile-off` and rewrites the CSS `order` so the
+                 headings below interleave with their own group's tiles. No node
+                 is ever moved. -->
+            <t t-if="qpState.moreOpen">
+                <div class="qp-sheet-head qp-chrome">
+                    <span class="qp-sheet-title">
+                        <i class="fa fa-ellipsis-h me-2" role="img" aria-hidden="true"/>More actions
+                    </span>
+                    <button class="qp-sheet-close"
+                            data-qp-button-id="qp-sheet-close"
+                            t-on-click="() => this.qpCloseMore()">
+                        <i class="fa fa-times me-1" role="img" aria-hidden="true"/>
+                        <span>Done</span>
+                    </button>
+                </div>
+                <div t-foreach="qpState.groups" t-as="qpGroup" t-key="qpGroup.key"
+                     class="qp-group-head qp-chrome"
+                     t-attf-style="order: {{ qpGroup.order }}">
+                    <t t-esc="qpGroup.label"/>
+                </div>
+            </t>
+
+            <!-- The way in. It exists only while the sheet is shut; once open,
+                 the header's Done, the Escape key and picking any action are all
+                 ways back out, and a third one sitting in the middle of the
+                 grouped list would just be noise. -->
+            <button t-if="qpState.moreCount and !qpState.moreOpen"
                     class="qp-more-tile"
-                    t-att-class="{ 'qp-more-tile-open': qpState.moreOpen }"
-                    t-att-aria-expanded="qpState.moreOpen"
+                    data-qp-button-id="qp-more"
                     t-on-click="() => this.qpToggleMore()">
-                <i t-attf-class="fa {{ qpState.moreOpen ? 'fa-arrow-left' : 'fa-ellipsis-h' }}" role="img"/>
-                <span class="qp-tile-label">
-                    <t t-if="qpState.moreOpen">Back</t>
-                    <t t-else="">More (<t t-esc="qpState.hiddenCount"/>)</t>
-                </span>
+                <i class="fa fa-ellipsis-h" role="img" aria-hidden="true"/>
+                <span class="qp-tile-label">More (<t t-esc="qpState.moreCount"/>)</span>
             </button>
         </xpath>
     </t>

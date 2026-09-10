@@ -32,7 +32,7 @@ say('regenerated %s bundle(s)' % len(fresh))
 paths = env['ir.asset']._get_asset_paths('point_of_sale._assets_pos', {})
 names = [p[0] if isinstance(p, (list, tuple)) else str(p) for p in paths]
 say('bundle path count: %s' % len(names))
-for probe in ('button_pad.js', 'label_override.js'):
+for probe in ('button_catalog.js', 'button_stamp.js', 'button_pad.js', 'label_override.js'):
     hits = [n for n in names if probe in str(n)]
     say('  %-20s %s' % (probe, hits[0] if hits else 'NOT PRESENT'))
 

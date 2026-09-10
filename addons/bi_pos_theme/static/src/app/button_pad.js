@@ -3,33 +3,50 @@
 // ---------------------------------------------------------------------------
 // The control-button pad.
 //
-// Replaces label_override.js, which had three defects that between them meant
-// only two of the four levers on pos.button.mapping actually worked:
+// What the pad does, in one sentence: it reads pos.button.mapping, keyed on the
+// stable ids button_stamp.js put on the template, and turns that into a short
+// main pad plus a grouped More sheet holding everything else.
 //
-//   1. It ran inside an `async setup()` and queried the DOM only after awaiting
-//      an RPC. setup() runs during construction, BEFORE the component mounts,
-//      so it worked purely because the network round-trip outlasted the render.
-//      The map now ships with the POS session (see pos_config.py), so there is
-//      nothing to await and nothing to race.
+// Three rules the implementation sticks to, each of them a bug that used to be
+// here:
 //
-//   2. It identified buttons by their VISIBLE TEXT, then rewrote that text. Any
-//      second pass therefore looked up the *new* label, found nothing, and did
-//      nothing -- which is why renames survived but reordering did not. Buttons
-//      are now stamped with a stable data-qp-id on first sight and matched on
-//      that forever after.
+//   1. Identity never comes from the screen. A tile is matched on its
+//      `data-qp-button-id` attribute, which button_stamp.js derived from the
+//      template's `t-on-click` expression before anything rendered. Renaming
+//      Refund to "Return Item" is a config change, and config cannot change what
+//      a button IS. The old pad keyed on the caption and then rewrote it, so its
+//      second pass looked up a name it had itself invented.
 //
-//   3. It reordered by appendChild(), moving nodes OWL owns. We set the CSS
-//      `order` property instead, so the DOM tree is never touched and a
-//      re-render cannot undo the arrangement.
+//   2. Nodes are never moved. Order is expressed with the CSS `order` property
+//      and visibility with a class, so an OWL re-render can never undo the
+//      arrangement. The old pad called appendChild() on nodes OWL owns.
 //
-// Hidden buttons are not removed -- bi_pos_theme deletes core's overflow
-// button, so a hidden tile would otherwise be unreachable. They move behind
-// the More tile instead.
+//   3. Nothing is awaited before reading the DOM. The mapping ships with the POS
+//      session (see pos_config.py) and the work happens in a useEffect with no
+//      dependency array, i.e. after every render. The old pad ran an RPC from
+//      inside setup(), which is before mount, and only appeared to work because
+//      the round-trip outlasted the first paint.
+//
+// Hiding is a MOVE, not a delete. This theme xpath-removes core's overflow
+// button, so a hidden tile with nowhere to go would simply be unreachable --
+// which is what "hidden" used to mean here. Hidden now means "lives in More".
 // ---------------------------------------------------------------------------
 
 import { patch } from "@web/core/utils/patch";
 import { ControlButtons } from "@point_of_sale/app/screens/product_screen/control_buttons/control_buttons";
 import { useState, useRef, useEffect } from "@odoo/owl";
+import {
+    QP_GROUPS,
+    QP_GROUP_INDEX,
+    QP_LEGACY_NAMES,
+    qpMetaFor,
+} from "./button_catalog";
+
+// Sheet layout arithmetic. Each group owns a band of `order` values; a group's
+// heading sits at the bottom of its band and its tiles above it, offset so that
+// a negative configured sequence still lands inside the band.
+const BAND = 100000;
+const OFFSET = 1000;
 
 // --- tile colour ------------------------------------------------------------
 // A configured colour becomes a near-white card tinted with that hue, the hue
@@ -70,7 +87,7 @@ const contrast = (a, b) => {
 const mix = (rgb, weight) => rgb.map((c) => Math.round(c * weight + 255 * (1 - weight)));
 const css = (rgb) => `rgb(${rgb.join(", ")})`;
 
-// Half the Bootstrap palette these tiles are configured with sits around 3.5:1
+// Half the Bootstrap palette these tiles get configured with sits around 3.5:1
 // on its own wash -- fine as a fill, not as 12.5px text. Darken step by step
 // until the ratio is actually met rather than guessing from brightness.
 const darkenToContrast = (rgb, bg, ratio) => {
@@ -101,51 +118,49 @@ const clearTileColor = (btn) => {
     }
 };
 
-// --- identity ---------------------------------------------------------------
-// The mapping table is keyed on the label a button shipped with, so that stays
-// the identity. What changes is that we read it once and remember it, instead
-// of re-deriving it from text we ourselves rewrote.
-const slug = (s) =>
-    (s || "")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-
-const readOriginalLabel = (btn) => {
-    // Text nodes only: an icon's aria-label or title must not become the key.
-    let text = "";
-    for (const node of btn.childNodes) {
-        if (node.nodeType === Node.TEXT_NODE) {
-            text += node.textContent;
+// --- caption ----------------------------------------------------------------
+// Every text node under the button, however deeply nested. Captions are not
+// consistently direct children: some modules emit `<i/>Refund`, others wrap the
+// caption in a span or a div. Looking only at direct children finds nothing in
+// the second case, which is how "Reserve Order" once became "Reserve Order
+// Order" -- the old caption stayed put and a new one was appended beside it.
+const captionNodes = (btn) => {
+    const walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+        if (n.textContent.trim()) {
+            nodes.push(n);
         }
     }
-    // Buttons that wrap their caption in a span (label_override's old logo
-    // markup did) have no direct text node -- fall back to the full text.
-    return (text.trim() || btn.innerText || "").replace(/\s+/g, " ").trim();
+    return nodes;
 };
 
-// Replace only the caption, leaving any <i>/<img> child alone.
-const setLabel = (btn, label) => {
-    const textNodes = [...btn.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE);
-    const meaningful = textNodes.filter((n) => n.textContent.trim());
-    if (meaningful.length) {
-        meaningful[0].textContent = label;
-        meaningful.slice(1).forEach((n) => (n.textContent = ""));
+const readCaption = (btn) =>
+    captionNodes(btn)
+        .map((n) => n.textContent)
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+// Replace only the caption, leaving any <i>/<img> alone.
+const setCaption = (btn, label) => {
+    const nodes = captionNodes(btn);
+    if (nodes.length) {
+        nodes[0].textContent = label;
+        nodes.slice(1).forEach((n) => (n.textContent = ""));
         return;
     }
-    const span = btn.querySelector(".qp-tile-label");
-    if (span) {
-        span.textContent = label;
-        return;
+    let span = btn.querySelector(".qp-tile-label");
+    if (!span) {
+        span = document.createElement("span");
+        span.className = "qp-tile-label";
+        btn.appendChild(span);
     }
-    btn.appendChild(Object.assign(document.createElement("span"), {
-        className: "qp-tile-label",
-        textContent: label,
-    }));
+    span.textContent = label;
 };
 
-// textContent, never innerHTML -- a label is data, not markup.
+// textContent / setAttribute, never innerHTML -- a label is data, not markup.
 const setLogo = (btn, url) => {
     let img = btn.querySelector("img.qp-tile-logo");
     if (!img) {
@@ -159,85 +174,189 @@ const setLogo = (btn, url) => {
     }
 };
 
+// Several modules ship a caption with no icon at all, which reads as a hole in a
+// grid where every other tile has one. Give those the catalog's icon; tiles that
+// already brought their own are left alone.
+const ensureIcon = (btn, iconClass) => {
+    if (!iconClass || btn.querySelector("i, img")) {
+        return;
+    }
+    const i = document.createElement("i");
+    i.className = `${iconClass} qp-tile-icon`;
+    i.setAttribute("role", "img");
+    i.setAttribute("aria-hidden", "true");
+    btn.insertBefore(i, btn.firstChild);
+};
+
+// A tile the template processor could not reach -- a component root, which owns
+// its own element. Keyed on the classes its source gave it plus its rank among
+// identical siblings, so it is at least stable for a given rendered set.
+const domFallbackId = (btn, seen) => {
+    const cls = [...btn.classList].filter((c) => !c.startsWith("qp-")).sort().join(".") || "anon";
+    const n = (seen.get(cls) || 0) + 1;
+    seen.set(cls, n);
+    let h = 5381;
+    for (let i = 0; i < cls.length; i++) {
+        h = ((h << 5) + h + cls.charCodeAt(i)) | 0;
+    }
+    return `auto-dom${(h >>> 0).toString(16)}-${n}`;
+};
+
 patch(ControlButtons.prototype, {
     setup() {
         super.setup();
         this.qpPadRef = useRef("qpPad");
-        this.qpState = useState({ moreOpen: false, hiddenCount: 0 });
+        this.qpState = useState({ moreOpen: false, moreCount: 0, groups: [] });
+        // Plain instance fields, deliberately outside the reactive state: they
+        // exist to stop qpApplyPad writing a value identical to the one already
+        // there, which would re-render, re-run the effect, and loop.
+        this.qpGroupSig = "";
+        this.qpBoundPad = null;
 
         // No dependency array -> runs after every render, so a re-render can
         // never leave the pad half-styled.
         useEffect(() => this.qpApplyPad());
+
+        // Escape closes the sheet, but only while it is open.
+        useEffect(
+            (open) => {
+                if (!open) {
+                    return;
+                }
+                const onKey = (ev) => {
+                    if (ev.key === "Escape") {
+                        this.qpState.moreOpen = false;
+                    }
+                };
+                window.addEventListener("keydown", onKey, true);
+                return () => window.removeEventListener("keydown", onKey, true);
+            },
+            () => [this.qpState.moreOpen]
+        );
     },
 
-    get qpMapping() {
+    // ---- configuration -----------------------------------------------------
+
+    /**
+     * stable id -> pos.button.mapping row for this register.
+     *
+     * Rows written before button_id existed are keyed on the caption the button
+     * shipped with; those are resolved through the legacy table first so an
+     * upgraded register keeps its colours and order, then any row carrying a
+     * real button_id is laid over the top and wins.
+     */
+    get qpConfig() {
+        const byId = new Map();
         const model = this.pos.models["pos.button.mapping"];
         if (!model) {
-            return new Map();
+            return byId;
         }
-        const byKey = new Map();
-        // _order is (sequence, id); last write wins, matching how the map was
-        // always built. Duplicate keys are cleaned up in the data, but stay
-        // deterministic here regardless.
-        for (const rec of model.getAll()) {
-            byKey.set((rec.original_name || "").trim(), rec);
+        const rows = [...model.getAll()].sort(
+            (a, b) => (a.sequence ?? 0) - (b.sequence ?? 0) || a.id - b.id
+        );
+        for (const rec of rows) {
+            const legacy = QP_LEGACY_NAMES[(rec.original_name || "").trim()];
+            if (legacy && !byId.has(legacy)) {
+                byId.set(legacy, rec);
+            }
         }
-        return byKey;
+        for (const rec of rows) {
+            const id = (rec.button_id || "").trim();
+            if (id) {
+                byId.set(id, rec);
+            }
+        }
+        return byId;
     },
+
+    // ---- More sheet --------------------------------------------------------
 
     qpToggleMore() {
         this.qpState.moreOpen = !this.qpState.moreOpen;
     },
+
+    qpCloseMore() {
+        this.qpState.moreOpen = false;
+    },
+
+    // ---- the pad itself ----------------------------------------------------
 
     qpApplyPad() {
         const pad = this.qpPadRef.el;
         if (!pad) {
             return;
         }
-        const mapping = this.qpMapping;
-        const buttons = [...pad.children].filter(
-            (el) => el.matches("button") && !el.classList.contains("qp-more-tile")
+        this.qpBindPad(pad);
+
+        const config = this.qpConfig;
+        const open = this.qpState.moreOpen;
+        const seen = new Map();
+        const tiles = [...pad.children].filter(
+            (el) => el.tagName === "BUTTON" && !el.classList.contains("qp-more-tile")
         );
 
-        let hidden = 0;
-        buttons.forEach((btn, index) => {
-            // Stamp identity once. After this the caption can change freely.
-            if (!btn.dataset.qpLabel) {
-                const original = readOriginalLabel(btn);
-                btn.dataset.qpLabel = original;
-                btn.dataset.qpId = slug(original) || `btn-${index}`;
+        const groupsPresent = new Set();
+        let moreCount = 0;
+
+        tiles.forEach((btn, index) => {
+            const id = btn.dataset.qpButtonId || domFallbackId(btn, seen);
+            if (!btn.dataset.qpButtonId) {
+                btn.dataset.qpButtonId = id;
             }
 
-            const rec = mapping.get(btn.dataset.qpLabel);
+            const meta = qpMetaFor(id);
+            const rec = config.get(id);
 
-            // ---- order. Unmapped buttons keep their document order but sort
-            // after everything configured, so the table describes the pad.
-            btn.style.order = rec ? String(rec.sequence ?? 0) : String(10000 + index);
+            // ---- placement. With no row at all the catalog decides, which is
+            // what lets a database nobody has configured still open onto six
+            // sensible tiles instead of twenty-five in template order.
+            const inMore = rec ? Boolean(rec.hide_button) : !meta.primary;
+            const sequence = rec
+                ? rec.sequence ?? 0
+                : meta.sequence ?? 10000 + index;
+            const group = meta.group && QP_GROUP_INDEX[meta.group] !== undefined ? meta.group : "other";
 
-            // ---- visibility. Hidden tiles are not dropped: they move behind
-            // More, because this theme removes core's overflow button and the
-            // navbar offers no other route to them.
-            const isHidden = Boolean(rec && rec.hide_button);
-            if (isHidden) {
-                hidden += 1;
+            if (inMore) {
+                moreCount += 1;
+                groupsPresent.add(group);
             }
-            btn.classList.toggle("qp-tile-hidden", isHidden);
-            btn.classList.toggle("qp-tile-off", this.qpState.moreOpen ? !isHidden : isHidden);
+
+            // ---- order. In the sheet each group owns a band of order values,
+            // so the section headings interleave with their own tiles.
+            btn.style.order = open
+                ? String(QP_GROUP_INDEX[group] * BAND + Math.max(0, Math.min(BAND - 2, sequence + OFFSET)))
+                : String(sequence);
+
+            // ---- visibility. Exactly one of the two sets is on screen.
+            btn.classList.toggle("qp-tile-more", inMore);
+            btn.classList.toggle("qp-tile-off", open ? !inMore : inMore);
 
             // ---- label
-            const label = rec && rec.updated_name ? rec.updated_name.trim() : btn.dataset.qpLabel;
-            if (label && readOriginalLabel(btn) !== label) {
-                setLabel(btn, label);
+            const label = rec && rec.updated_name && rec.updated_name.trim()
+                ? rec.updated_name.trim()
+                : meta.label
+                ? meta.label.toString()
+                : "";
+            if (label && readCaption(btn) !== label) {
+                setCaption(btn, label);
+            }
+            const title = label || readCaption(btn);
+            if (title && btn.getAttribute("title") !== title) {
+                btn.setAttribute("title", title);
+                btn.setAttribute("aria-label", title);
             }
 
-            // ---- logo
+            // ---- artwork
             if (rec && rec.has_logo) {
                 setLogo(btn, `/web/image/pos.button.mapping/${rec.id}/logo`);
+            } else {
+                ensureIcon(btn, meta.icon);
             }
 
             // ---- colour
-            if (rec && rec.color_name) {
-                applyTileColor(btn, rec.color_name);
+            const color = (rec && rec.color_name) || meta.color;
+            if (color) {
+                applyTileColor(btn, color);
             } else {
                 clearTileColor(btn);
             }
@@ -245,9 +364,52 @@ patch(ControlButtons.prototype, {
             btn.classList.add("qp-tile");
         });
 
-        if (this.qpState.hiddenCount !== hidden) {
-            this.qpState.hiddenCount = hidden;
+        // ---- sheet chrome. Only assign when the value actually changed: these
+        // feed the template, and writing an equal-but-new array would re-render
+        // and re-enter this effect forever.
+        const groups = QP_GROUPS.filter((g) => groupsPresent.has(g.key)).map((g) => ({
+            key: g.key,
+            label: g.label,
+            order: QP_GROUP_INDEX[g.key] * BAND,
+        }));
+        const sig = groups.map((g) => g.key).join(",");
+        if (this.qpGroupSig !== sig) {
+            this.qpGroupSig = sig;
+            this.qpState.groups = groups;
         }
-        pad.classList.toggle("qp-more-open", this.qpState.moreOpen);
+        if (this.qpState.moreCount !== moreCount) {
+            this.qpState.moreCount = moreCount;
+        }
+        // Nothing left in More: close the sheet rather than leave it empty.
+        if (!moreCount && this.qpState.moreOpen) {
+            this.qpState.moreOpen = false;
+        }
+
+        pad.classList.toggle("qp-sheet-open", this.qpState.moreOpen);
+        // The scroll wrapper is the sheet's positioning context; it stops
+        // scrolling while the sheet is over it so the two do not fight.
+        pad.parentElement?.classList.toggle("qp-sheet-host", this.qpState.moreOpen);
+    },
+
+    /**
+     * Picking an action from the sheet dismisses it. Delegated from the
+     * container so it costs one listener rather than one per tile, and so tiles
+     * that appear later are covered without re-binding.
+     */
+    qpBindPad(pad) {
+        if (this.qpBoundPad === pad) {
+            return;
+        }
+        this.qpBoundPad = pad;
+        pad.addEventListener("click", (ev) => {
+            if (!this.qpState.moreOpen) {
+                return;
+            }
+            const btn = ev.target.closest("button");
+            if (!btn || btn.classList.contains("qp-more-tile") || btn.closest(".qp-chrome")) {
+                return;
+            }
+            this.qpState.moreOpen = false;
+        });
     },
 });

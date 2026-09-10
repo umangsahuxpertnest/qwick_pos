@@ -1,0 +1,12 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# macOS / editor noise
+.DS_Store
+*.swp
+*~
+
+# Local ops artifacts: throwaway scripts write these, they are not source
+_ops/*.json
+_ops/*.txt

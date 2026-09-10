@@ -81,7 +81,8 @@
     <xpath expr="//t[@t-if='props.showRemainingButtons']/div/OrderlineNoteButton" position="after">
 <!--                  <button t-if="this.pos.cashier._role != 'minimal'" t-att-class="buttonClass" t-on-click="() => this.onClickQuotation()">-->
 
-        <button t-on-click="() => this.onClickProductList()" t-att-class="buttonClass">
+        <button t-on-click="() => this.onClickProductList()" t-att-class="buttonClass"
+                data-qp-button-id="product-list">
             Product List
         </button>
     </xpath>

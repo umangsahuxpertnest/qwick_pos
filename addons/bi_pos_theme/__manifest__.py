@@ -3,7 +3,12 @@
 
 {
     'name': 'BI POS Theme',
-    'version': '18.0',
+    # 20, not 2. This module shipped as bare '18.0' for a long time, and Odoo's
+    # adapt_version() turns a version equal to the series into '<series>.<version>'
+    # -- so what is recorded in ir_module_module is 18.0.18.0. Anything starting
+    # 18.0.2 therefore reads as a DOWNGRADE and every migration script is
+    # silently skipped (no error, no log line). Do not renumber this downwards.
+    'version': '18.0.20.0.0',
     'description': """
         Changed the layout of the pos screen
     """,
@@ -32,12 +37,19 @@
             # control-button grid) on top of the Product Master design system.
             # 'bi_pos_theme/static/src/css/control_buttons.css',
             'bi_pos_theme/static/src/scss/qwikpos_theme.scss',
-            # Superseded by app/button_pad.js: the map now ships with the POS
-            # session instead of being fetched by an RPC from an async setup(),
-            # buttons are matched on a stable id instead of their visible text,
-            # and hidden tiles move behind a More tile rather than becoming
-            # unreachable. To roll back, swap these two lines.
+            # Superseded by the three files below: the map now ships with the
+            # POS session instead of being fetched by an RPC from an async
+            # setup(), buttons are matched on a stable id stamped onto the
+            # template instead of on their visible text, and hidden tiles move
+            # into the More sheet rather than becoming unreachable. To roll
+            # back, comment the three out and restore this line.
             # 'bi_pos_theme/static/src/app/label_override.js',
+            #
+            # Order matters only for readability: button_stamp.js registers a
+            # template processor, and templates are not parsed until the first
+            # component mounts, which is after the whole bundle has evaluated.
+            'bi_pos_theme/static/src/app/button_catalog.js',
+            'bi_pos_theme/static/src/app/button_stamp.js',
             'bi_pos_theme/static/src/app/button_pad.js',
             # 'bi_pos_theme/static/src/css/control_buttons_deprecated.css',
             # 'bi_pos_theme/static/src/css/control_buttons_old.css',

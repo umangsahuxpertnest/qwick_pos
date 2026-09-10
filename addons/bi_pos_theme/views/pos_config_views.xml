@@ -36,16 +36,36 @@
                     <notebook>
 
                         <page string="UI Button Settings">
+                            <div class="alert alert-info" role="alert">
+                                Drag to reorder. Buttons with
+                                <b>In More</b> ticked move off the main pad into
+                                the POS <b>More</b> sheet - they stay fully
+                                available there, nothing is ever removed.
+                                Leaving a button unticked puts it on the main
+                                pad; six or so is what the pad is sized for.
+                            </div>
+                            <div class="mb-2">
+                                <button name="action_qp_add_missing_buttons" type="object"
+                                        class="btn btn-secondary" icon="fa-plus"
+                                        string="Add missing buttons"
+                                        help="Create rows for buttons added by newly installed modules. Existing rows are left exactly as configured."/>
+                                <button name="action_qp_sync_button_catalog" type="object"
+                                        class="btn btn-secondary ms-2" icon="fa-refresh"
+                                        string="Restore default layout"
+                                        confirm="This resets which buttons are on the main pad and in what order, for this register. Labels, colours and logos are kept. Continue?"/>
+                            </div>
                             <field name="button_mapping_ids">
                                 <list editable="bottom" delete="0">
                                     <field name="sequence" widget="handle"/>
-                                    <field name="original_name"/>
-                                    <field name="updated_name"/>
+                                    <field name="button_id" string="ID" readonly="1" optional="hide"
+                                           help="Stable identifier the POS matches this row on. Unaffected by renaming."/>
+                                    <field name="original_name" string="Button"/>
+                                    <field name="updated_name" string="Shown as"/>
                                     <!--                                <field name="color"/>-->
-                                    <field name="color_name"/>
-                                    <field name="logo" invisible="0"/>
+                                    <field name="color_name" string="Colour"/>
+                                    <field name="logo" string="Logo" invisible="0"/>
 
-                                    <field name="hide_button"/>
+                                    <field name="hide_button" string="In More"/>
                                 </list>
                             </field>
                         </page>
