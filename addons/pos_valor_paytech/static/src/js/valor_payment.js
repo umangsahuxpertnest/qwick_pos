@@ -27,6 +27,53 @@ import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 
 // valor_tran_mode (payment method) -> spec TRAN_MODE (p.14)
+/**
+ * Decide whether the program that answered the bridge-agent port is actually
+ * the Valor agent, and if not, say which one it is and what to do about it.
+ *
+ * Returns "" when the reply looks like the Valor agent, otherwise a complete
+ * sentence for the cashier/technician.
+ *
+ * This exists because the cash-drawer agent used to default to port 8090 as
+ * well. Both agents auto-start at login, only one can own a port, and the
+ * loser died -- so stopping the cash drawer was what made card payments start
+ * working. Diagnosing that from "Terminal error: no response" is impossible.
+ */
+function _identifyForeignAgent(res, data) {
+    const service = data && typeof data.service === "string" ? data.service : "";
+    if (service === "valor-agent") {
+        return "";
+    }
+    // Our own agent always answers /valor/* with an "ok" key, on every path
+    // and every error. A body without one did not come from it.
+    const looksLikeValor = data && Object.prototype.hasOwnProperty.call(data, "ok");
+
+    if (service === "cash-drawer-agent" || /unknown route/i.test((data && data.message) || "")) {
+        return _t(
+            "the CASH-DRAWER agent is using this port, not the Valor agent. " +
+                "Both cannot share a port. Either upgrade to valor-agent " +
+                "1.7.0+ (it opens the cash drawer itself, so the separate " +
+                "drawer agent is not needed) or move the drawer agent to " +
+                "port 8091 with:  drawer-agent.ps1 -Port 8091"
+        );
+    }
+    if (!looksLikeValor && res.status === 404) {
+        return _t(
+            "something is listening on this port but it is not the Valor " +
+                "agent (it answered 404). Check what is running on the port, " +
+                "then restart valor-agent."
+        );
+    }
+    if (!looksLikeValor && res.ok) {
+        return _t(
+            "another program answered on the Valor agent's port. Close it, or " +
+                "start valor-agent on a free port with --port and set the same " +
+                "port as the Bridge Agent URL on the terminal in Odoo."
+        );
+    }
+    return "";
+}
+
 const TRAN_MODE_BY_NAME = {
     credit: "1",
     debit: "2",
@@ -205,6 +252,11 @@ export class PaymentValor extends PaymentInterface {
             agentResp = await this._callAgent(prep, timeoutSec);
         } catch (err) {
             console.error("Valor bridge agent call failed", err);
+            // The POS never got as far as the agent, so the TERMINAL never saw
+            // the payload and no money moved. Close the audit row out, or it
+            // sits at 'sent' forever looking like a sale the processor lost.
+            await this._reportDirectFailure(prep, err.message || String(err),
+                                            false);
             this._showError(_t(
                 "Could not reach the Valor bridge agent at %s. Make sure the " +
                 "agent is running on this PC and the terminal is connected " +
@@ -215,8 +267,14 @@ export class PaymentValor extends PaymentInterface {
         }
 
         if (!agentResp || !agentResp.ok) {
-            this._showError(_t("Terminal error: %s",
-                (agentResp && agentResp.error) || _t("no response")));
+            const agentError = (agentResp && agentResp.error) || _t("no response");
+            // The agent answered, so it DID talk to the terminal. Whether the
+            // card was charged is unknown -- the agent says so explicitly when
+            // the terminal acknowledged and then went quiet. Record that as
+            // "outcome unknown", never as a clean failure.
+            await this._reportDirectFailure(prep, agentError,
+                                            this._mayHaveReachedTerminal(agentError));
+            this._showError(_t("Terminal error: %s", agentError));
             payment_line.set_payment_status("retry");
             return false;
         }
@@ -231,6 +289,17 @@ export class PaymentValor extends PaymentInterface {
             });
         } catch (err) {
             console.error("Valor local record failed", err);
+            // The terminal DID answer -- we simply could not write the result
+            // down. This is the one case where the card has most likely been
+            // charged, so it must be flagged for a human, not filed as an
+            // error. Keep the raw device reply in the console for support.
+            console.error("Valor device reply that was NOT recorded:",
+                          JSON.stringify(agentResp.response));
+            await this._reportDirectFailure(
+                prep,
+                _t("the terminal replied but Odoo could not record it: %s",
+                   err.message || err),
+                true);
             this._showError(_t("Could not record the transaction result: %s",
                 err.message || err));
             payment_line.set_payment_status("retry");
@@ -269,6 +338,60 @@ export class PaymentValor extends PaymentInterface {
             this._describeResult(norm, recordResp.response)));
         payment_line.set_payment_status("retry");
         return false;
+    }
+
+    /**
+     * Did the payload plausibly reach the terminal before this failed?
+     *
+     * Decides between "no money moved" and "outcome unknown", so it is
+     * deliberately pessimistic: anything that is not clearly a
+     * never-got-to-the-device error is treated as possibly charged. The agent
+     * names the two unambiguous cases in its own error text.
+     */
+    _mayHaveReachedTerminal(agentError) {
+        const text = String(agentError || "").toLowerCase();
+        // The agent could not even open the port / find the device: the
+        // terminal certainly never saw the payload.
+        const neverSent = [
+            "no serial ports found",
+            "could not identify the terminal",
+            "multiple candidate terminal ports",
+            "pyserial is not installed",
+            "cannot open",
+            "missing terminal",
+            "missing or invalid",
+            "a card payment is already running",
+            // TCP: the agent could not open a connection to the terminal, so
+            // nothing was sent (refused, wrong IP, different network).
+            "could not connect to the terminal",
+        ];
+        if (neverSent.some((m) => text.includes(m))) {
+            return false;
+        }
+        // Everything else -- notably "acknowledged the request but sent no
+        // transaction response" -- may have been taken by the device.
+        return true;
+    }
+
+    /**
+     * Close out the audit row for a direct attempt that produced no result.
+     *
+     * Never throws: this is bookkeeping, and it must not turn a failed payment
+     * into a broken payment screen. A lost report leaves the row where it was.
+     */
+    async _reportDirectFailure(prep, reason, reachedTerminal) {
+        if (!prep || !prep.req_txn_id) {
+            return;
+        }
+        try {
+            await rpc("/pos_valor/local/fail", {
+                req_txn_id: prep.req_txn_id,
+                reason: String(reason || "").slice(0, 255),
+                reached_terminal: Boolean(reachedTerminal),
+            });
+        } catch (err) {
+            console.error("Could not report the Valor direct failure", err);
+        }
     }
 
     /**
@@ -336,6 +459,9 @@ export class PaymentValor extends PaymentInterface {
                   port: prep.port,
                   payload: prep.payload,
                   timeout: timeoutSec,
+                  // Only the Valor Terminal menu's Reprint sets this; a
+                  // payment never does (see the agent's _is_ack_frame).
+                  ...(prep.bare_result_ok ? { bare_result_ok: true } : {}),
               };
 
         const controller = new AbortController();
@@ -349,10 +475,35 @@ export class PaymentValor extends PaymentInterface {
                 body: JSON.stringify(body),
                 signal: controller.signal,
             });
+            const text = await res.text();
+            let data = null;
+            try {
+                data = JSON.parse(text);
+            } catch {
+                data = null;
+            }
+
+            // Something IS listening on the agent's port -- but is it the
+            // Valor agent? For a long time the cash-drawer agent defaulted to
+            // the SAME port (8090) and answered every unknown path with
+            // HTTP 200 {"success": false, "message": "unknown route"}. The
+            // card flow read that as a terminal that had said nothing and
+            // showed "Terminal error: no response", so a port collision was
+            // reported to the cashier as a broken card machine.
+            const foreign = _identifyForeignAgent(res, data);
+            if (foreign) {
+                throw new Error(foreign);
+            }
+
             if (!res.ok) {
                 throw new Error(`agent HTTP ${res.status}`);
             }
-            return await res.json();
+            if (!data) {
+                throw new Error(
+                    _t("the agent replied with something that is not JSON: %s",
+                       text.slice(0, 200) || _t("an empty body")));
+            }
+            return data;
         } finally {
             clearTimeout(abortHandle);
         }

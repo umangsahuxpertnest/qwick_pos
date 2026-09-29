@@ -38,7 +38,8 @@
                         <i class="fa fa-spinner fa-spin me-2"/>
                         <t t-esc="state.statusText"/>
                     </div>
-                    <button class="btn btn-warning" t-on-click="() => this.cancelInflight()">
+                    <button t-if="!state.direct" class="btn btn-warning"
+                            t-on-click="() => this.cancelInflight()">
                         <i class="fa fa-times me-1"/> Cancel
                     </button>
                 </div>

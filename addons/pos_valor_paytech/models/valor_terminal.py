@@ -1,9 +1,43 @@
 # -*- coding: utf-8 -*-
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
+import ipaddress
 import logging
+import re
 
 _logger = logging.getLogger(__name__)
+
+_HOSTNAME_RE = re.compile(
+    r'^(?=.{1,253}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?'
+    r'(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$')
+
+
+def tcp_address_problem(value):
+    """Why `value` can't be a TCP terminal's address, or '' if it can.
+
+    The terminal shows a bare IPv4 address on its "Server is Waiting for
+    Transaction" screen, so that is what we want. The mistakes worth catching
+    are the ones people make copying it: a URL, the port glued on, a typo'd
+    octet.
+    """
+    value = (value or '').strip()
+    if not value:
+        return _("the IP address is empty")
+    if '/' in value:
+        return _("enter only the address shown on the terminal (e.g. "
+                 "192.168.1.50), not a URL")
+    if ':' in value:
+        return _("enter the port in Local Port, not after the address "
+                 "(IPv6 addresses are not supported)")
+    if re.fullmatch(r'[0-9.]+', value):
+        try:
+            ipaddress.IPv4Address(value)
+        except ValueError:
+            return _("%s is not a valid IPv4 address") % value
+        return ''
+    if _HOSTNAME_RE.match(value):
+        return ''
+    return _("%s is not a valid IP address or host name") % value
 
 
 class ValorTerminal(models.Model):
@@ -63,18 +97,20 @@ class ValorTerminal(models.Model):
     #                port via the same bridge agent. No IP to configure.
     connection_mode = fields.Selection([
         ('cloud', 'Valor Connect (Cloud)'),
-        ('local_tcp', 'Local (Direct TCP)'),
+        ('local_tcp', 'TCP (Local Network)'),
         ('usb', 'USB (Direct Serial)'),
     ], string='Connection Mode', default='cloud', required=True,
         help="Cloud: Odoo talks to Valor's securelink API (needs APP ID/Key/"
-             "EPI). Local (TCP): the POS talks to the terminal on the LAN "
-             "(TCP:5000) via the bridge agent. USB: the POS talks to the "
+             "EPI). TCP: the POS talks to the terminal on the store network "
+             "(TCP:5000) via the bridge agent — the terminal's Connection "
+             "Type in the Valor portal must be TCP. USB: the POS talks to the "
              "terminal over a USB serial port via the bridge agent — no IP "
-             "needed. Local/USB skip the cloud round-trip entirely.")
+             "needed. TCP/USB skip the cloud round-trip entirely.")
     local_ip = fields.Char(
         string='Local IP',
         help="Terminal IP shown on its screen with 'Server is Waiting for "
-             "Transaction'. Required for Local (Direct TCP) mode.")
+             "Transaction'. Required for TCP mode. Reserve it in the router "
+             "(DHCP reservation) so it does not change.")
     local_port = fields.Integer(
         string='Local Port', default=5000,
         help="TCP port the terminal listens on in POS Integration mode "
@@ -152,15 +188,28 @@ class ValorTerminal(models.Model):
                     "EPI must be exactly 10 digits and start with '2'. "
                     "Got: %s") % rec.epi)
 
-    @api.constrains('connection_mode', 'local_ip')
+    @api.constrains('connection_mode', 'local_ip', 'local_port')
     def _check_local_config(self):
         for rec in self:
-            if rec.connection_mode == 'local_tcp' and not rec.local_ip:
-                raise ValidationError(_(
-                    "Terminal '%s' is in Local (Direct TCP) mode — set its "
-                    "Local IP (shown on the terminal screen).") % rec.name)
             # USB mode intentionally needs no IP and no port: the bridge agent
             # auto-detects the serial port, so there is nothing to validate.
+            if rec.connection_mode != 'local_tcp':
+                continue
+            if not (rec.local_ip or '').strip():
+                raise ValidationError(_(
+                    "Terminal '%s' is in TCP mode — set its Local IP (shown "
+                    "on the terminal screen).") % rec.name)
+            problem = tcp_address_problem(rec.local_ip)
+            if problem:
+                raise ValidationError(_(
+                    "Terminal '%(name)s': %(problem)s.",
+                    name=rec.name, problem=problem))
+            # 0 means "not set" and falls back to 5000 in _local_conn.
+            if rec.local_port and not 0 < rec.local_port < 65536:
+                raise ValidationError(_(
+                    "Terminal '%(name)s': Local Port must be between 1 and "
+                    "65535 (Valor terminals listen on 5000).",
+                    name=rec.name))
 
     def is_local(self):
         """True if this terminal talks directly to the LAN over TCP:5000."""
@@ -186,9 +235,17 @@ class ValorTerminal(models.Model):
         self.ensure_one()
         return {
             'agent_url': (self.agent_url or 'http://localhost:8090').rstrip('/'),
-            'ip': self.local_ip,
+            'ip': (self.local_ip or '').strip(),
             'port': self.local_port or 5000,
         }
+
+    def _tcp_check_url(self):
+        """The agent URL a technician opens on the counter PC to confirm that
+        PC can reach this TCP terminal. Nothing is sent to the terminal."""
+        self.ensure_one()
+        conn = self._local_conn()
+        return '%s/valor/tcp/check?ip=%s&port=%s' % (
+            conn['agent_url'], conn['ip'], conn['port'])
 
     def _usb_conn(self):
         """Connection info for USB (serial) mode. A blank serial_port tells the
@@ -283,19 +340,30 @@ class ValorTerminal(models.Model):
                     'last_seen': fields.Datetime.now(),
                 })
         if direct:
-            ping = '%s/valor/ping' % (
-                (direct[0].agent_url or 'http://localhost:8090').rstrip('/'))
+            if direct[0].is_local():
+                message = _(
+                    "%s is on the store network and is reached through the "
+                    "counter PC, so the server has no way to reach it. This is "
+                    "normal and not an error. To confirm that PC can reach the "
+                    "terminal, open %s in a browser on it (nothing is sent to "
+                    "the terminal), or simply run a test sale."
+                ) % (", ".join(direct.mapped('name')),
+                     direct[0]._tcp_check_url())
+            else:
+                ping = '%s/valor/ping' % (
+                    (direct[0].agent_url or 'http://localhost:8090').rstrip('/'))
+                message = _(
+                    "%s is wired directly to the counter PC, so the server "
+                    "has no way to reach it. This is normal and not an "
+                    "error. To confirm the terminal is alive, open %s in a "
+                    "browser on that PC, or simply run a test sale."
+                ) % (", ".join(direct.mapped('name')), ping)
             return {
                 'type': 'ir.actions.client',
                 'tag': 'display_notification',
                 'params': {
                     'title': _("Checked at the counter, not from here"),
-                    'message': _(
-                        "%s is wired directly to the counter PC, so the server "
-                        "has no way to reach it. This is normal and not an "
-                        "error. To confirm the terminal is alive, open %s in a "
-                        "browser on that PC, or simply run a test sale."
-                    ) % (", ".join(direct.mapped('name')), ping),
+                    'message': message,
                     'type': 'info',
                     'sticky': False,
                     # Reload the form afterwards, otherwise the webclient keeps

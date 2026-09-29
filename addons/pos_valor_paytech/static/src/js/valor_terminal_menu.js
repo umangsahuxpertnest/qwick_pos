@@ -16,6 +16,8 @@
  *     - POSTs /pos_valor/menu/run
  *       * card-present ops -> poll /pos_valor/menu/poll until final state
  *       * housekeeping ops -> immediate result
+ *       * TCP terminal (resp.direct) -> relay the payload through the counter
+ *         agent, then POST the reply to /pos_valor/menu/local_record
  *     - shows an inline result panel with a "Back to menu" button
  */
 import { Component, useState } from "@odoo/owl";
@@ -29,6 +31,13 @@ import { makeAwaitable } from "@point_of_sale/app/store/make_awaitable_dialog";
 import { NumberPopup } from "@point_of_sale/app/utils/input_popups/number_popup";
 import { TextInputPopup } from "@point_of_sale/app/utils/input_popups/text_input_popup";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { PaymentValor } from "@pos_valor_paytech/js/valor_payment";
+
+// The payment driver's agent helpers never touch `this`, so the menu reuses
+// them as-is rather than keeping a second copy of the agent protocol.
+const agentHelpers = PaymentValor.prototype;
+// The terminal can take up to ~180s (card, PIN, receipt printing).
+const DIRECT_TIMEOUT_SEC = 185;
 
 // Each item: { op, label, icon, amount?, tranno?, amountTitle? }
 // op must match a key in the controller's _MENU_CARD_OPS / _MENU_IMMEDIATE_OPS.
@@ -117,6 +126,9 @@ export class ValorTerminalMenu extends Component {
         this.state = useState({
             terminalId: this.props.terminals[0] ? this.props.terminals[0].id : null,
             busy: false,
+            // True while a TCP op is in flight: it can only be cancelled on
+            // the terminal keypad, so the Cancel button is hidden.
+            direct: false,
             statusText: "",
             result: null, // { ok, title, lines: [] }
         });
@@ -175,6 +187,7 @@ export class ValorTerminalMenu extends Component {
         this.state.busy = true;
         this.state.result = null;
         this.state.statusText = _t("Sending to terminal…");
+        this._cancelRequested = false;
         try {
             const resp = await rpc("/pos_valor/menu/run", {
                 terminal_id: this.state.terminalId,
@@ -184,6 +197,10 @@ export class ValorTerminalMenu extends Component {
             });
             if (!resp.success) {
                 this._setResult(false, item.label, [resp.error || _t("Failed")]);
+                return;
+            }
+            if (resp.direct) {
+                await this._runDirect(item, resp);
                 return;
             }
             if (resp.polls) {
@@ -197,9 +214,167 @@ export class ValorTerminalMenu extends Component {
             this._setResult(false, item.label, [err.message || String(err)]);
         } finally {
             this.state.busy = false;
+            this.state.direct = false;
             this.state.statusText = "";
             this._reqTxnId = null;
         }
+    }
+
+    // ---------- TCP terminal (through the counter agent) ----------
+
+    /**
+     * Run a prepared TCP op: `prep` is the /pos_valor/menu/run reply
+     * ({direct, agent_url, ip, port, payload, req_txn_id, bare_result_ok}
+     * or {direct, check} for Device Status).
+     */
+    async _runDirect(item, prep) {
+        if (this._cancelRequested) {
+            // Cancelled before the payload left: the terminal saw nothing.
+            await agentHelpers._reportDirectFailure(
+                prep, _t("Cancelled in the POS before it was sent to the terminal."), false);
+            return;
+        }
+        this.state.direct = true;
+        if (prep.check) {
+            this.state.statusText = _t("Checking the terminal from this PC…");
+            return this._checkTcp(item, prep);
+        }
+        this.state.statusText = _t(
+            "Waiting for the terminal… To stop, cancel on the terminal keypad.");
+        const agentPrep = { ...prep, mode: "local" };
+
+        let agentResp;
+        try {
+            agentResp = await agentHelpers._callAgent(agentPrep, DIRECT_TIMEOUT_SEC);
+        } catch (err) {
+            // Never got as far as the agent: the terminal saw nothing.
+            await agentHelpers._reportDirectFailure(
+                agentPrep, err.message || String(err), false);
+            this._setResult(false, item.label, [
+                _t("Could not reach the Valor bridge agent at %s. Make sure it " +
+                   "is running on this PC. (%s)", prep.agent_url, err.message || err),
+            ]);
+            return;
+        }
+        if (!agentResp || !agentResp.ok) {
+            const error = (agentResp && agentResp.error) || _t("no response");
+            await agentHelpers._reportDirectFailure(
+                agentPrep, error, agentHelpers._mayHaveReachedTerminal(error));
+            this._setResult(false, item.label, [error]);
+            return;
+        }
+
+        let rec;
+        try {
+            rec = await rpc("/pos_valor/menu/local_record", {
+                terminal_id: this.state.terminalId,
+                op: item.op,
+                req_txn_id: prep.req_txn_id || false,
+                response: agentResp.response,
+            });
+        } catch (err) {
+            // The terminal DID answer; only writing it down failed. Flag the
+            // row for a human rather than leave it looking in flight.
+            console.error("Valor device reply that was NOT recorded:",
+                          JSON.stringify(agentResp.response));
+            await agentHelpers._reportDirectFailure(
+                agentPrep, _t("the terminal replied but Odoo could not record it: %s",
+                              err.message || err), true);
+            this._setResult(false, item.label, [
+                _t("Could not record the terminal's answer: %s", err.message || err),
+            ]);
+            return;
+        }
+        if (!rec.success) {
+            console.error("Valor device reply that was NOT recorded:",
+                          JSON.stringify(agentResp.response));
+            this._setResult(false, item.label, [rec.error || _t("Failed")]);
+            return;
+        }
+        this._renderDirectResult(item, rec);
+    }
+
+    async _checkTcp(item, prep) {
+        let res;
+        let data = null;
+        try {
+            res = await fetch(`${prep.agent_url}/valor/tcp/check`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ip: prep.ip, port: prep.port }),
+            });
+            data = await res.json().catch(() => null);
+        } catch (err) {
+            this._setResult(false, item.label, [
+                _t("Could not reach the Valor bridge agent at %s. (%s)",
+                   prep.agent_url, err.message || err),
+            ]);
+            return;
+        }
+        if (data && data.service === "valor-agent" && res.status === 404) {
+            this._setResult(false, item.label, [
+                _t("The Valor agent on %s is too old to check TCP terminals. " +
+                   "Update valor-agent to 1.8.0 or later.", prep.agent_url),
+            ]);
+            return;
+        }
+        if (!data || !Object.prototype.hasOwnProperty.call(data, "ok")) {
+            this._setResult(false, item.label, [
+                _t("Something other than the Valor agent answered on %s.",
+                   prep.agent_url),
+            ]);
+            return;
+        }
+        this._setResult(Boolean(data.ok), item.label, [
+            data.ok ? data.message : data.error,
+            `${prep.ip}:${prep.port}` + (data.ms !== undefined ? ` (${data.ms} ms)` : ""),
+        ]);
+    }
+
+    _renderDirectResult(item, rec) {
+        const ok = ["approved", "partial"].includes(rec.state);
+        const norm = rec.normalized || {};
+        const raw = rec.response || {};
+        const money = (v) => (v === null || v === undefined ? "" : Number(v).toFixed(2));
+        const lines = [
+            _t("Status: %s", String(rec.state).toUpperCase()) +
+                (rec.message ? ` — ${rec.message}` : ""),
+            `${norm.card_brand || ""} ${norm.masked_pan || ""}`.trim(),
+        ];
+        if (norm.auth_code) {
+            lines.push(_t("Approval: %s", norm.auth_code));
+        }
+        if (norm.amount !== null && norm.amount !== undefined) {
+            lines.push(_t("Amount: %s", money(norm.amount)));
+        }
+        if (norm.tip_amount) {
+            lines.push(_t("Tip: %s", money(norm.tip_amount)));
+        }
+        if (norm.tran_no) {
+            lines.push(_t("Tran No: %s", norm.tran_no));
+        }
+        if (norm.txn_id) {
+            lines.push(_t("Txn ID: %s", norm.txn_id));
+        }
+        if (norm.rrn) {
+            lines.push(_t("RRN: %s", norm.rrn));
+        }
+        if (norm.batch_no) {
+            lines.push(_t("Batch: %s", norm.batch_no));
+        }
+        if (raw.TOTAL_TRAN_COUNT) {
+            lines.push(_t("Transactions: %s", raw.TOTAL_TRAN_COUNT));
+        }
+        // EBT / gift balances come back in cents under *_BAL_AMOUNT.
+        for (const [key, value] of Object.entries(raw)) {
+            if (key.endsWith("_BAL_AMOUNT")) {
+                lines.push(`${key.replace(/_/g, " ")}: ${this._money(value)}`);
+            }
+        }
+        if (rec.state === "partial" && norm.amount) {
+            lines.push(_t("Approved (partial): %s", money(norm.amount)));
+        }
+        this._setResult(ok, item.label, lines);
     }
 
     _poll(item) {
@@ -267,6 +442,10 @@ export class ValorTerminalMenu extends Component {
     }
 
     async cancelInflight() {
+        // Cancel can be pressed while /pos_valor/menu/run is still answering,
+        // before anyone knows the terminal is on TCP. _runDirect checks this
+        // so nothing is then sent to a terminal the cashier walked away from.
+        this._cancelRequested = true;
         this._stopPolling();
         const reqTxnId = this._reqTxnId;
         if (reqTxnId) {
