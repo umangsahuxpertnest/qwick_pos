@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="acecloud_saas_storage_view_list" model="ir.ui.view">
+        <field name="name">acecloud.saas.storage.list</field>
+        <field name="model">acecloud.saas.storage</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="endpoint_url" optional="show"/>
+                <field name="bucket_name"/>
+                <field name="folder" optional="show"/>
+                <field name="process_count" string="Processes"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'validated'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="acecloud_saas_storage_view_form" model="ir.ui.view">
+        <field name="name">acecloud.saas.storage.form</field>
+        <field name="model">acecloud.saas.storage</field>
+        <field name="arch" type="xml">
+            <form string="AceCloud Storage">
+                <header>
+                    <button name="action_test_connection" type="object" string="Validate"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_test_connection" type="object" string="Test Connection"
+                            invisible="state != 'validated'"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'validated'"
+                            confirm="Backup processes that use this storage will fail until you validate it again. Continue?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_processes" type="object" class="oe_stat_button" icon="fa-tasks">
+                            <field name="process_count" widget="statinfo" string="Processes"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. AceCloud Mumbai"/></h1>
+                    </div>
+                    <group name="s3_details" string="AceCloud S3 Details">
+                        <group>
+                            <field name="endpoint_url" placeholder="https://" readonly="state == 'validated'"/>
+                            <field name="region_name" readonly="state == 'validated'"/>
+                            <field name="bucket_name" readonly="state == 'validated'"/>
+                            <field name="folder" readonly="state == 'validated'"/>
+                        </group>
+                        <group>
+                            <field name="access_key" readonly="state == 'validated'"/>
+                            <field name="secret_key" password="True" readonly="state == 'validated'"/>
+                            <field name="addressing_style" readonly="state == 'validated'"/>
+                            <field name="signature_version" readonly="state == 'validated'"/>
+                            <field name="verify_ssl" readonly="state == 'validated'"/>
+                        </group>
+                    </group>
+                    <group string="Connection Test Report" invisible="not connection_report">
+                        <field name="connection_report" nolabel="1" colspan="2" class="font-monospace small"/>
+                    </group>
+                    <div class="row mt-4">
+                        <div class="col-md-12 text-muted">
+                            <p><strong>NOTE:</strong> where to find these values in the AceCloud portal:</p>
+                            <ol>
+                                <li><b>Endpoint URL</b> and <b>Region</b>: Object Storage &gt; Buckets &gt;
+                                    the bucket's Settings icon (S3 configuration).</li>
+                                <li><b>Bucket</b>: create it first on that same page (Create Bucket).</li>
+                                <li><b>Access Key</b> and <b>Secret Key</b>: Object Storage &gt; Access Key.
+                                    AceCloud sends the two halves in separate messages.</li>
+                                <li>Each database is stored in its own sub-folder: <i>folder/database name/</i>.</li>
+                            </ol>
+                            <p class="mb-0">Then press <b>Validate</b>. It uploads, reads, lists and deletes a
+                                small probe file. Backup processes can only use a validated storage.</p>
+                        </div>
+                    </div>
+                    <group string="Technical" groups="base.group_no_one">
+                        <field name="server_db"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="acecloud_saas_storage_view_search" model="ir.ui.view">
+        <field name="name">acecloud.saas.storage.search</field>
+        <field name="model">acecloud.saas.storage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="bucket_name"/>
+                <filter name="validated" string="Validated" domain="[('state', '=', 'validated')]"/>
+                <separator/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_acecloud_saas_storage" model="ir.actions.act_window">
+        <field name="name">AceCloud Storages</field>
+        <field name="res_model">acecloud.saas.storage</field>
+        <field name="path">acecloud-storage</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="acecloud_saas_storage_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your AceCloud S3 bucket</p>
+            <p>Enter the bucket's endpoint, region and access key, then press Validate.
+                Backup processes upload into a validated storage.</p>
+        </field>
+    </record>
+</odoo>

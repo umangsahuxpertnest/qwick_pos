@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="acecloud_saas_backup_detail_view_list" model="ir.ui.view">
+        <field name="name">acecloud.saas.backup.detail.list</field>
+        <field name="model">acecloud.saas.backup.detail</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-muted="status == 'dropped'">
+                <field name="backup_date_time"/>
+                <field name="process_id"/>
+                <field name="db_name"/>
+                <field name="file_name" optional="show"/>
+                <field name="trigger" optional="hide"/>
+                <field name="file_size_display" string="Size"/>
+                <field name="duration" optional="hide"/>
+                <field name="message" optional="show"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'success'"
+                       decoration-danger="status == 'failure'"
+                       decoration-info="status == 'running'"/>
+                <button name="action_download" type="object" string="Download" icon="fa-download"
+                        class="btn-link" invisible="status != 'success'"/>
+                <button name="action_delete_file" type="object" title="Delete from AceCloud" icon="fa-trash"
+                        class="btn-link text-muted" invisible="status != 'success'"
+                        confirm="Delete this backup file from AceCloud? It cannot be downloaded afterwards."/>
+            </list>
+        </field>
+    </record>
+
+    <record id="acecloud_saas_backup_detail_view_form" model="ir.ui.view">
+        <field name="name">acecloud.saas.backup.detail.form</field>
+        <field name="model">acecloud.saas.backup.detail</field>
+        <field name="arch" type="xml">
+            <form string="Backup Detail" create="false" edit="false">
+                <header>
+                    <button name="action_download" type="object" string="Download"
+                            icon="fa-download" class="btn-primary" invisible="status != 'success'"/>
+                    <button name="action_delete_file" type="object" string="Delete from AceCloud"
+                            invisible="status != 'success'"
+                            confirm="Delete this backup file from AceCloud? It cannot be downloaded afterwards."/>
+                    <field name="status" widget="statusbar" statusbar_visible="running,success"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="process_id"/>
+                            <field name="db_name"/>
+                            <field name="source"/>
+                            <field name="backup_format"/>
+                            <field name="trigger"/>
+                        </group>
+                        <group>
+                            <field name="backup_date_time"/>
+                            <field name="date_end"/>
+                            <field name="duration"/>
+                            <field name="file_size_display"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="storage_id"/>
+                        <field name="bucket_name"/>
+                        <field name="object_key"/>
+                        <field name="sha256" class="font-monospace"/>
+                        <field name="message"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="acecloud_saas_backup_detail_view_search" model="ir.ui.view">
+        <field name="name">acecloud.saas.backup.detail.search</field>
+        <field name="model">acecloud.saas.backup.detail</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="db_name"/>
+                <field name="process_id"/>
+                <field name="file_name"/>
+                <filter name="success" string="Success" domain="[('status', '=', 'success')]"/>
+                <filter name="failure" string="Failure" domain="[('status', '=', 'failure')]"/>
+                <filter name="dropped" string="Dropped" domain="[('status', '=', 'dropped')]"/>
+                <separator/>
+                <filter name="last_7_days" string="Last 7 Days"
+                        domain="[('backup_date_time', '&gt;=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_process" string="Backup Process" context="{'group_by': 'process_id'}"/>
+                    <filter name="group_db" string="Database" context="{'group_by': 'db_name'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_acecloud_saas_backup_detail" model="ir.actions.act_window">
+        <field name="name">Backup Details</field>
+        <field name="res_model">acecloud.saas.backup.detail</field>
+        <field name="path">acecloud-backup-details</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="acecloud_saas_backup_detail_view_search"/>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No backup has run yet</p>
+            <p>Every backup a process takes is listed here, with a Download button.</p>
+        </field>
+    </record>
+</odoo>

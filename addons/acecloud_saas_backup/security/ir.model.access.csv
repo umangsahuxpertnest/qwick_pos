@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_acecloud_saas_storage_system,acecloud.saas.storage system,model_acecloud_saas_storage,base.group_system,1,1,1,1
+access_acecloud_saas_backup_process_system,acecloud.saas.backup.process system,model_acecloud_saas_backup_process,base.group_system,1,1,1,1
+access_acecloud_saas_backup_detail_system,acecloud.saas.backup.detail system,model_acecloud_saas_backup_detail,base.group_system,1,1,0,1

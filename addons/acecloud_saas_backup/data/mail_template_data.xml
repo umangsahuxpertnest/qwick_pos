@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_backup_result" model="mail.template">
+        <field name="name">AceCloud SaaS Backup: result</field>
+        <field name="model_id" ref="model_acecloud_saas_backup_detail"/>
+        <field name="subject">[{{ 'OK' if object.status == 'success' else 'FAILED' }}] Backup of {{ object.db_name }} to AceCloud ({{ object.process_id.name }})</field>
+        <field name="email_from">{{ (object.process_id.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="email_to">{{ object.process_id.notify_emails }}</field>
+        <!-- Without this, a template may replace email_to with the record's
+             "default recipients" (none, for a backup detail). -->
+        <field name="use_default_to" eval="False"/>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #222;">
+    <p t-if="object.status == 'success'">
+        The backup of database <strong t-out="object.db_name"/> was uploaded to AceCloud and verified.
+    </p>
+    <p t-else="">
+        <strong style="color: #c0392b;">The backup of database <t t-out="object.db_name"/> FAILED.</strong>
+        Until this is fixed, no new backup of it is being stored.
+    </p>
+    <table style="border-collapse: collapse; margin: 12px 0;">
+        <tr><td style="padding: 4px 16px 4px 0; color: #666;">Backup process</td><td t-out="object.process_id.name"/></tr>
+        <tr><td style="padding: 4px 16px 4px 0; color: #666;">Started</td><td t-out="format_datetime(object.backup_date_time, tz=object.process_id.company_id.partner_id.tz or 'UTC')"/></tr>
+        <tr><td style="padding: 4px 16px 4px 0; color: #666;">Bucket</td><td t-out="object.bucket_name"/></tr>
+        <tr t-if="object.object_key"><td style="padding: 4px 16px 4px 0; color: #666;">File</td><td t-out="object.object_key"/></tr>
+        <tr t-if="object.file_size"><td style="padding: 4px 16px 4px 0; color: #666;">Size</td><td t-out="object.file_size_display"/></tr>
+        <tr><td style="padding: 4px 16px 4px 0; color: #666; vertical-align: top;">Details</td><td t-out="object.message"/></tr>
+    </table>
+    <p style="color: #666;">Open AceCloud SaaS Backup &gt; Backup Details for the full history.</p>
+</div>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="acecloud_saas_backup_process_view_list" model="ir.ui.view">
+        <field name="name">acecloud.saas.backup.process.list</field>
+        <field name="model">acecloud.saas.backup.process</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="db_name"/>
+                <field name="source" optional="show"/>
+                <field name="frequency_cycle"/>
+                <field name="storage_id" optional="show"/>
+                <field name="next_run" optional="show"/>
+                <field name="last_backup_date" optional="show"/>
+                <field name="last_backup_state" widget="badge" optional="show"
+                       decoration-success="last_backup_state == 'success'"
+                       decoration-danger="last_backup_state == 'failure'"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'confirm'"
+                       decoration-success="state == 'running'"
+                       decoration-danger="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="acecloud_saas_backup_process_view_form" model="ir.ui.view">
+        <field name="name">acecloud.saas.backup.process.form</field>
+        <field name="model">acecloud.saas.backup.process</field>
+        <field name="arch" type="xml">
+            <form string="Backup Process">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_backup_now" type="object" string="Backup Now"
+                            icon="fa-cloud-upload" invisible="state == 'cancel'"
+                            class="btn-secondary"/>
+                    <button name="action_test_client" type="object" string="Test Client"
+                            invisible="source != 'client' or state == 'cancel'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'confirm')"/>
+                    <button name="action_cancel" type="object" string="Cancel Process"
+                            invisible="state != 'running'"
+                            confirm="Stop the scheduled backups of this database? Backups already in AceCloud are kept."/>
+                    <button name="action_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,running"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not storage_id or storage_state == 'validated' or state == 'cancel'">
+                    AceCloud storage <field name="storage_id" readonly="1" class="oe_inline"/> is not
+                    validated, so backups will fail. Open it and press Validate.
+                </div>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not is_overdue">
+                    <strong>No successful backup recently.</strong>
+                    Last good backup: <field name="last_success_date" readonly="1" class="oe_inline"/>.
+                    Check Backup Details for the error, and that this server's scheduled actions are running.
+                </div>
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="last_backup_state != 'failure' or is_overdue">
+                    <div><strong>The last backup failed.</strong></div>
+                    <field name="last_backup_message" readonly="1"/>
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_details" type="object" class="oe_stat_button" icon="fa-history">
+                            <field name="detail_count" widget="statinfo" string="Backups"/>
+                        </button>
+                    </div>
+                    <field name="is_overdue" invisible="1"/>
+                    <field name="storage_state" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name" string="Process Name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Database">
+                            <field name="source" widget="radio" readonly="state != 'draft'"/>
+                            <field name="db_name" readonly="state != 'draft'"
+                                   placeholder="e.g. aveliquor.qwiktech.io"/>
+                            <field name="client_url" invisible="source != 'client'"
+                                   required="source == 'client'" readonly="state != 'draft'"
+                                   placeholder="https://aveliquor.qwiktech.io"/>
+                            <field name="master_password" password="True"
+                                   invisible="source != 'client'" readonly="state not in ('draft', 'confirm', 'running')"/>
+                            <field name="client_verify_ssl" invisible="source != 'client'"/>
+                            <field name="backup_format" widget="radio" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Schedule and Storage">
+                            <field name="storage_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="frequency_cycle"/>
+                            <field name="backup_starting_time"/>
+                            <field name="next_run" invisible="state not in ('confirm', 'running')"/>
+                            <field name="enable_retention"/>
+                            <field name="retention" invisible="not enable_retention"
+                                   required="enable_retention"/>
+                        </group>
+                    </group>
+                    <div class="text-muted mb-3" name="notes">
+                        <strong>Note:</strong>
+                        <ul class="mb-0">
+                            <li invisible="source != 'client'">A <b>SaaS client</b> builds its backup itself
+                                through its /saas/database/backup page (SaaS Tool module), so a zip holds its
+                                attachment files too. Use <b>Test Client</b> to check the address; the master
+                                password is checked by the first real backup.</li>
+                            <li invisible="source != 'local'">A <b>database on this server</b> is dumped
+                                directly. A zip holds the attachment files found in this server's file store;
+                                a client's files live with the client, so back clients up as SaaS clients.</li>
+                            <li>The first backup runs at the Backup Starting Time after you Confirm, then on
+                                every cycle. Backup Now takes one at once.</li>
+                            <li invisible="not enable_retention">Only the newest <field name="retention"
+                                class="oe_inline" readonly="1"/> successful backups of this process are kept in
+                                the bucket; older ones are deleted from AceCloud.</li>
+                            <li invisible="not server_time_limit">This server stops a background job after
+                                <field name="server_time_limit" class="oe_inline"/> seconds. A backup that takes
+                                longer shows as "Interrupted"; raise limit_time_real_cron if that happens.</li>
+                        </ul>
+                    </div>
+                    <notebook>
+                        <page name="backup_details" string="Backup Details">
+                            <field name="detail_ids" readonly="1">
+                                <list create="false" decoration-muted="status == 'dropped'">
+                                    <field name="backup_date_time"/>
+                                    <field name="file_name"/>
+                                    <field name="file_size_display" string="Size"/>
+                                    <field name="message"/>
+                                    <field name="status" widget="badge"
+                                           decoration-success="status == 'success'"
+                                           decoration-danger="status == 'failure'"
+                                           decoration-info="status == 'running'"/>
+                                    <button name="action_download" type="object" string="Download"
+                                            icon="fa-download" class="btn-link" invisible="status != 'success'"/>
+                                    <button name="action_delete_file" type="object" title="Delete from AceCloud"
+                                            icon="fa-trash" class="btn-link text-muted"
+                                            invisible="status != 'success'"
+                                            confirm="Delete this backup file from AceCloud? It cannot be downloaded afterwards."/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="notifications" string="Notifications">
+                            <group>
+                                <group>
+                                    <field name="notify_on"/>
+                                    <field name="notify_emails" invisible="notify_on == 'never'"
+                                           required="notify_on != 'never'"
+                                           placeholder="it@yourcompany.com, admin@yourcompany.com"/>
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                </group>
+                                <group string="Last Backup">
+                                    <field name="last_backup_date"/>
+                                    <field name="last_backup_state" widget="badge"
+                                           decoration-success="last_backup_state == 'success'"
+                                           decoration-danger="last_backup_state == 'failure'"/>
+                                    <field name="last_success_date"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="acecloud_saas_backup_process_view_search" model="ir.ui.view">
+        <field name="name">acecloud.saas.backup.process.search</field>
+        <field name="model">acecloud.saas.backup.process</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="db_name"/>
+                <field name="client_url"/>
+                <field name="storage_id"/>
+                <filter name="active_processes" string="Confirmed or Running"
+                        domain="[('state', 'in', ('confirm', 'running'))]"/>
+                <filter name="failed" string="Last Backup Failed"
+                        domain="[('last_backup_state', '=', 'failure')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancel')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_storage" string="AceCloud Storage" context="{'group_by': 'storage_id'}"/>
+                    <filter name="group_cycle" string="Frequency Cycle" context="{'group_by': 'frequency_cycle'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_acecloud_saas_backup_process" model="ir.actions.act_window">
+        <field name="name">Backup Processes</field>
+        <field name="res_model">acecloud.saas.backup.process</field>
+        <field name="path">acecloud-backup-process</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="acecloud_saas_backup_process_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a backup process</p>
+            <p>One process per database: pick the client (or a database on this server), the
+                AceCloud storage and how often, then Confirm.</p>
+        </field>
+    </record>
+</odoo>

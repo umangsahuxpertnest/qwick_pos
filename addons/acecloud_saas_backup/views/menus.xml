@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_acecloud_saas_backup_root"
+              name="AceCloud SaaS Backup"
+              web_icon="acecloud_saas_backup,static/description/icon.png"
+              groups="base.group_system"
+              sequence="210"/>
+
+    <menuitem id="menu_acecloud_saas_backup_backup"
+              name="Backup"
+              parent="menu_acecloud_saas_backup_root"
+              sequence="10"/>
+
+    <menuitem id="menu_acecloud_saas_backup_process"
+              name="Backup Processes"
+              parent="menu_acecloud_saas_backup_backup"
+              action="action_acecloud_saas_backup_process"
+              sequence="10"/>
+
+    <menuitem id="menu_acecloud_saas_backup_detail"
+              name="Backup Details"
+              parent="menu_acecloud_saas_backup_backup"
+              action="action_acecloud_saas_backup_detail"
+              sequence="20"/>
+
+    <menuitem id="menu_acecloud_saas_backup_config"
+              name="Configuration"
+              parent="menu_acecloud_saas_backup_root"
+              sequence="90"/>
+
+    <menuitem id="menu_acecloud_saas_storage"
+              name="AceCloud Storages"
+              parent="menu_acecloud_saas_backup_config"
+              action="action_acecloud_saas_storage"
+              sequence="10"/>
+</odoo>
