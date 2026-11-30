@@ -116,7 +116,14 @@ patch(PosData.prototype, {
     async custom_product_load(products) {
         var self = this;
         self.product_loaded = false;
-    
+        // Copy the plain server rows BEFORE loadData() sees them. When a product
+        // is already loaded (e.g. it is on an unfinished order the POS restored
+        // from the browser), loadData() rewrites that row's x2many fields in
+        // place to [["set", <record>, ...]]. Those live records (AccountTax,
+        // PosCategory, ...) cannot be stored in IndexedDB, so the put below
+        // threw "DataCloneError: #<AccountTax> could not be cloned" on POS open.
+        const idbProducts = JSON.parse(JSON.stringify(products));
+
         if (products.length) {
             self.models.loadData({ "product.product": products });
             self.loadRemProductsFast();
@@ -137,7 +144,7 @@ patch(PosData.prototype, {
                         var product_transaction = db.transaction("products", "readwrite");
                         var productsStore = product_transaction.objectStore("products");
     
-                        products.forEach(function (product) {
+                        idbProducts.forEach(function (product) {
                             var data_store = productsStore.get(product.id);
                             data_store.onsuccess = function (event) {
                                 var data = event.target.result;
@@ -145,7 +152,7 @@ patch(PosData.prototype, {
                                 delete data["pos"];
                                 delete data["env"];
                                 delete data["applicablePricelistItems"];
-                                productsStore.put(data);
+                                safeIdbPut(productsStore, data, "product");
                             };
                         });
                     } catch (error) {
@@ -164,6 +171,8 @@ patch(PosData.prototype, {
     },
     custom_partner_load(partners) {
         var self = this;
+        // Same in-place rewrite as products (see custom_product_load).
+        const idbPartners = JSON.parse(JSON.stringify(partners));
         if (partners.length) {
             self.partners = partners;
             self.models.loadData({ "res.partner": partners });
@@ -186,12 +195,12 @@ patch(PosData.prototype, {
                         var transaction = db.transaction("partners", "readwrite");
                         var partnersStore = transaction.objectStore("partners");
                         /*************************************/
-                        partners.forEach(function (partner) {
+                        idbPartners.forEach(function (partner) {
                             var data_store = partnersStore.get(partner.id);
                             data_store.onsuccess = function (event) {
                                 var data = event.target.result;
                                 data = partner;
-                                var requestUpdate = partnersStore.put(data);
+                                safeIdbPut(partnersStore, data, "partner");
                             };
                         });
                     } catch {
@@ -262,8 +271,10 @@ patch(PosData.prototype, {
         do {
             partners = await this.orm.call("mongo.server.config", "load_rem_customer", [0, page, self.company_id]);
             if (partners) {
+                // Copy before loadData() can rewrite rows of already-loaded partners.
+                const idbPartners = JSON.parse(JSON.stringify(partners));
                 self.models.loadData({ "res.partner": partners });
-                self.updatePartnerIDB(partners);
+                self.updatePartnerIDB(idbPartners);
             }
             page += 1;
         } while (partners.length);
@@ -288,7 +299,7 @@ patch(PosData.prototype, {
                                 delete data["pos"];
                                 delete data["env"];
                                 delete data["applicablePricelistItems"];
-                                var requestUpdate = itemsStore.put(data);
+                                safeIdbPut(itemsStore, data, "product");
                             };
                         });
 
@@ -323,9 +334,7 @@ patch(PosData.prototype, {
                             data_store.onsuccess = function (event) {
                                 var data = event.target.result;
                                 data = item;
-                                const updateRequest = itemsStore.put(data);
-                                updateRequest.onsuccess = (event) => { console.log(event) };
-                                updateRequest.onerror = (event) => { console.log(event)};
+                                safeIdbPut(itemsStore, data, "partner");
                             };
                         });
                     }
@@ -356,6 +365,20 @@ patch(PosStore.prototype, {
         this.mongo_config = this.data.models['mongo.server.config'].get(this.data.mongo_config_id)
     },
 });
+
+// IDBObjectStore.put() throws synchronously (DataCloneError) when a value holds
+// something it cannot copy. Uncaught inside an IndexedDB success handler, that
+// aborts the whole transaction (no row in the batch is cached) and pops the POS
+// error dialog. Skip just that row: the till already has the data in memory, and
+// the cache is only a speed-up for the next open.
+function safeIdbPut(store, data, label) {
+    try {
+        return store.put(data);
+    } catch (error) {
+        console.warn(`pos_fast_loading: ${label} ${data && data.id} not cached in IndexedDB`, error);
+        return null;
+    }
+}
 
 function getRecordsIndexedDB(db, store) {
     return new Promise((resolve, reject) => {
