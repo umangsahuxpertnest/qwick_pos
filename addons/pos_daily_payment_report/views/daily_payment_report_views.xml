@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_daily_payment_report" model="ir.actions.client">
+        <field name="name">Daily Payment Report</field>
+        <field name="tag">pos_daily_payment_report.report</field>
+    </record>
+
+    <!-- Under the Reports application, next to the Dashboard. Collection
+         figures are for POS administrators, like Daily Sales; the RPC behind
+         the page checks the same group. -->
+    <menuitem id="menu_daily_payment_report"
+              name="Daily Payment Report"
+              parent="pos_reports_dashboard.menu_pos_reports_root"
+              action="action_daily_payment_report"
+              groups="point_of_sale.group_pos_manager"
+              sequence="22"/>
+
+</odoo>

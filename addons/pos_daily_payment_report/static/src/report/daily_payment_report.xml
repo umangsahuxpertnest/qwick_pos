@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="pos_daily_payment_report.Report">
+    <div class="o_dpr_app">
+        <t t-if="state.filters">
+
+            <!-- Filter bar ===================================================== -->
+            <div class="o_dpr_topbar">
+                <div class="o_dpr_title">
+                    <i class="fa fa-money" aria-hidden="true"/>
+                    <div>
+                        <div class="o_dpr_h1">Daily Payment Report</div>
+                        <div class="o_dpr_sub">
+                            <t t-esc="state.filters.stores.join(', ')"/>
+                            <span class="o_dpr_print_only">
+                                · <t t-esc="counterLabel"/>
+                                <t t-if="state.data"> · <t t-esc="state.data.period"/></t>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="o_dpr_actions o_dpr_noprint">
+                    <button class="o_dpr_btn" t-att-disabled="!state.data or state.downloading"
+                            t-on-click="downloadExcel" title="Download these figures as an Excel file">
+                        <i class="fa fa-file-excel-o" aria-hidden="true"/> Excel
+                    </button>
+                    <button class="o_dpr_btn" t-att-disabled="!state.data" t-on-click="print"
+                            title="Print this report">
+                        <i class="fa fa-print" aria-hidden="true"/> Print
+                    </button>
+                </div>
+            </div>
+
+            <div class="o_dpr_filters o_dpr_noprint">
+                <div class="o_dpr_seg" role="tablist">
+                    <button class="o_dpr_seg_btn" role="tab" t-att-class="{ active: state.view === 'day' }"
+                            t-att-aria-selected="state.view === 'day' ? 'true' : 'false'"
+                            t-on-click="() => this.setView('day')"
+                            title="Collection per day: Cash, Card, Online">
+                        Day-wise
+                    </button>
+                    <button class="o_dpr_seg_btn" role="tab" t-att-class="{ active: state.view === 'bill' }"
+                            t-att-aria-selected="state.view === 'bill' ? 'true' : 'false'"
+                            t-on-click="() => this.setView('bill')"
+                            title="Daily Sale Report: one row per bill, with CGST, SGST, payment mode and items">
+                        Bill-wise
+                    </button>
+                </div>
+                <div class="o_dpr_presets">
+                    <button t-foreach="presets" t-as="preset" t-key="preset.key"
+                            class="o_dpr_chip" t-att-class="{ active: isActivePreset(preset) }"
+                            t-on-click="() => this.applyPreset(preset)">
+                        <t t-esc="preset.label"/>
+                    </button>
+                </div>
+                <label class="o_dpr_field">
+                    <span>From</span>
+                    <input type="date" class="o_dpr_input" name="date_from"
+                           t-att-value="state.dateFrom" t-att-max="state.filters.today"
+                           t-on-change="onDateFrom"/>
+                </label>
+                <label class="o_dpr_field">
+                    <span>To</span>
+                    <input type="date" class="o_dpr_input" name="date_to"
+                           t-att-value="state.dateTo" t-att-max="state.filters.today"
+                           t-on-change="onDateTo"/>
+                </label>
+                <label class="o_dpr_field">
+                    <span>Counter</span>
+                    <select class="o_dpr_input" name="config_id" t-on-change="onConfig">
+                        <option value="" t-att-selected="!state.configId">All counters</option>
+                        <t t-foreach="state.filters.configs" t-as="config" t-key="config.id">
+                            <option t-att-value="config.id" t-att-selected="config.id == state.configId">
+                                <t t-esc="config.name"/>
+                                <t t-if="showStoreColumn"> (<t t-esc="config.store"/>)</t>
+                                <t t-if="!config.active"> (archived)</t>
+                            </option>
+                        </t>
+                    </select>
+                </label>
+                <label class="o_dpr_check" t-if="state.filters.has_website"
+                       t-att-class="{ disabled: state.configId }"
+                       t-att-title="state.configId ? 'Website payments belong to no counter: pick All counters to include them' : 'Add website shop payments received online to the Online column'">
+                    <input type="checkbox" name="include_website" t-att-checked="state.includeWebsite"
+                           t-att-disabled="state.configId" t-on-change="onWebsite"/>
+                    <span>Include website shop</span>
+                </label>
+            </div>
+
+            <!-- Body ========================================================== -->
+            <div class="o_dpr_body">
+                <div t-if="state.filters.mixed_currency" class="o_dpr_alert">
+                    The stores ticked in the company switcher use different currencies.
+                    Tick stores that share one currency to see their collection.
+                </div>
+                <div t-elif="state.error" class="o_dpr_alert"><t t-esc="state.error"/></div>
+                <div t-elif="!state.data" class="o_dpr_loading">Loading…</div>
+
+                <t t-else="">
+                    <t t-set="data" t-value="state.data"/>
+                    <div class="o_dpr_tiles" t-att-class="{ o_dpr_busy: state.loading }">
+                        <div class="o_dpr_tile">
+                            <div class="o_dpr_tile_label"><i class="fa fa-money" aria-hidden="true"/> Cash</div>
+                            <div class="o_dpr_tile_value num" t-esc="money(data.totals.cash)"/>
+                            <div class="o_dpr_tile_note" t-esc="share(data.totals.cash)"/>
+                        </div>
+                        <div class="o_dpr_tile">
+                            <div class="o_dpr_tile_label"><i class="fa fa-credit-card" aria-hidden="true"/> Card</div>
+                            <div class="o_dpr_tile_value num" t-esc="money(data.totals.card)"/>
+                            <div class="o_dpr_tile_note" t-esc="share(data.totals.card)"/>
+                        </div>
+                        <div class="o_dpr_tile">
+                            <div class="o_dpr_tile_label"><i class="fa fa-mobile" aria-hidden="true"/> Online</div>
+                            <div class="o_dpr_tile_value num" t-esc="money(data.totals.online)"/>
+                            <div class="o_dpr_tile_note" t-esc="share(data.totals.online)"/>
+                        </div>
+                        <div class="o_dpr_tile o_dpr_tile_total">
+                            <div class="o_dpr_tile_label"><i class="fa fa-calculator" aria-hidden="true"/> Total Collection</div>
+                            <div class="o_dpr_tile_value num" t-esc="money(data.totals.total)"/>
+                            <div class="o_dpr_tile_note">
+                                <t t-esc="data.totals.bills"/> bills
+                                <t t-if="data.totals.refunds"> · <t t-esc="data.totals.refunds"/> refunds</t>
+                                <t t-if="data.has_credit"> · <t t-esc="money(data.totals.credit)"/> on credit</t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Day table -->
+                    <div t-if="state.view === 'day'" class="o_dpr_card">
+                        <div class="o_dpr_card_head">
+                            <div>
+                                <div class="o_dpr_card_title">Day-wise collection</div>
+                                <div class="o_dpr_card_sub"><t t-esc="data.period"/> · <t t-esc="counterLabel"/></div>
+                            </div>
+                            <label class="o_dpr_check o_dpr_noprint">
+                                <input type="checkbox" name="hide_empty" t-att-checked="state.hideEmpty"
+                                       t-on-change="onHideEmpty"/>
+                                <span>Hide days with no payments</span>
+                            </label>
+                        </div>
+                        <div class="o_dpr_tablewrap">
+                            <table class="o_dpr_table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th class="r">Cash</th>
+                                        <th class="r">Card</th>
+                                        <th class="r">Online</th>
+                                        <th class="r o_dpr_col_total">Total Collection</th>
+                                        <th class="r" t-if="data.has_credit" title="Sold on a customer account: not yet received">On credit</th>
+                                        <th class="r">Bills</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="rows" t-as="row" t-key="row.date"
+                                        t-att-class="{ o_dpr_empty: row.empty }">
+                                        <td class="o_dpr_date" t-esc="row.label"/>
+                                        <td class="r num" t-esc="cell(row.cash)"/>
+                                        <td class="r num" t-esc="cell(row.card)"/>
+                                        <td class="r num" t-esc="cell(row.online)"/>
+                                        <td class="r num o_dpr_col_total" t-esc="cell(row.total)"/>
+                                        <td class="r num" t-if="data.has_credit" t-esc="cell(row.credit)"/>
+                                        <td class="r num">
+                                            <t t-esc="row.bills or '–'"/>
+                                            <span t-if="row.refunds" class="o_dpr_refunds"
+                                                  t-att-title="row.refunds + ' refund(s)'"> (<t t-esc="row.refunds"/> ref.)</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="!rows.length">
+                                        <td t-att-colspan="data.has_credit ? 7 : 6" class="o_dpr_none">
+                                            No payments in this period.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td>Total</td>
+                                        <td class="r num" t-esc="money(data.totals.cash)"/>
+                                        <td class="r num" t-esc="money(data.totals.card)"/>
+                                        <td class="r num" t-esc="money(data.totals.online)"/>
+                                        <td class="r num o_dpr_col_total" t-esc="money(data.totals.total)"/>
+                                        <td class="r num" t-if="data.has_credit" t-esc="money(data.totals.credit)"/>
+                                        <td class="r num" t-esc="data.totals.bills"/>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- By payment method -->
+                    <div t-if="state.view === 'day'" class="o_dpr_card">
+                        <div class="o_dpr_card_head">
+                            <div>
+                                <div class="o_dpr_card_title">By payment method</div>
+                                <div class="o_dpr_card_sub">
+                                    Which column each method is counted in. To change it, open the
+                                    method and set "Daily Payment Report column".
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_dpr_tablewrap">
+                            <table class="o_dpr_table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment method</th>
+                                        <th t-if="showStoreColumn">Store</th>
+                                        <th>Counted as</th>
+                                        <th class="r">Lines</th>
+                                        <th class="r">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data.sources" t-as="source" t-key="source.key"
+                                        t-att-class="{ o_dpr_link: source.kind === 'pos' }"
+                                        t-on-click="() => this.openSource(source)">
+                                        <td>
+                                            <t t-esc="source.name"/>
+                                            <span t-if="source.archived" class="o_dpr_tag">archived</span>
+                                        </td>
+                                        <td t-if="showStoreColumn" t-esc="source.store"/>
+                                        <td>
+                                            <span class="o_dpr_pill" t-att-class="'o_dpr_pill_' + source.column"
+                                                  t-esc="source.column_label"/>
+                                            <span t-if="source.auto" class="o_dpr_tag"
+                                                  title="Chosen automatically from the method's setup">automatic</span>
+                                        </td>
+                                        <td class="r num" t-esc="source.lines"/>
+                                        <td class="r num" t-esc="money(source.amount)"/>
+                                    </tr>
+                                    <tr t-if="!data.sources.length">
+                                        <td t-att-colspan="showStoreColumn ? 5 : 4" class="o_dpr_none">
+                                            No payments in this period.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Bill-wise sheet (Daily Sale Report) -->
+                    <div t-if="state.view === 'bill'" class="o_dpr_card">
+                        <div class="o_dpr_card_head">
+                            <div>
+                                <div class="o_dpr_card_title">Daily Sale Report: bill by bill</div>
+                                <div class="o_dpr_card_sub"><t t-esc="data.period"/> · <t t-esc="counterLabel"/></div>
+                            </div>
+                            <input type="search" class="o_dpr_input o_dpr_bill_search o_dpr_noprint" name="bill_search"
+                                   placeholder="Search bill, receipt, customer or item"
+                                   t-att-value="state.billSearch" t-on-input="onBillSearch"/>
+                        </div>
+                        <div t-if="state.billsError" class="o_dpr_alert o_dpr_alert_inset"><t t-esc="state.billsError"/></div>
+                        <div t-elif="!state.bills" class="o_dpr_loading">Loading bills…</div>
+                        <t t-else="">
+                            <t t-set="bills" t-value="state.bills"/>
+                            <div class="o_dpr_tablewrap">
+                                <table class="o_dpr_table o_dpr_bills">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th class="r">Bill No.</th>
+                                            <th>Customer Name</th>
+                                            <th class="r">Total Bill Amount</th>
+                                            <th class="r">CGST</th>
+                                            <th class="r">SGST</th>
+                                            <th class="r" t-if="bills.has_igst">IGST</th>
+                                            <th class="r" t-if="bills.has_other" title="Cess, or tax not marked as GST">Other tax</th>
+                                            <th>Payment Mode</th>
+                                            <th>Items Purchased</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="billRowsShown" t-as="bill" t-key="bill.id"
+                                            t-att-class="{ o_dpr_refund: bill.refund }">
+                                            <td class="o_dpr_date" t-esc="bill.label"/>
+                                            <td class="r num">
+                                                <t t-esc="bill.serial"/>
+                                                <span t-if="bill.refund" class="o_dpr_tag">refund</span>
+                                                <div class="o_dpr_receipt" title="Printed receipt number" t-esc="bill.receipt"/>
+                                            </td>
+                                            <td t-esc="bill.customer"/>
+                                            <td class="r num" t-esc="money(bill.total)"/>
+                                            <td class="r num" t-esc="cell(bill.cgst)"/>
+                                            <td class="r num" t-esc="cell(bill.sgst)"/>
+                                            <td class="r num" t-if="bills.has_igst" t-esc="cell(bill.igst)"/>
+                                            <td class="r num" t-if="bills.has_other" t-esc="cell(bill.other)"/>
+                                            <td t-esc="bill.mode"/>
+                                            <td class="o_dpr_wrap" t-esc="bill.items"/>
+                                        </tr>
+                                        <tr t-if="!billRowsShown.length">
+                                            <td t-att-colspan="billColspan" class="o_dpr_none" t-esc="billEmptyText"/>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="2">Total</td>
+                                            <td>
+                                                <t t-esc="bills.count"/> <t t-if="bills.count === 1">bill</t><t t-else="">bills</t>
+                                                <t t-if="bills.refunds"> · <t t-esc="bills.refunds"/> <t t-if="bills.refunds === 1">refund</t><t t-else="">refunds</t></t>
+                                            </td>
+                                            <td class="r num" t-esc="money(bills.totals.total)"/>
+                                            <td class="r num" t-esc="money(bills.totals.cgst)"/>
+                                            <td class="r num" t-esc="money(bills.totals.sgst)"/>
+                                            <td class="r num" t-if="bills.has_igst" t-esc="money(bills.totals.igst)"/>
+                                            <td class="r num" t-if="bills.has_other" t-esc="money(bills.totals.other)"/>
+                                            <td/>
+                                            <td/>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <div t-if="billNotice" class="o_dpr_bill_foot o_dpr_noprint" t-esc="billNotice"/>
+                        </t>
+                    </div>
+
+                    <ul class="o_dpr_notes" t-if="state.view === 'day'">
+                        <li t-foreach="data.notes" t-as="note" t-key="note_index" t-esc="note"/>
+                    </ul>
+                    <ul class="o_dpr_notes" t-elif="state.bills">
+                        <li t-foreach="state.bills.notes" t-as="note" t-key="note_index" t-esc="note"/>
+                    </ul>
+                </t>
+            </div>
+        </t>
+        <div t-else="" class="o_dpr_loading">Loading…</div>
+    </div>
+</t>
+
+</templates>
