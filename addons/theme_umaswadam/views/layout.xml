@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        UmaPrasad theme layout (redesign, 18.0.1.4.0).
+
+        Theme templates (any <template> in a theme_* module) are copied only onto the
+        website that chooses this theme, so none of this reaches other websites.
+
+        Header: one bar (logo, Shop with categories, About Us, Reviews, Contact Us, search,
+        Login / Register, wishlist, cart with count and total). The red announcement bar that sat
+        above it was removed at the client's request (2026-11-24, 18.0.1.11.0), and the footer's
+        social icons after it (18.0.1.12.0).
+
+        Contact details and opening hours come from the company master
+        (Settings > Users & Companies > Companies). The custom fields are read only when they
+        exist, so a database without them still renders.
+
+        The pages that set `no_header` (the POS login in hn_utility does) do not get the
+        .o_uma_swadam scope class, so their own styling is untouched.
+    -->
+    <template id="layout" inherit_id="website.layout" name="UmaPrasad layout" priority="30">
+
+        <!-- Scope every theme rule to this class (the stylesheet only targets it). -->
+        <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-attf-class" add="#{'o_uma_swadam' if not no_header else ''}" separator=" "/>
+        </xpath>
+
+        <!-- Copyright bar, in the wording the client gave, without the legal name (client request):
+             © Copyright <year> <company>. Terms & Condition.
+             Our line goes after the stock copyright span, and the stylesheet hides that span.
+             Replacing the span would not work here: hn_utility and app_odoo_customize replace it too,
+             and their replacement can land after ours. -->
+        <xpath expr="//span[hasclass('o_footer_copyright_name')]" position="after">
+            <t t-set="uma_year" t-value="datetime.datetime.now().year"/>
+            <span class="uma-copyright">© Copyright <t t-esc="uma_year"/> <t t-esc="res_company.name"/>. <a href="/terms-and-conditions">Terms &amp; Condition</a>.</span>
+        </xpath>
+
+        <!-- The stock "Powered by Odoo" badge is removed: the site is branded for the client. -->
+        <xpath expr="//t[@t-call='web.brand_promotion']" position="replace"/>
+
+        <!-- Footer: company, quick links, categories, contact, policies and payment methods.
+             It sits above the copyright bar. Categories are the live ones (a category with no
+             published product is left out).
+             Client request 2026-11-17: Policies is its own column right after Contact, on the same row
+             (it was under Quick links).
+             Client request 2026-11-24 (18.0.1.12.0): no social icons in the footer. The "Follow us"
+             page link in Quick links stays. -->
+        <xpath expr="//div[hasclass('o_footer_copyright')]" position="before">
+            <t t-set="uma_hours" t-value="res_company.x_opening_hours if 'x_opening_hours' in res_company._fields else ''"/>
+            <t t-set="uma_footer_categories" t-value="request.env['product.public.category'].search([('parent_id', '=', False)]).filtered(lambda c: c.id in request.env['product.template'].search([('website_published', '=', True)]).mapped('public_categ_ids').ids)"/>
+            <div class="uma-footer">
+                <div class="container">
+                    <div class="row g-4">
+                        <div class="col-lg-3">
+                            <img src="/theme_umaswadam/static/src/img/logo.png" alt="UmaPrasad" class="uma-footer__logo"/>
+                            <p class="uma-footer__about">Authentic Indian namkeen, snacks, farsan and sweets. Traditional taste, premium quality and freshness in every bite.</p>
+                        </div>
+                        <nav class="col-6 col-lg-2" aria-label="Quick links">
+                            <h5 class="uma-footer__title">Quick links</h5>
+                            <ul class="uma-footer__list">
+                                <li><a href="/shop">Shop</a></li>
+                                <li><a href="https://www.vuf.org/about-us" target="_blank" rel="noopener">About Us</a></li>
+                                <li><a href="/contactus">Contact Us</a></li>
+                                <li><a href="/reviews">Customer Reviews</a></li>
+                                <li><a href="/follow-us">Follow us</a></li>
+                                <li><a t-att-href="'/my' if not request.env.user._is_public() else '/account/login'">My Account</a></li>
+                            </ul>
+                        </nav>
+                        <nav class="col-6 col-lg-2" aria-label="Product categories">
+                            <h5 class="uma-footer__title">Categories</h5>
+                            <ul class="uma-footer__list">
+                                <li><a href="/shop">All Products</a></li>
+                                <t t-foreach="uma_footer_categories" t-as="uma_cat">
+                                    <li><a t-att-href="'/shop/category/%s' % slug(uma_cat)" t-esc="uma_cat.name"/></li>
+                                </t>
+                            </ul>
+                        </nav>
+                        <div class="col-sm-7 col-lg-3">
+                            <h5 class="uma-footer__title">Contact</h5>
+                            <p class="mb-2"><t t-esc="res_company.name"/><br/>
+                                <t t-esc="res_company.partner_id.street"/><t t-if="res_company.partner_id.street2"><br/><t t-esc="res_company.partner_id.street2"/></t><br/>
+                                <t t-esc="res_company.partner_id.city"/> <t t-esc="res_company.partner_id.zip"/>, <t t-esc="res_company.partner_id.state_id.name"/>, <t t-esc="res_company.partner_id.country_id.name"/>
+                            </p>
+                            <p class="mb-1"><i class="fa fa-phone me-2" aria-hidden="true"/><a t-attf-href="tel:#{res_company.phone or ''}"><t t-esc="res_company.phone"/></a></p>
+                            <p class="mb-1"><i class="fa fa-envelope me-2" aria-hidden="true"/><a t-attf-href="mailto:#{res_company.email or ''}"><t t-esc="res_company.email"/></a></p>
+                            <p class="mb-0"><i class="fa fa-clock-o me-2" aria-hidden="true"/><t t-esc="uma_hours"/></p>
+                        </div>
+                        <nav class="col-sm-5 col-lg-2" aria-label="Policies">
+                            <h5 class="uma-footer__title">Policies</h5>
+                            <ul class="uma-footer__list">
+                                <li><a href="/terms-and-conditions">Terms &amp; Conditions</a></li>
+                                <li><a href="/privacy-policy">Privacy Policy</a></li>
+                                <li><a href="/shipping-policy">Shipping Policy</a></li>
+                                <li><a href="/cancellation-refund-policy">Cancellation &amp; Refund</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                    <div class="uma-footer__bottom">
+                        <div class="uma-footer__payments" aria-label="Payment methods">
+                            <span>UPI</span><span>Visa</span><span>Mastercard</span><span>RuPay</span><span>Net Banking</span>
+                        </div>
+                        <a class="uma-vuf" href="https://www.vuf.org/" target="_blank" rel="noopener" aria-label="Vishv Umiya Foundation website">
+                            <img src="/theme_umaswadam/static/src/img/vuf-logo.png" alt="Vishv Umiya Foundation" class="uma-vuf__logo"/>
+                            <span>A Vishv Umiya Foundation initiative</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+
+        <!-- WhatsApp chat: a plain wa.me link (no API key). The number is the company phone with
+             the country code, e.g. +91 72020 85551 -> 917202085551. Hidden on the POS login (no_header). -->
+        <xpath expr="//div[@id='wrapwrap']" position="inside">
+            <a t-if="not no_header and res_company.phone" class="uma-whatsapp"
+               t-attf-href="https://wa.me/#{(res_company.phone or '').replace('+', '').replace(' ', '').replace('-', '')}"
+               target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="Chat on WhatsApp">
+                <i class="fa fa-whatsapp" aria-hidden="true"/>
+            </a>
+        </xpath>
+    </template>
+
+    <!-- Main bar of the desktop header. It replaces the stock placeholders inside the header's
+         container (id o_main_nav), so the header keeps its place, its sticky behaviour and its mobile bar. -->
+    <template id="uma_navbar_desktop" inherit_id="website.template_header_default" name="UmaPrasad desktop navigation">
+        <xpath expr="//div[@id='o_main_nav']" position="replace">
+            <t t-set="uma_nav_categories" t-value="request.env['product.public.category'].search([('parent_id', '=', False)]).filtered(lambda c: c.id in request.env['product.template'].search([('website_published', '=', True)]).mapped('public_categ_ids').ids)"/>
+            <div id="o_main_nav" class="o_main_nav container uma-nav">
+                <a href="/" class="uma-nav__brand" aria-label="UmaPrasad home">
+                    <img src="/theme_umaswadam/static/src/img/logo.png" alt="UmaPrasad" class="uma-nav__logo"/>
+                </a>
+
+                <ul class="navbar-nav uma-nav__links" role="menubar">
+                    <li class="nav-item dropdown uma-nav__shop">
+                        <a class="nav-link dropdown-toggle" href="/shop" id="uma-shop-menu" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Shop</a>
+                        <ul class="dropdown-menu uma-nav__dropdown" aria-labelledby="uma-shop-menu">
+                            <li><a class="dropdown-item" href="/shop">All Products</a></li>
+                            <t t-foreach="uma_nav_categories" t-as="uma_cat">
+                                <li><a class="dropdown-item" t-att-href="'/shop/category/%s' % slug(uma_cat)" t-esc="uma_cat.name"/></li>
+                            </t>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://www.vuf.org/about-us" target="_blank" rel="noopener">About Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/reviews">Reviews</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/contactus">Contact Us</a>
+                    </li>
+                </ul>
+
+                <form class="uma-search" action="/shop" method="get" role="search">
+                    <input type="search" name="search" class="form-control" placeholder="Search namkeen, chawana, sweets…"
+                           aria-label="Search products" autocomplete="off"/>
+                    <button class="btn" type="submit" aria-label="Search">
+                        <i class="fa fa-search" aria-hidden="true"/>
+                    </button>
+                </form>
+
+                <ul class="uma-nav__actions">
+                    <li class="nav-item">
+                        <a class="nav-link uma-nav__account"
+                           t-att-href="'/my' if not request.env.user._is_public() else '/account/login'">
+                            <i class="fa fa-user-o" aria-hidden="true"/>
+                            <span t-if="request.env.user._is_public()">Login / Register</span>
+                            <span t-else="">My Account</span>
+                        </a>
+                    </li>
+                    <li class="nav-item uma-nav__wish" t-nocache="The wishlist count depends on the visitor.">
+                        <t t-set="uma_wish_count" t-value="len(request.env['product.wishlist'].current())"/>
+                        <a href="/shop/wishlist" class="nav-link uma-nav__icon" aria-label="Wishlist" title="Wishlist">
+                            <span class="uma-nav__badge-wrap">
+                                <i class="fa fa-heart-o" aria-hidden="true"/>
+                                <sup t-attf-class="my_wish_quantity uma-nav__badge #{'' if uma_wish_count else 'd-none'}" t-esc="uma_wish_count"/>
+                            </span>
+                        </a>
+                    </li>
+                    <t t-call="website_sale.header_cart_link">
+                        <t t-set="_item_class" t-valuef="nav-item"/>
+                        <t t-set="_link_class" t-valuef="nav-link uma-nav__icon"/>
+                        <t t-set="_icon" t-value="True"/>
+                        <t t-set="_text" t-value="False"/>
+                        <t t-set="_icon_wrap_class" t-valuef="uma-nav__badge-wrap"/>
+                        <t t-set="_badge_class" t-valuef="uma-nav__badge"/>
+                    </t>
+                    <li class="nav-item uma-nav__total" t-nocache="The cart total changes with every add.">
+                        <t t-set="uma_cart_order" t-value="website.sale_get_order()"/>
+                        <span class="uma-nav__total-label">Cart</span>
+                        <span class="uma-cart-total" t-out="uma_cart_order.amount_total if uma_cart_order and uma_cart_order.cart_quantity else 0"
+                              t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                    </li>
+                </ul>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Mobile bar: the wishlist and account icons, and a full-width product search row under the logo.
+         The desktop bar has these in its main row; a phone has no room for them there. -->
+    <template id="uma_header_mobile_tools" inherit_id="website.template_header_mobile" name="UmaPrasad mobile wishlist, account and search">
+        <xpath expr="//ul[hasclass('o_header_mobile_buttons_wrap')]" position="inside">
+            <li class="nav-item">
+                <a class="nav-link p-2" aria-label="Account" title="Account"
+                   t-att-href="'/my' if not request.env.user._is_public() else '/account/login'">
+                    <i class="fa fa-user-o" aria-hidden="true"/>
+                </a>
+            </li>
+            <li class="nav-item" t-nocache="The wishlist count depends on the visitor.">
+                <t t-set="uma_wish_count_m" t-value="len(request.env['product.wishlist'].current())"/>
+                <a href="/shop/wishlist" class="nav-link p-2 uma-nav__icon" aria-label="Wishlist" title="Wishlist">
+                    <span class="uma-nav__badge-wrap">
+                        <i class="fa fa-heart-o" aria-hidden="true"/>
+                        <sup t-attf-class="my_wish_quantity uma-nav__badge #{'' if uma_wish_count_m else 'd-none'}" t-esc="uma_wish_count_m"/>
+                    </span>
+                </a>
+            </li>
+        </xpath>
+        <xpath expr="//div[hasclass('o_main_nav')]" position="inside">
+            <form class="uma-search uma-search--mobile" action="/shop" method="get" role="search">
+                <input type="search" name="search" class="form-control" placeholder="Search namkeen, chawana, sweets…"
+                       aria-label="Search products" autocomplete="off"/>
+                <button class="btn" type="submit" aria-label="Search">
+                    <i class="fa fa-search" aria-hidden="true"/>
+                </button>
+            </form>
+        </xpath>
+    </template>
+
+    <!-- Mobile bar: the brand is the theme logo. The stock brand loads the website logo file, which a
+         restored database may not have (the request then fails with a 500). -->
+    <template id="uma_header_mobile_brand" inherit_id="website.template_header_mobile" name="UmaPrasad mobile brand">
+        <xpath expr="//t[@t-call='website.placeholder_header_brand']" position="replace">
+            <a href="/" class="uma-nav__brand" aria-label="UmaPrasad home">
+                <img src="/theme_umaswadam/static/src/img/logo.png" alt="UmaPrasad" class="uma-nav__logo"/>
+            </a>
+        </xpath>
+    </template>
+
+    <!-- Social links: the Vishv Umiya Foundation's pages. Used on Contact Us, About us and Follow us
+         (not in the header or the footer since 2026-11-24). -->
+    <template id="uma_social_links" name="UmaPrasad social links">
+        <div class="uma-social">
+            <a href="https://www.facebook.com/vishvumiyafoundation" target="_blank" rel="noopener"
+               class="uma-social__link uma-social__link--facebook" aria-label="Facebook" title="Facebook">
+                <i class="fa fa-facebook" aria-hidden="true"/>
+                <span class="uma-social__label">Facebook</span>
+            </a>
+            <a href="https://www.instagram.com/vishvumiyafoundationofficial" target="_blank" rel="noopener"
+               class="uma-social__link uma-social__link--instagram" aria-label="Instagram" title="Instagram">
+                <i class="fa fa-instagram" aria-hidden="true"/>
+                <span class="uma-social__label">Instagram</span>
+            </a>
+            <a href="https://x.com/vishvumiya" target="_blank" rel="noopener"
+               class="uma-social__link uma-social__link--x" aria-label="X" title="X">
+                <svg class="uma-social__x" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+                <span class="uma-social__label">X</span>
+            </a>
+            <a href="https://www.youtube.com/VishvUmiyaFoundation" target="_blank" rel="noopener"
+               class="uma-social__link uma-social__link--youtube" aria-label="YouTube" title="YouTube">
+                <i class="fa fa-youtube-play" aria-hidden="true"/>
+                <span class="uma-social__label">YouTube</span>
+            </a>
+        </div>
+    </template>
+
+    <!-- Header "Sign in": the stock link goes to /web/login, which is the POS sign-in screen.
+         Website visitors go to /account/login instead. -->
+    <template id="uma_sign_in" inherit_id="portal.user_sign_in" name="UmaPrasad sign-in link">
+        <xpath expr="//a[contains(@t-attf-href, '/web/login')]" position="attributes">
+            <attribute name="t-attf-href">/account/login</attribute>
+        </xpath>
+    </template>
+
+</odoo>

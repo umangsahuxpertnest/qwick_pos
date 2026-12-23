@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- One sticker per page, the page exactly the sticker: 90 x 65 mm, no margins, for a label printer
+         loaded with 90 x 65 mm labels. -->
+    <record id="paperformat_sticker_90x65" model="report.paperformat">
+        <field name="name">UmaPrasad sticker 90 x 65 mm</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_width">90</field>
+        <field name="page_height">65</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
+    <record id="action_report_sticker" model="ir.actions.report">
+        <field name="name">Product Stickers</field>
+        <field name="model">umaswadam.sticker.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">umaswadam_product_label.report_sticker</field>
+        <field name="report_file">umaswadam_product_label.report_sticker</field>
+        <field name="paperformat_id" ref="paperformat_sticker_90x65"/>
+        <field name="print_report_name">'Product stickers'</field>
+    </record>
+
+    <!--
+        The sticker, laid out in millimetres from the client's design (UMA PRASAD - LABEL, 90 x 65 mm).
+        Left: product name with the food mark, the nutrition table per 100 g, the vitamin line and the
+        % value note. Right: ingredients with the logo, the company block, Mfg. By with the FSSAI
+        licence, and Net wt. / MRP / USP / Mfg. Date / Exp. Date / Batch No. with the barcode.
+        Every box is absolutely placed: the label printer needs the same layout on every page.
+        Text that is too long is cut at its box (overflow hidden), it never pushes the layout.
+        The meta charset is the first element: without it the PDF engine reads the text as Latin-1.
+    -->
+    <template id="report_sticker">
+        <t t-set="full_width" t-value="True"/>
+        <t t-call="web.html_container">
+            <div class="uma-stk-doc">
+                <meta charset="utf-8"/>
+                <style>
+                    html, body, #wrapwrap, main, .container, .container-fluid {
+                        margin: 0 !important; padding: 0 !important; max-width: none !important;
+                        width: auto !important; background: #fff !important;
+                    }
+                    .uma-stk, .uma-stk * { box-sizing: border-box; }
+                    .uma-stk {
+                        position: relative; width: 90mm; height: 64.6mm; overflow: hidden;
+                        page-break-after: always; page-break-inside: avoid;
+                        font-family: "Nimbus Sans", "Liberation Sans", Helvetica, Arial, sans-serif;
+                        color: #000; line-height: 1.15;
+                    }
+                    .uma-stk.uma-stk--last { page-break-after: auto; }
+                    .uma-in { position: absolute; left: 1mm; top: 1mm; width: 88mm; height: 62.6mm; }
+                    .uma-box { position: absolute; border: 0.3mm solid #000; overflow: hidden; }
+                    .uma-abs { position: absolute; overflow: hidden; }
+                    .uma-b { font-weight: bold; }
+                    .uma-nowrap { white-space: nowrap; }
+
+                    /* Left column */
+                    .uma-left { left: 0; top: 0; width: 25.6mm; height: 62.6mm; }
+                    .uma-row { position: absolute; left: 0; right: 0; border-bottom: 0.3mm solid #000; overflow: hidden; }
+                    .uma-name { top: 0; height: 6.2mm; padding: 0.7mm 3.9mm 0 0.9mm; font-size: 6.3pt; font-weight: bold; line-height: 1.12; }
+                    /* Longer names print smaller: two lines up to about 38 characters, three after that. */
+                    .uma-name.uma-name2 { font-size: 5.4pt; }
+                    .uma-name.uma-name3 { font-size: 4.5pt; line-height: 1.08; padding-top: 0.5mm; }
+                    .uma-mark { position: absolute; right: 0.8mm; top: 0.8mm; width: 2.8mm; height: 2.8mm; border: 0.3mm solid #2E7D32; }
+                    .uma-mark span { position: absolute; left: 0.45mm; top: 0.45mm; width: 1.3mm; height: 1.3mm; border-radius: 50%; background: #2E7D32; }
+                    .uma-mark--nonveg { border-color: #7B3F00; }
+                    .uma-mark--nonveg span { border-radius: 0; background: none; width: 0; height: 0; left: 0.35mm; top: 0.4mm;
+                        border-left: 0.75mm solid transparent; border-right: 0.75mm solid transparent; border-bottom: 1.4mm solid #7B3F00; }
+                    .uma-nfh { top: 6.2mm; height: 3.4mm; padding: 0.35mm 0.9mm 0; font-size: 3.9pt; line-height: 1.15; }
+                    .uma-cell-l { position: absolute; left: 0; top: 0; bottom: 0; width: 18.4mm; padding-left: 0.9mm; white-space: nowrap; overflow: hidden; }
+                    .uma-cell-r { position: absolute; left: 18.7mm; right: 0; top: 0; bottom: 0; text-align: center; white-space: nowrap; overflow: hidden; }
+                    .uma-thead { top: 9.6mm; height: 3.8mm; }
+                    .uma-thead .uma-cell-l { font-size: 5.6pt; font-weight: bold; line-height: 3.8mm; }
+                    .uma-thead .uma-cell-r { font-size: 3.9pt; font-weight: bold; line-height: 1.1; padding-top: 0.45mm; }
+                    .uma-nrow { height: 3.6mm; font-size: 5.1pt; }
+                    .uma-nrow .uma-cell-l, .uma-nrow .uma-cell-r { line-height: 3.6mm; }
+                    /* Name and value share one cell, so a longer row prints smaller
+                       ("Energy / Calories - 545 kcal") and the value is never cut. */
+                    .uma-nrow .uma-cell-l.uma-fs2 { font-size: 4.6pt; }
+                    .uma-nrow .uma-cell-l.uma-fs3 { font-size: 4.2pt; }
+                    .uma-nrow .uma-cell-l.uma-fs4 { font-size: 3.9pt; }
+                    /* The % column divider: one line from the table head to the last nutrient row. */
+                    .uma-vline { position: absolute; left: 18.4mm; top: 9.6mm; height: 39.8mm; border-left: 0.3mm solid #000; }
+                    .uma-min { top: 49.4mm; height: 3.9mm; padding: 0.3mm 0.9mm 0; font-size: 4.2pt; line-height: 1.15; white-space: nowrap; }
+                    .uma-note { top: 53.3mm; bottom: 0; border-bottom: 0; padding: 0.4mm 0.9mm 0; font-size: 3.65pt; line-height: 1.17; text-align: justify; }
+
+                    /* Right column */
+                    .uma-ing { left: 26.2mm; top: 0; width: 61.8mm; height: 12.4mm; }
+                    .uma-ing-text { left: 0; top: 0; bottom: 0; width: 49.2mm; padding: 0.7mm 1.2mm 0; font-size: 4.6pt; line-height: 1.15; }
+                    .uma-ing-text.uma-small { font-size: 4.0pt; }
+                    .uma-ing-text.uma-tiny { font-size: 3.4pt; }
+                    .uma-ing-title { font-size: 6.4pt; font-weight: bold; margin-bottom: 0.3mm; }
+                    .uma-logo { right: 0; top: 0; bottom: 0; width: 12.6mm; border-left: 0.3mm solid #000; text-align: center; padding-top: 0.6mm; }
+                    .uma-logo img { width: 11mm; height: auto; }
+                    .uma-co { left: 26.2mm; top: 13.0mm; width: 61.8mm; height: 16.6mm; padding: 0.9mm 1.6mm 0; font-size: 4.5pt; line-height: 1.22; }
+                    .uma-co-head { font-size: 5.3pt; margin-bottom: 0.25mm; white-space: nowrap; }
+                    .uma-co-fssai { position: absolute; left: 8mm; bottom: 0.7mm; height: 2.5mm; }
+                    .uma-mfg { left: 26.2mm; top: 30.2mm; width: 61.8mm; height: 7.4mm; padding: 0.6mm 1.6mm 0; }
+                    .uma-mfg-by { font-size: 5.8pt; font-weight: bold; white-space: nowrap; overflow: hidden; }
+                    .uma-mfg-by span { font-size: 4.3pt; font-weight: normal; }
+                    .uma-lic { margin-top: 0.5mm; font-size: 6.6pt; font-weight: bold; white-space: nowrap; }
+                    .uma-lic img { height: 3mm; width: auto; vertical-align: middle; margin-right: 1.2mm; }
+                    .uma-lic span { vertical-align: middle; }
+                    .uma-bot { left: 26.2mm; top: 38.2mm; width: 61.8mm; height: 24.4mm; }
+                    .uma-facts { left: 1.6mm; top: 0.4mm; width: 36.5mm; font-size: 6.8pt; font-weight: bold; line-height: 3.95mm; white-space: nowrap; }
+                    .uma-facts .uma-incl { font-size: 4.1pt; font-weight: normal; }
+                    .uma-bc { right: 1.2mm; top: 5.2mm; width: 22.5mm; text-align: center; }
+                    .uma-bc img { width: 22.5mm; height: 9.5mm; }
+                    .uma-bc div { font-size: 4.8pt; letter-spacing: 0.25mm; margin-top: 0.3mm; }
+                </style>
+
+                <t t-foreach="stickers" t-as="s">
+                    <div t-attf-class="uma-stk#{' uma-stk--last' if s_last else ''}">
+                        <div class="uma-in">
+
+                            <!-- Left: name, nutrition table, vitamins, note -->
+                            <div class="uma-box uma-left">
+                                <t t-set="name_len" t-value="len(s['name'])"/>
+                                <div t-attf-class="uma-row uma-name#{' uma-name3' if name_len &gt; 38 else (' uma-name2' if name_len &gt; 30 else '')}">
+                                    <t t-esc="s['name']"/>
+                                    <div t-if="s['veg'] != 'none'" t-attf-class="uma-mark#{' uma-mark--nonveg' if s['veg'] == 'nonveg' else ''}"><span/></div>
+                                </div>
+                                <div class="uma-row uma-nfh">
+                                    <div class="uma-b">Nutrition Facts</div>
+                                    <div>Nutritional Value Per 100 GM.</div>
+                                </div>
+                                <div class="uma-row uma-thead">
+                                    <div class="uma-cell-l">Nutrition Info*</div>
+                                    <div class="uma-cell-r">%<br/>Value*</div>
+                                </div>
+                                <t t-foreach="s['nutrition']" t-as="row">
+                                    <div class="uma-row uma-nrow" t-attf-style="top: #{'%.2f' % (13.4 + row_index * 3.6)}mm;">
+                                        <t t-set="row_len" t-value="len(row[0])"/>
+                                        <div t-attf-class="uma-cell-l#{' uma-fs4' if row_len &gt; 27 else (' uma-fs3' if row_len &gt; 24 else (' uma-fs2' if row_len &gt; 21 else ''))}" t-esc="row[0]"/>
+                                        <div class="uma-cell-r" t-esc="row[1]"/>
+                                    </div>
+                                </t>
+                                <div class="uma-vline"/>
+                                <div class="uma-row uma-min">
+                                    <div>
+                                        <t t-esc="s['minerals'][0][0]"/> - <t t-esc="s['minerals'][0][1]"/> %
+                                        &#160;&#160;<t t-esc="s['minerals'][1][0]"/> - <t t-esc="s['minerals'][1][1]"/> %
+                                    </div>
+                                    <div>
+                                        <t t-esc="s['minerals'][2][0]"/> - <t t-esc="s['minerals'][2][1]"/> %
+                                        &#160;&#160;<t t-esc="s['minerals'][3][0]"/> - <t t-esc="s['minerals'][3][1]"/> %
+                                    </div>
+                                </div>
+                                <div class="uma-row uma-note">*The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>
+                            </div>
+
+                            <!-- Right: ingredients and logo -->
+                            <div class="uma-box uma-ing">
+                                <t t-set="ing_len" t-value="len(s['ingredients'])"/>
+                                <div t-attf-class="uma-abs uma-ing-text#{' uma-tiny' if ing_len &gt; 390 else (' uma-small' if ing_len &gt; 230 else '')}">
+                                    <div class="uma-ing-title">Ingredients :</div>
+                                    <t t-esc="s['ingredients']"/>
+                                </div>
+                                <div class="uma-abs uma-logo"><img t-att-src="logo_src" alt="UmaPrasad"/></div>
+                            </div>
+
+                            <!-- Company -->
+                            <div class="uma-box uma-co">
+                                <div class="uma-co-head">A QUALITY PRODUCT OF - <span class="uma-b" t-esc="company.uma_sticker_brand"/></div>
+                                <div t-if="company.uma_sticker_address" t-esc="company.uma_sticker_address"/>
+                                <div t-if="company.uma_sticker_phone">For any questions, comments or complaints <span class="uma-b">Call on :</span> <t t-esc="company.uma_sticker_phone"/></div>
+                                <div t-if="company.uma_sticker_email"><span class="uma-b">Email :</span> <t t-esc="company.uma_sticker_email"/></div>
+                                <img class="uma-co-fssai" t-att-src="fssai_src" alt="fssai"/>
+                            </div>
+
+                            <!-- Manufacturer and FSSAI licence -->
+                            <div class="uma-box uma-mfg">
+                                <div class="uma-mfg-by">Mfg. By: <span t-if="company.uma_sticker_mfg_by" t-esc="company.uma_sticker_mfg_by"/></div>
+                                <div class="uma-lic"><img t-att-src="fssai_src" alt="fssai"/><span>Lic. No. <t t-esc="company.uma_sticker_fssai"/></span></div>
+                            </div>
+
+                            <!-- Pack facts and barcode -->
+                            <div class="uma-box uma-bot">
+                                <div class="uma-abs uma-facts">
+                                    <div>Net wt. : <t t-esc="s['net']"/></div>
+                                    <div>MRP : <t t-if="s['mrp']">Rs. <t t-esc="s['mrp']"/> <span class="uma-incl">(Incl. of all taxes)</span></t></div>
+                                    <div>USP : Rs. <t t-esc="s['usp']"/></div>
+                                    <div>Mfg.Date : <t t-esc="s['mfg']"/></div>
+                                    <div>Exp.Date : <t t-esc="s['exp']"/></div>
+                                    <div>Batch No. : <t t-esc="s['batch']"/></div>
+                                </div>
+                                <div t-if="s['barcode']" class="uma-abs uma-bc">
+                                    <img t-if="s['barcode_src']" t-att-src="s['barcode_src']" alt=""/>
+                                    <div t-esc="s['barcode']"/>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+</odoo>

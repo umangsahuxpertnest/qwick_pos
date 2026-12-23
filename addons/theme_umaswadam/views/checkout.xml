@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Checkout address page. Odoo shows "Be aware! You are editing your delivery and billing addresses at the
+        same time!" whenever the delivery address is also the billing address, which is always true for a new
+        customer's first address. The warning matters only once the customer has a confirmed order (that address
+        may be on an invoice), so it is shown only then.
+    -->
+    <template id="uma_address_same_warning" inherit_id="website_sale.address" name="UmaSwadam address: warning only with orders">
+        <xpath expr="//div[@role='alert'][h4[contains(., 'Be aware')]]" position="attributes">
+            <attribute name="t-if">use_delivery_as_billing and not only_services and partner_sudo and request.env['sale.order'].sudo().search_count([('partner_id', '=', partner_sudo.id), ('state', 'in', ['sale', 'done'])])</attribute>
+        </xpath>
+    </template>
+
+</odoo>

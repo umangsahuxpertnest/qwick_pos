@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Printed purchase order: core calls the rounding line "Rounding". -->
+    <template id="document_tax_totals_round_off" inherit_id="purchase.document_tax_totals">
+        <xpath expr="//tr[contains(@t-if, 'cash_rounding_base_amount_currency')]/td[1]" position="replace">
+            <td>Round Off</td>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Nearest rupee: 0.50 and above up, 0.49 and below down. "Add a rounding
+         line" keeps untaxed and GST as they are. The accounts are set per
+         company by the post_init_hook (they are company dependent). -->
+    <record id="cash_rounding_round_off" model="account.cash.rounding">
+        <field name="name">Round Off</field>
+        <field name="rounding">1.0</field>
+        <field name="rounding_method">HALF-UP</field>
+        <field name="strategy">add_invoice_line</field>
+    </record>
+</odoo>

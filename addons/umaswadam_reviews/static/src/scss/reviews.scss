@@ -1,0 +1,477 @@
+// Customer reviews page. Scoped to the UmaPrasad theme's wrapper (#wrapwrap.o_uma_swadam), with the
+// theme's colours: maroon #A90016 for actions, cream #FFF8F0 for bands, golden yellow #F5B301 for stars.
+
+$rv-primary: #A90016;
+$rv-primary-hover: #7E0011;
+$rv-gold: #F5B301;
+$rv-cream: #FFF8F0;
+$rv-border: #EADFD3;
+$rv-text: #2B1A12;
+$rv-muted: #6B5B53;
+$rv-radius: 14px;
+$rv-shadow: 0 6px 18px rgba(72, 28, 14, .10);
+$rv-shadow-hover: 0 14px 30px rgba(72, 28, 14, .18);
+
+// The product page reuses the review cards (embedded in its tabs), so the card rules apply there too.
+#wrapwrap.o_uma_swadam .uma-reviews,
+#wrapwrap.o_uma_swadam .uma-reviews-embed {
+    background-color: #ffffff;
+    color: #3D2B24;
+
+    .uma-review-card__photo {
+        display: block;
+        width: 100%;
+        max-height: 220px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: .75rem;
+    }
+
+    .uma-reviews__body {
+        padding-top: 2.5rem;
+        padding-bottom: 1rem;
+    }
+    .uma-reviews__intro {
+        color: #FFF3DD;
+        margin: .5rem 0 0;
+        font-size: 1.1rem;
+    }
+    .uma-reviews__notice {
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        background-color: #E9F7EF;
+        border: 1px solid #B9E4CB;
+        border-left: 5px solid #1F8A4C;
+        border-radius: $rv-radius;
+        color: #145A32;
+        font-weight: 600;
+    }
+
+    // Summary: the average, its stars and the count, or the "no ratings yet" line.
+    .uma-reviews__summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.5rem 1.75rem;
+        margin-bottom: 1.75rem;
+        background-color: $rv-cream;
+        border: 1px solid $rv-border;
+        border-radius: $rv-radius;
+    }
+    .uma-reviews__score {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .75rem;
+    }
+    .uma-reviews__average {
+        font-size: 2.6rem;
+        font-weight: 800;
+        line-height: 1;
+        color: $rv-text;
+    }
+    .uma-reviews__count,
+    .uma-reviews__empty-score {
+        color: $rv-muted;
+        margin: 0;
+    }
+    .uma-stars {
+        color: $rv-gold;
+        font-size: 1.1rem;
+        letter-spacing: .08em;
+        i {
+            margin-right: 2px;
+        }
+    }
+
+    // Category tabs.
+    .uma-reviews__tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem 1.5rem;
+        border-bottom: 2px solid $rv-border;
+        margin-bottom: 2rem;
+    }
+    .uma-reviews__tab {
+        padding: .75rem .15rem;
+        margin-bottom: -2px;
+        border-bottom: 3px solid transparent;
+        color: $rv-text !important;
+        font-weight: 600;
+        text-decoration: none !important;
+
+        &:hover {
+            color: $rv-primary !important;
+        }
+    }
+    .uma-reviews__tab--active {
+        color: $rv-primary !important;
+        border-bottom-color: $rv-gold;
+    }
+    .uma-reviews__tab-count {
+        display: inline-block;
+        min-width: 1.6em;
+        padding: .05rem .45rem;
+        margin-left: .25rem;
+        border-radius: 999px;
+        background-color: $rv-cream;
+        color: $rv-primary;
+        font-size: .85rem;
+        text-align: center;
+    }
+
+    // Video carousel.
+    .uma-videos {
+        margin-bottom: 2.5rem;
+    }
+    .uma-videos__head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    .uma-videos__nav {
+        display: flex;
+        gap: .5rem;
+        margin-bottom: 1.5rem;
+    }
+    .uma-reviews__arrow {
+        width: 42px;
+        height: 42px;
+        border: 1px solid $rv-border;
+        border-radius: 50%;
+        background-color: #ffffff;
+        color: $rv-primary;
+        box-shadow: $rv-shadow;
+        transition: background-color .2s ease, color .2s ease;
+
+        &:hover {
+            background-color: $rv-gold;
+            color: $rv-text;
+        }
+    }
+    .uma-videos__track {
+        display: flex;
+        gap: 1.25rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding: .25rem .25rem 1rem;
+        scrollbar-width: thin;
+    }
+    .uma-video-card {
+        flex: 0 0 320px;
+        max-width: 80vw;
+        scroll-snap-align: start;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        background-color: #ffffff;
+        border: 1px solid $rv-border;
+        border-radius: $rv-radius;
+        box-shadow: $rv-shadow;
+        transition: transform .25s ease, box-shadow .25s ease;
+
+        &:hover {
+            transform: translateY(-3px);
+            box-shadow: $rv-shadow-hover;
+        }
+    }
+    .uma-reviews__grid .uma-video-card {
+        flex: none;
+        width: 100%;
+    }
+    .uma-video-card__media {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        background-color: #1d1210;
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+    }
+    .uma-video-card__play {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .4s ease, opacity .2s ease;
+        }
+        &:hover img {
+            transform: scale(1.03);
+            opacity: .9;
+        }
+    }
+    .uma-video-card__icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 62px;
+        height: 62px;
+        padding-left: 4px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background-color: rgba(169, 0, 22, .92);
+        color: #ffffff;
+        font-size: 1.4rem;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, .3);
+    }
+    .uma-video-card__body {
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+        padding: 1rem 1.1rem 1.15rem;
+    }
+    .uma-video-card__name {
+        font-size: 1.05rem;
+        margin: .15rem 0 0;
+    }
+    .uma-video-card__product {
+        color: $rv-primary;
+        font-size: .9rem;
+        font-weight: 600;
+        margin: 0;
+    }
+    .uma-video-card__text {
+        color: $rv-muted;
+        font-size: .95rem;
+        margin: .25rem 0 0;
+    }
+
+    // Grid of cards (written reviews, and videos on the Video Reviews tab).
+    .uma-reviews__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.25rem;
+    }
+    .uma-review-card {
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+        height: 100%;
+        padding: 1.4rem 1.5rem;
+        background-color: #ffffff;
+        border: 1px solid $rv-border;
+        border-radius: $rv-radius;
+        box-shadow: $rv-shadow;
+        transition: transform .25s ease, box-shadow .25s ease;
+
+        &:hover {
+            transform: translateY(-3px);
+            box-shadow: $rv-shadow-hover;
+        }
+    }
+    .uma-review-card__text {
+        flex: 1 1 auto;
+        color: $rv-text;
+        font-size: 1rem;
+        line-height: 1.6;
+        margin: 0;
+        white-space: pre-line;
+    }
+    .uma-review-card__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .25rem .5rem;
+        padding-top: .75rem;
+        border-top: 1px solid $rv-border;
+        color: $rv-muted;
+        font-size: .9rem;
+
+        strong {
+            color: $rv-text;
+        }
+    }
+    .uma-review-card__product {
+        color: $rv-primary;
+        font-weight: 600;
+    }
+    .uma-reviews__none {
+        padding: 2rem;
+        text-align: center;
+        background-color: $rv-cream;
+        border-radius: $rv-radius;
+        color: $rv-muted;
+        margin: 0;
+    }
+
+    // Write a review: the guide and the form.
+    .uma-write {
+        padding: 3.5rem 0 4rem;
+        background-color: $rv-cream;
+    }
+    .uma-write__guide {
+        padding: 1.5rem 1.6rem;
+        margin-top: 1.25rem;
+        background-color: #ffffff;
+        border: 1px solid $rv-border;
+        border-left: 5px solid $rv-gold;
+        border-radius: $rv-radius;
+        box-shadow: $rv-shadow;
+
+        h3 {
+            font-size: 1.15rem;
+            color: $rv-primary;
+            margin-bottom: .75rem;
+        }
+        ol {
+            padding-left: 1.2rem;
+            margin: 0;
+        }
+        li {
+            margin-bottom: .5rem;
+        }
+    }
+    .uma-write__note {
+        color: $rv-muted;
+        font-size: .92rem;
+        margin: .75rem 0 0;
+    }
+    .uma-write__errors {
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.25rem;
+        background-color: #FDECEC;
+        border: 1px solid #F3B9B9;
+        border-left: 5px solid $rv-primary;
+        border-radius: $rv-radius;
+        color: #7A1010;
+    }
+    .uma-write__form {
+        padding: 1.75rem;
+        background-color: #ffffff;
+        border: 1px solid $rv-border;
+        border-radius: $rv-radius;
+        box-shadow: $rv-shadow;
+    }
+    .uma-write__field {
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+        margin-bottom: 1.1rem;
+
+        label,
+        legend {
+            font-weight: 600;
+            color: $rv-text;
+            margin: 0;
+            font-size: .98rem;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="url"],
+        select,
+        textarea {
+            width: 100%;
+            padding: .6rem .8rem;
+            border: 1px solid #CDBFB2;
+            border-radius: 10px;
+            background-color: #ffffff;
+            font-size: 1rem;
+        }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: $rv-primary;
+            box-shadow: 0 0 0 3px rgba(169, 0, 22, .15);
+        }
+        &[hidden] {
+            display: none;
+        }
+    }
+    fieldset.uma-write__field {
+        border: 0;
+        padding: 0;
+    }
+    .uma-write__hint {
+        color: $rv-muted;
+    }
+    .uma-choice {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        margin: 0 1.25rem .5rem 0;
+        font-weight: 500;
+        cursor: pointer;
+        color: $rv-text;
+
+        input {
+            width: 18px;
+            height: 18px;
+            accent-color: $rv-primary;
+        }
+    }
+    .uma-write__consent {
+        display: flex;
+        margin: .5rem 0 1.25rem;
+    }
+    .uma-rating__stars {
+        display: inline-flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: .15rem;
+
+        input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+        label {
+            font-size: 1.9rem;
+            color: #D8CFC6;
+            cursor: pointer;
+            line-height: 1;
+            transition: color .15s ease, transform .15s ease;
+        }
+        label:hover,
+        label:hover ~ label,
+        input:checked ~ label {
+            color: $rv-gold;
+        }
+        label:hover {
+            transform: scale(1.1);
+        }
+        input:focus-visible + label {
+            outline: 2px solid $rv-primary;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+    }
+    .uma-hp {
+        position: absolute;
+        left: -10000px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+    .uma-write__submit {
+        width: 100%;
+    }
+
+    @media (max-width: 575.98px) {
+        .uma-reviews__summary {
+            padding: 1.25rem;
+        }
+        .uma-write__form {
+            padding: 1.25rem;
+        }
+        .uma-videos__head {
+            align-items: center;
+        }
+    }
+}

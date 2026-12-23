@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Gallery: core shows the thumbnails under the photo and ships the left-hand ones switched off. Swap them,
+         so the thumbnails sit down the left side as on Flipkart. -->
+    <record id="website_sale.carousel_product_indicators_bottom" model="ir.ui.view">
+        <field name="active" eval="False"/>
+    </record>
+    <record id="website_sale.carousel_product_indicators_left" model="ir.ui.view">
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Buy now sits next to Add to cart. Core ships it switched off. -->
+    <record id="website_sale.product_buy_now" model="ir.ui.view">
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Odoo's demo line under the buy box ("30-day money-back guarantee", "Shipping: 2-3 Business Days") is not this
+         shop's policy. The delivery card links to the shop's own Shipping & Returns page instead. -->
+    <record id="website_sale.product_custom_text" model="ir.ui.view">
+        <field name="active" eval="False"/>
+    </record>
+
+    <!-- The product page: gallery | product details | delivery card on large screens, then the tabs and
+         "You may also like". On phones the same blocks stack in that order. The form (variants, quantity, Add to
+         cart) is core's and is left as it is, so its scripts keep working. -->
+    <template id="uma_product_page" inherit_id="website_sale.product" priority="30" name="UmaPrasad product page">
+
+        <!-- Gallery column: wider, with the wishlist heart and full screen button over the photo. -->
+        <xpath expr="//div[contains(@t-attf-class, 'o_wsale_product_images')]" position="attributes">
+            <attribute name="t-attf-class">col-lg-5 col-xl-5 mt-lg-4 o_wsale_product_images position-relative uma-gallery</attribute>
+        </xpath>
+        <xpath expr="//div[contains(@t-attf-class, 'o_wsale_product_images')]" position="inside">
+            <div class="uma-gallery__tools">
+                <t t-nocache="The wishlist depends on the user, so it is not cached.">
+                    <t t-set="uma_in_wish" t-value="product_variant and product_variant._is_in_wishlist()"/>
+                    <button t-if="product_variant and product.type != 'combo'"
+                            type="button" role="button" class="uma-gallery__wish o_add_wishlist"
+                            t-att-disabled="uma_in_wish"
+                            t-att-data-product-template-id="product.id"
+                            t-att-data-product-product-id="product_variant.id"
+                            data-action="o_wishlist" title="Add to wishlist" aria-label="Add to wishlist">
+                        <i class="fa fa-heart" aria-hidden="true"/>
+                    </button>
+                </t>
+                <button type="button" class="uma-gallery__full" data-uma-fullscreen=""
+                        title="View full screen" aria-label="View photos full screen">
+                    <i class="fa fa-expand" aria-hidden="true"/>
+                </button>
+            </div>
+        </xpath>
+
+        <!-- Details column: narrower than the gallery; the delivery card sits beside it. -->
+        <xpath expr="//div[@id='product_details']" position="attributes">
+            <attribute name="t-attf-class">col-lg-7 col-xl-4 mt-md-4 uma-buybox</attribute>
+        </xpath>
+
+        <!-- Badges above the name: special offer and bestseller. -->
+        <xpath expr="//h1[@itemprop='name']" position="before">
+            <t t-set="uma_badges" t-value="product._uma_badges(combination_info['has_discounted_price'])"/>
+            <div t-if="uma_badges" class="uma-badges">
+                <span t-foreach="uma_badges" t-as="badge" class="uma-badge" t-out="badge"/>
+            </div>
+        </xpath>
+
+        <!-- Under the name: average stars, the number of approved reviews, and a link to the video reviews. -->
+        <xpath expr="//h1[@itemprop='name']" position="after">
+            <t t-set="uma_summary" t-value="product._uma_review_summary()"/>
+            <div class="uma-rating">
+                <t t-if="uma_summary['count']">
+                    <span class="uma-stars" t-attf-aria-label="#{uma_summary['average_label']} out of 5 stars">
+                        <t t-foreach="[1, 2, 3, 4, 5]" t-as="star">
+                            <i t-attf-class="fa #{'fa-star' if star &lt;= uma_summary['stars'] else 'fa-star-o'}" aria-hidden="true"/>
+                        </t>
+                    </span>
+                    <span class="uma-rating__score" t-esc="uma_summary['average_label']"/>
+                    <a href="#uma-pane-reviews" class="uma-rating__link" data-uma-open-tab="uma-pane-reviews">
+                        <t t-esc="uma_summary['count']"/> <t t-esc="'review' if uma_summary['count'] == 1 else 'reviews'"/>
+                    </a>
+                    <a t-if="uma_summary['videos']" href="#uma-pane-videos" class="uma-rating__link" data-uma-open-tab="uma-pane-videos">
+                        Video reviews
+                    </a>
+                </t>
+                <a t-else="" href="/reviews#write-review" class="uma-rating__link">No reviews yet. Be the first to review</a>
+            </div>
+        </xpath>
+
+        <!-- Delivery card on the right, after the details column. -->
+        <xpath expr="//div[@id='product_details']" position="after">
+            <div class="col-12 col-xl-3 uma-delivery-col">
+                <t t-call="umaswadam_product_page.uma_delivery_card"/>
+            </div>
+        </xpath>
+
+        <!-- The tabs replace the description block (the theme's own tabs are replaced here too, see the priority). -->
+        <xpath expr="//div[@id='product_full_description']" position="replace">
+            <t t-call="umaswadam_product_page.uma_product_tabs"/>
+            <t t-call="umaswadam_product_page.uma_related_products"/>
+        </xpath>
+
+        <!-- Mobile: a bar with the price and Add to cart, shown once the form's own button scrolls out of view. -->
+        <xpath expr="//div[@id='oe_structure_website_sale_product_2']" position="after">
+            <t t-call="umaswadam_product_page.uma_sticky_cta"/>
+        </xpath>
+    </template>
+
+    <!-- Delivery card: pincode check, the charge for each zone with its expected date, and the shop's promises. -->
+    <template id="uma_delivery_card" name="Delivery card">
+        <aside class="uma-delivery-card" aria-labelledby="uma-delivery-title">
+            <h2 id="uma-delivery-title" class="uma-delivery-card__title">Delivery</h2>
+
+            <form class="uma-pincode" data-uma-pincode="" novalidate="novalidate" t-att-data-uma-product-id="product.id">
+                <label class="uma-pincode__label" for="uma-pincode-input">Check delivery to your pincode</label>
+                <div class="uma-pincode__row">
+                    <input id="uma-pincode-input" type="text" name="pincode" class="form-control uma-pincode__input"
+                           inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6-digit pincode"
+                           aria-describedby="uma-pincode-message"/>
+                    <button type="submit" class="btn btn-cta uma-pincode__btn">Check delivery</button>
+                </div>
+                <p id="uma-pincode-message" class="uma-pincode__message" role="status" aria-live="polite"></p>
+            </form>
+
+            <t t-set="uma_options" t-value="product._uma_delivery_options()"/>
+            <div t-if="uma_options" class="uma-delivery-card__charges">
+                <h3 class="uma-delivery-card__subtitle">Shipping charges</h3>
+                <table class="table table-sm uma-zone-table mb-2">
+                    <thead>
+                        <tr>
+                            <th scope="col">Delivery to</th>
+                            <th scope="col" class="text-end">Charge</th>
+                            <th scope="col" class="text-end">Expected</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="uma_options" t-as="option" t-att-data-zone="option['zone']">
+                            <th scope="row" class="fw-normal" t-out="option['label']"/>
+                            <td class="text-end">
+                                <span t-out="option['price']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                            </td>
+                            <td class="text-end">
+                                <span t-if="option['date_label']" t-out="option['date_label']"/>
+                                <span t-else="" class="text-muted">&#8212;</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="small text-muted mb-0">Charge for one unit, per 1 kg step. Expected dates count working days from today, not Sundays.</p>
+            </div>
+
+            <ul class="uma-delivery-card__perks list-unstyled mb-0">
+                <li><i class="fa fa-truck" aria-hidden="true"/> Dispatched once your order is confirmed</li>
+                <li><i class="fa fa-lock" aria-hidden="true"/> Secure payment at checkout</li>
+            </ul>
+        </aside>
+    </template>
+
+    <!-- Tabs: product details, ingredients, nutritional facts, customer reviews, video reviews, FAQ.
+         A tab with no content for this product is left out; the two review tabs always show. -->
+    <template id="uma_product_tabs" name="Product tabs">
+        <t t-set="uma_summary" t-value="product._uma_review_summary()"/>
+        <div id="product_full_description" class="uma-product-tabs container my-4 my-lg-5">
+            <ul class="nav nav-tabs uma-tabs flex-nowrap" role="tablist" aria-label="Product information">
+                <li class="nav-item" role="presentation">
+                    <button type="button" id="uma-tab-details" class="nav-link active" role="tab"
+                            data-bs-toggle="tab" data-bs-target="#uma-pane-details"
+                            aria-controls="uma-pane-details" aria-selected="true">Product details</button>
+                </li>
+                <li t-if="product.uma_ingredients" class="nav-item" role="presentation">
+                    <button type="button" id="uma-tab-ingredients" class="nav-link" role="tab"
+                            data-bs-toggle="tab" data-bs-target="#uma-pane-ingredients"
+                            aria-controls="uma-pane-ingredients" aria-selected="false">Ingredients</button>
+                </li>
+                <li t-if="product.uma_nutrition" class="nav-item" role="presentation">
+                    <button type="button" id="uma-tab-nutrition" class="nav-link" role="tab"
+                            data-bs-toggle="tab" data-bs-target="#uma-pane-nutrition"
+                            aria-controls="uma-pane-nutrition" aria-selected="false">Nutritional facts</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" id="uma-tab-reviews" class="nav-link" role="tab"
+                            data-bs-toggle="tab" data-bs-target="#uma-pane-reviews"
+                            aria-controls="uma-pane-reviews" aria-selected="false">
+                        Customer reviews <span class="uma-tabs__count" t-esc="len(uma_summary['written'])"/>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" id="uma-tab-videos" class="nav-link" role="tab"
+                            data-bs-toggle="tab" data-bs-target="#uma-pane-videos"
+                            aria-controls="uma-pane-videos" aria-selected="false">
+                        Video reviews <span class="uma-tabs__count" t-esc="len(uma_summary['videos'])"/>
+                    </button>
+                </li>
+                <li t-if="product.uma_faq" class="nav-item" role="presentation">
+                    <button type="button" id="uma-tab-faq" class="nav-link" role="tab"
+                            data-bs-toggle="tab" data-bs-target="#uma-pane-faq"
+                            aria-controls="uma-pane-faq" aria-selected="false">FAQ</button>
+                </li>
+            </ul>
+
+            <div class="tab-content uma-tabs__content">
+                <div class="tab-pane fade show active" id="uma-pane-details" role="tabpanel"
+                     aria-labelledby="uma-tab-details" tabindex="0">
+                    <div itemprop="description" t-field="product.website_description" class="oe_structure oe_empty"/>
+                    <table t-if="product.uma_shelf_life or product.uma_storage_instructions" class="table table-sm uma-details-table mt-3">
+                        <tbody>
+                            <tr t-if="product.uma_shelf_life">
+                                <th scope="row">Shelf life</th>
+                                <td><span t-field="product.uma_shelf_life"/></td>
+                            </tr>
+                            <tr t-if="product.uma_storage_instructions">
+                                <th scope="row">Storage</th>
+                                <td><div class="uma-pre" t-field="product.uma_storage_instructions"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div t-if="product.uma_ingredients" class="tab-pane fade" id="uma-pane-ingredients" role="tabpanel"
+                     aria-labelledby="uma-tab-ingredients" tabindex="0">
+                    <div class="uma-pre" t-field="product.uma_ingredients"/>
+                </div>
+
+                <div t-if="product.uma_nutrition" class="tab-pane fade" id="uma-pane-nutrition" role="tabpanel"
+                     aria-labelledby="uma-tab-nutrition" tabindex="0">
+                    <div class="uma-richtext" t-field="product.uma_nutrition"/>
+                </div>
+
+                <div class="tab-pane fade" id="uma-pane-reviews" role="tabpanel"
+                     aria-labelledby="uma-tab-reviews" tabindex="0">
+                    <div class="uma-reviews-embed">
+                        <div t-if="uma_summary['written']" class="uma-reviews__grid">
+                            <t t-foreach="uma_summary['written']" t-as="review">
+                                <t t-call="umaswadam_reviews.written_card"/>
+                            </t>
+                        </div>
+                        <p t-else="" class="uma-empty">No written reviews for this product yet.</p>
+                        <div class="uma-tabs__actions">
+                            <a href="/reviews#write-review" class="btn btn-cta">Write a review</a>
+                            <a href="/reviews" class="btn btn-outline-primary">All customer reviews</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="uma-pane-videos" role="tabpanel"
+                     aria-labelledby="uma-tab-videos" tabindex="0">
+                    <div class="uma-reviews-embed">
+                        <div t-if="uma_summary['videos']" class="uma-reviews__grid">
+                            <t t-foreach="uma_summary['videos']" t-as="review">
+                                <t t-call="umaswadam_reviews.video_card"/>
+                            </t>
+                        </div>
+                        <p t-else="" class="uma-empty">No video reviews for this product yet.</p>
+                        <div class="uma-tabs__actions">
+                            <a href="/reviews?type=video" class="btn btn-outline-primary">All video reviews</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div t-if="product.uma_faq" class="tab-pane fade" id="uma-pane-faq" role="tabpanel"
+                     aria-labelledby="uma-tab-faq" tabindex="0">
+                    <div class="uma-richtext" t-field="product.uma_faq"/>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- You may also like: products from the same category, with the shop's card, a rating, Add to cart and wishlist.
+         The rail scrolls with its arrows; the cards use the theme's quantity and Add to cart script. -->
+    <template id="uma_related_products" name="You may also like">
+        <t t-set="uma_related" t-value="product._uma_related_products()"/>
+        <section t-if="uma_related" id="uma_related_products" class="uma-related container my-5"
+                 aria-labelledby="uma-related-title">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+                <h2 id="uma-related-title" class="uma-section-title mb-0">You may also like</h2>
+                <div class="uma-rail__nav">
+                    <button type="button" class="uma-rail__arrow" data-uma-rail-step="-1" aria-label="Show previous products">
+                        <i class="fa fa-chevron-left" aria-hidden="true"/>
+                    </button>
+                    <button type="button" class="uma-rail__arrow" data-uma-rail-step="1" aria-label="Show next products">
+                        <i class="fa fa-chevron-right" aria-hidden="true"/>
+                    </button>
+                </div>
+            </div>
+            <div class="uma-rail" data-uma-rail="">
+                <t t-foreach="uma_related" t-as="rel">
+                    <article class="uma-card uma-rail__item">
+                        <t t-set="rel_info" t-value="rel._get_combination_info(only_template=True)"/>
+                        <t t-set="rel_summary" t-value="rel._uma_review_summary()"/>
+                        <t t-set="rel_variant" t-value="rel._get_first_possible_variant_id()"/>
+                        <div class="uma-card__media">
+                            <a t-att-href="rel.website_url" class="uma-card__img-link" tabindex="-1" aria-hidden="true">
+                                <img class="uma-card__img" loading="lazy" t-att-alt="rel.name" t-att-src="website.image_url(rel, 'image_512')"/>
+                            </a>
+                            <t t-nocache="The wishlist depends on the user, so it is not cached.">
+                                <t t-set="rel_in_wish" t-value="rel_variant and rel.env['product.product'].browse(rel_variant)._is_in_wishlist()"/>
+                                <button t-if="rel_variant and rel.type != 'combo'" type="button"
+                                        class="uma-card__wish o_add_wishlist" role="button"
+                                        t-att-disabled="rel_in_wish"
+                                        t-att-data-product-template-id="rel.id"
+                                        t-att-data-product-product-id="rel_variant"
+                                        data-action="o_wishlist" title="Add to wishlist" aria-label="Add to wishlist">
+                                    <i class="fa fa-heart" aria-hidden="true"/>
+                                </button>
+                            </t>
+                        </div>
+                        <div class="uma-card__body">
+                            <h3 class="uma-card__name"><a t-att-href="rel.website_url" t-out="rel.name"/></h3>
+                            <div t-if="rel_summary['count']" class="uma-card__rating">
+                                <i class="fa fa-star" aria-hidden="true"/>
+                                <span t-esc="rel_summary['average_label']"/>
+                                <span class="text-muted">(<t t-esc="rel_summary['count']"/>)</span>
+                            </div>
+                            <div class="uma-card__price">
+                                <span class="uma-card__price-now" t-out="rel_info['price']"
+                                      t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                                <del t-if="rel_info['has_discounted_price']" class="uma-card__price-was"
+                                     t-out="rel_info['list_price']"
+                                     t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                            </div>
+                            <div t-if="rel_variant and rel.product_variant_count == 1" class="uma-card__actions">
+                                <div class="uma-qty" role="group" t-attf-aria-label="Quantity for #{rel.name}">
+                                    <button type="button" class="uma-qty__btn" data-uma-step="-1" aria-label="Decrease quantity">&#8722;</button>
+                                    <input type="number" class="uma-qty__input" value="1" min="1" max="99" inputmode="numeric" aria-label="Quantity"/>
+                                    <button type="button" class="uma-qty__btn" data-uma-step="1" aria-label="Increase quantity">+</button>
+                                </div>
+                                <button type="button" class="btn btn-cta uma-add" t-att-data-uma-product-id="rel_variant">Add to cart</button>
+                            </div>
+                            <div t-else="" class="uma-card__actions">
+                                <a class="btn btn-cta uma-add" t-att-href="rel.website_url">Select pack</a>
+                            </div>
+                        </div>
+                    </article>
+                </t>
+            </div>
+        </section>
+    </template>
+
+    <!-- Mobile bar: the price and Add to cart. The script shows it only while the form's own button is off screen. -->
+    <template id="uma_sticky_cta" name="Mobile add to cart bar">
+        <div id="uma_sticky_cta" class="uma-sticky-cta d-lg-none" hidden="hidden" role="region" aria-label="Add to cart">
+            <div class="uma-sticky-cta__info">
+                <span class="uma-sticky-cta__name" t-out="product.name"/>
+                <span class="uma-sticky-cta__price" data-uma-sticky-price=""
+                      t-out="combination_info['price']"
+                      t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+            </div>
+            <button type="button" class="btn btn-cta uma-sticky-cta__btn" data-uma-sticky-add="">Add to cart</button>
+        </div>
+    </template>
+
+</odoo>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The rates of the "Delivery charge" method are shown on their own page of the carrier form. -->
+    <record id="view_delivery_carrier_form_uma_zone" model="ir.ui.view">
+        <field name="name">delivery.carrier.form.uma.zone</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='pricing']" position="after">
+                <page string="Zone charge" name="uma_zone" invisible="delivery_type != 'uma_zone'">
+                    <group name="uma_zone_rates" string="Rate per step">
+                        <field name="uma_step_kg"/>
+                        <field name="uma_rate_same_city"/>
+                        <field name="uma_rate_same_state"/>
+                        <field name="uma_rate_other_state"/>
+                    </group>
+                    <group name="uma_zone_places" string="Zones">
+                        <field name="uma_same_city_districts" placeholder="The company's city"/>
+                    </group>
+                    <div class="text-muted">
+                        The charge is the rate times the number of steps. A started step counts:
+                        1.5 kg is 2 steps at 1 kg. The customer's PIN code decides the zone: same city
+                        when India Post puts the PIN in one of the same-city districts, same state when
+                        it is in the company's state, otherwise another state. When the PIN cannot be
+                        checked, the typed city and state decide.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

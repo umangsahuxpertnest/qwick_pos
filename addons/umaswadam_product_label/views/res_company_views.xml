@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_company_form_uma_sticker" model="ir.ui.view">
+        <field name="name">res.company.form.uma.sticker</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Product Stickers" name="uma_sticker">
+                    <div class="text-muted mb-2">
+                        The fixed texts of the 90 x 65 mm product sticker. The first line prints as
+                        "A QUALITY PRODUCT OF - " followed by the brand line.
+                    </div>
+                    <group>
+                        <field name="uma_sticker_brand"/>
+                        <field name="uma_sticker_address"/>
+                        <field name="uma_sticker_phone"/>
+                        <field name="uma_sticker_email"/>
+                        <field name="uma_sticker_fssai"/>
+                        <field name="uma_sticker_mfg_by"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

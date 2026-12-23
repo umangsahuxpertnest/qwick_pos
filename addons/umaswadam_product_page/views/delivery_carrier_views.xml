@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Zone charge page of the "Delivery charge" method: the estimated time shown next to each zone's charge. -->
+    <record id="view_delivery_carrier_form_uma_eta" model="ir.ui.view">
+        <field name="name">delivery.carrier.form.uma.eta</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="umaswadam_delivery.view_delivery_carrier_form_uma_zone"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='uma_zone_rates']" position="after">
+                <group name="uma_zone_eta" string="Expected delivery (product page)">
+                    <field name="uma_eta_same_city" placeholder="For example: 2"/>
+                    <field name="uma_eta_same_state" placeholder="For example: 3"/>
+                    <field name="uma_eta_other_state" placeholder="For example: 5"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    "Print sticker" on the custom pages. Each one runs this module's server action for the open record,
+    which opens the Print Stickers window over the page.
+    These are extensions of the pages' templates: Odoo applies an extension only when its parent
+    template is loaded, so a database without one of these pages is not affected.
+-->
+<templates xml:space="preserve">
+
+    <!-- Product Master page (pos_product_master): next to "Full form". -->
+    <t t-inherit="pos_product_master.Record" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_pm_topright')]" position="inside">
+            <button class="o_pm_btn ghost sm" title="Print this product's sticker"
+                    t-on-click="() => env.services.action.doAction('umaswadam_product_label.action_server_stickers_template', {additionalContext: {active_model: 'product.template', active_id: props.resId, active_ids: [props.resId]}})">
+                <t t-call="pos_product_master.Icon"><t t-set="name" t-value="'barcode'"/></t>
+                Print sticker
+            </button>
+        </xpath>
+    </t>
+
+    <!-- Purchase Order page (purchase_master): first of the workflow buttons, once the order is saved. -->
+    <t t-inherit="purchase_master.Order" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_pmx_topright')]/t[@t-else='']/button[1]" position="before">
+            <button class="o_pmx_btn ghost sm" title="Print stickers for the ordered products"
+                    t-att-disabled="ui.saving"
+                    t-on-click="() => env.services.action.doAction('umaswadam_product_label.action_server_stickers_purchase', {additionalContext: {active_model: 'purchase.order', active_id: props.resId, active_ids: [props.resId]}})">
+                <t t-call="purchase_master.Icon"><t t-set="name" t-value="'print'"/></t>
+                Print stickers
+            </button>
+        </xpath>
+    </t>
+
+    <!-- Receipts page (receipt_master): first of the workflow buttons, once the receipt is saved. -->
+    <t t-inherit="receipt_master.Receipt" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_rmx_topright')]/t[@t-else='']/button[1]" position="before">
+            <button class="o_rmx_btn ghost sm" title="Print stickers for the received products"
+                    t-att-disabled="ui.saving"
+                    t-on-click="() => env.services.action.doAction('umaswadam_product_label.action_server_stickers_picking', {additionalContext: {active_model: 'stock.picking', active_id: props.resId, active_ids: [props.resId]}})">
+                <t t-call="receipt_master.Icon"><t t-set="name" t-value="'print'"/></t>
+                Print stickers
+            </button>
+        </xpath>
+    </t>
+
+</templates>

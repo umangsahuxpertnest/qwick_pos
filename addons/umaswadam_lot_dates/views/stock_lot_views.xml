@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lot form: both dates in the main group, for every lot. product_expiry's own
+         Dates tab shows the expiry only for products with "Use Expiration Date";
+         for the others the expiry shows here, as a date (uma_expiry_date). -->
+    <record id="view_production_lot_form_uma_dates" model="ir.ui.view">
+        <field name="name">stock.lot.form.uma.dates</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='main_group']/group[1]" position="inside">
+                <field name="uma_mfg_date"/>
+                <field name="uma_expiry_date" invisible="use_expiration_date"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_production_lot_tree_uma_dates" model="ir.ui.view">
+        <field name="name">stock.lot.list.uma.dates</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="uma_mfg_date" optional="show"/>
+                <field name="uma_expiry_date" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

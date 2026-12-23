@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Website orders: sale orders from the website that have left the cart. -->
+    <record id="action_website_orders" model="ir.actions.act_window">
+        <field name="name">Website Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('website_id', '!=', False), ('state', '!=', 'draft')]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No website orders yet</p>
+            <p>Orders that customers place on the website appear here once they have checked out.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_website_orders_root"
+              name="Website Orders"
+              web_icon="website_sale,static/description/icon.png"
+              action="action_website_orders"
+              sequence="26"
+              groups="sales_team.group_sale_salesman"/>
+
+    <!-- The eCommerce app that was here (18.0.1.1.0) is removed: the Website card is back on the home
+         screen (website_app.js), so it duplicated that. Upgrading deletes it where it was installed.
+         Missing ids are skipped, so a fresh install is unaffected. Children are deleted first. -->
+    <delete model="ir.ui.menu" id="menu_uma_ecommerce_products"/>
+    <delete model="ir.ui.menu" id="menu_uma_ecommerce_orders"/>
+    <delete model="ir.ui.menu" id="menu_uma_ecommerce_root"/>
+
+</odoo>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Totals block on orders and bills: core calls the rounding line "Rounding". -->
+    <t t-inherit="account.TaxTotalsField" t-inherit-mode="extension">
+        <xpath expr="//tr[contains(@t-if, 'cash_rounding_base_amount_currency')]//label" position="replace">
+            <label class="o_form_label o_tax_total_label">Round Off</label>
+        </xpath>
+    </t>
+</templates>

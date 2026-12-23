@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Product form: a Print Sticker button and the Sticker tab (everything the sticker prints for
+         this product). The variant form inherits both from the template form. -->
+    <record id="product_template_form_view_uma_sticker" model="ir.ui.view">
+        <field name="name">product.template.form.uma.sticker</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_uma_print_stickers" type="object" string="Print Sticker"
+                        invisible="not id or not active"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Sticker" name="uma_sticker">
+                    <group>
+                        <group string="Pack">
+                            <field name="uma_veg_mark"/>
+                            <label for="uma_net_qty"/>
+                            <div class="o_row">
+                                <field name="uma_net_qty"/>
+                                <field name="uma_net_uom" nolabel="1"/>
+                            </div>
+                            <label for="uma_shelf_life_qty"/>
+                            <div class="o_row">
+                                <field name="uma_shelf_life_qty"/>
+                                <field name="uma_shelf_life_unit" nolabel="1"/>
+                            </div>
+                            <field name="uma_mrp"/>
+                        </group>
+                        <group string="Ingredients">
+                            <field name="uma_ingredients" nolabel="1" colspan="2"
+                                   placeholder="As printed: Gram flour, edible vegetable oil, salt, spices..."/>
+                        </group>
+                    </group>
+                    <div class="text-muted mb-2">
+                        Nutrition per 100 g: type the number only (the sticker adds g, mg or kcal). Leave a box
+                        empty to print it empty.
+                    </div>
+                    <group>
+                        <group string="Per 100 g">
+                            <field name="uma_nf_energy"/>
+                            <field name="uma_nf_protein"/>
+                            <field name="uma_nf_fat"/>
+                            <field name="uma_nf_sat_fat"/>
+                            <field name="uma_nf_trans_fat"/>
+                            <field name="uma_nf_cholesterol"/>
+                            <field name="uma_nf_sodium"/>
+                            <field name="uma_nf_carbs"/>
+                            <field name="uma_nf_fibre"/>
+                            <field name="uma_nf_sugar"/>
+                        </group>
+                        <group string="% Value">
+                            <field name="uma_nf_energy_pct"/>
+                            <field name="uma_nf_protein_pct"/>
+                            <field name="uma_nf_fat_pct"/>
+                            <field name="uma_nf_sat_fat_pct"/>
+                            <field name="uma_nf_trans_fat_pct"/>
+                            <field name="uma_nf_cholesterol_pct"/>
+                            <field name="uma_nf_sodium_pct"/>
+                            <field name="uma_nf_carbs_pct"/>
+                            <field name="uma_nf_fibre_pct"/>
+                            <field name="uma_nf_sugar_pct"/>
+                            <field name="uma_nf_vit_a_pct"/>
+                            <field name="uma_nf_vit_c_pct"/>
+                            <field name="uma_nf_calcium_pct"/>
+                            <field name="uma_nf_iron_pct"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Action > Print Stickers in the lists (several records at once). The Product Master,
+         Purchase Order and Receipts pages also run these. -->
+    <record id="action_server_stickers_template" model="ir.actions.server">
+        <field name="name">Print Stickers</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_uma_print_stickers()</field>
+    </record>
+    <record id="action_server_stickers_product" model="ir.actions.server">
+        <field name="name">Print Stickers</field>
+        <field name="model_id" ref="product.model_product_product"/>
+        <field name="binding_model_id" ref="product.model_product_product"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_uma_print_stickers()</field>
+    </record>
+
+</odoo>

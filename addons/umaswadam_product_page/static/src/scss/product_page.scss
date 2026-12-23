@@ -1,0 +1,558 @@
+// UmaPrasad product page. Scoped to the theme's wrapper (#wrapwrap.o_uma_swadam), like the rest of the theme.
+// Brand: maroon #A90016 for actions, cream #FFF8F0 for the photo well, golden yellow #F5B301 for stars and badges.
+$pp-primary: #A90016;
+$pp-primary-hover: #7E0011;
+$pp-gold: #F5B301;
+$pp-gold-soft: #FFF1C7;
+$pp-cream: #FFF8F0;
+$pp-cream-deep: #F6EADB;
+$pp-border: #EADFD3;
+$pp-text: #2B1A12;
+$pp-muted: #6B5B53;
+$pp-radius: 14px;
+$pp-shadow: 0 6px 18px rgba(72, 28, 14, .10);
+
+#wrapwrap.o_uma_swadam {
+
+    // Hidden means hidden, also for the elements that carry a display utility class.
+    [hidden] {
+        display: none !important;
+    }
+
+    // Gallery -------------------------------------------------------------------------------
+    .uma-gallery {
+        .carousel-inner,
+        .o_carousel_product_outer {
+            background: $pp-cream;
+            border-radius: $pp-radius;
+        }
+        .o_carousel_product_indicators img {
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background: #fff;
+        }
+        .o_carousel_product_indicators .active img,
+        .o_carousel_product_indicators img:focus-visible {
+            border-color: $pp-primary;
+        }
+    }
+
+    .uma-gallery__tools {
+        position: absolute;
+        top: .75rem;
+        right: .75rem;
+        z-index: 4;
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+    }
+
+    .uma-gallery__wish,
+    .uma-gallery__full {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        border: 1px solid $pp-border;
+        background: #fff;
+        color: $pp-primary;
+        box-shadow: 0 2px 8px rgba(72, 28, 14, .12);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform .15s ease, box-shadow .15s ease;
+
+        &:hover {
+            transform: scale(1.06);
+            box-shadow: 0 4px 12px rgba(72, 28, 14, .18);
+        }
+        &:focus-visible {
+            outline: 3px solid $pp-gold;
+            outline-offset: 2px;
+        }
+    }
+
+    // Outline heart by default, solid once it is in the wishlist (the wishlist module disables the button then).
+    .uma-gallery__wish .fa-heart::before {
+        content: "\f08a";
+    }
+    .uma-gallery__wish[disabled] .fa-heart::before {
+        content: "\f004";
+    }
+
+    // Details column -------------------------------------------------------------------------
+    .uma-buybox {
+        h1 {
+            font-size: 2rem;
+            line-height: 1.2;
+            margin-bottom: .5rem;
+        }
+        #product_price,
+        .product_price h3 {
+            color: $pp-primary;
+        }
+        .oe_price {
+            font-weight: 700;
+        }
+    }
+
+    // Wide screens: the buy box gets a larger column (theme.scss grows the container), so the name,
+    // price, quantity and Add to cart grow with it. They stay at the sizes above on laptops.
+    @media (min-width: 1600px) {
+        .uma-buybox {
+            h1 {
+                font-size: 2.75rem;
+            }
+            #product_price,
+            .product_price h3 {
+                font-size: 2.25rem;
+            }
+            .css_quantity input {
+                font-size: 1.25rem;
+                height: 3rem;
+                width: 4rem;
+            }
+            .css_quantity .btn {
+                font-size: 1.2rem;
+                height: 3rem;
+                width: 3rem;
+            }
+            #add_to_cart {
+                font-size: 1.2rem;
+                padding: .8rem 1.75rem;
+            }
+        }
+    }
+
+    .uma-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem;
+        margin-bottom: .6rem;
+    }
+
+    .uma-badge {
+        display: inline-block;
+        background: $pp-gold;
+        color: $pp-text;
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        padding: .3rem .7rem;
+        border-radius: 999px;
+    }
+
+    .uma-rating {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .35rem .6rem;
+        margin-bottom: .75rem;
+        color: $pp-muted;
+        font-size: .95rem;
+    }
+
+    .uma-stars {
+        color: $pp-gold;
+        white-space: nowrap;
+        i {
+            margin-right: .1rem;
+        }
+    }
+
+    .uma-rating__score {
+        font-weight: 700;
+        color: $pp-text;
+    }
+
+    .uma-rating__link {
+        color: $pp-primary;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        &:hover,
+        &:focus-visible {
+            color: $pp-primary-hover;
+        }
+    }
+
+    // Delivery card --------------------------------------------------------------------------
+    .uma-delivery-card {
+        background: #fff;
+        border: 1px solid $pp-border;
+        border-radius: $pp-radius;
+        box-shadow: $pp-shadow;
+        padding: 1.25rem;
+        margin-top: 1.5rem;
+
+        .uma-delivery-card__title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: .75rem;
+        }
+        .uma-delivery-card__subtitle {
+            font-size: .95rem;
+            font-weight: 700;
+            margin: 1rem 0 .5rem;
+        }
+        .uma-delivery-card__perks {
+            border-top: 1px solid $pp-border;
+            margin-top: 1rem;
+            padding-top: .9rem;
+            font-size: .9rem;
+
+            li {
+                margin-bottom: .5rem;
+                display: flex;
+                gap: .5rem;
+                align-items: baseline;
+            }
+            i {
+                color: $pp-primary;
+                width: 1.1rem;
+                text-align: center;
+            }
+            a {
+                color: $pp-primary;
+            }
+        }
+        // The card is a third of a laptop screen, so the labels wrap and the three columns share the width.
+        .uma-zone-table {
+            width: 100%;
+            table-layout: fixed;
+            font-size: .85rem;
+            th,
+            td {
+                vertical-align: middle;
+                white-space: normal;
+                padding: .4rem .3rem;
+            }
+            th:first-child {
+                width: 44%;
+            }
+            td:nth-child(2),
+            th:nth-child(2) {
+                width: 24%;
+            }
+            thead th {
+                font-size: .8rem;
+                font-weight: 600;
+                color: $pp-muted;
+                border-bottom-color: $pp-border;
+            }
+            tr[data-zone].uma-zone--match {
+                background: $pp-gold-soft;
+                font-weight: 600;
+            }
+        }
+    }
+
+    .uma-pincode__label {
+        font-size: .9rem;
+        font-weight: 600;
+        margin-bottom: .35rem;
+    }
+
+    .uma-pincode__row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .uma-pincode__input {
+        flex: 1 1 8rem;
+        min-width: 0;
+        border-radius: 10px;
+        border-color: #CDBFB2;
+    }
+
+    .uma-pincode__btn {
+        white-space: nowrap;
+        border-radius: 10px;
+    }
+
+    .uma-pincode__message {
+        min-height: 1.25rem;
+        margin: .5rem 0 0;
+        font-size: .9rem;
+        color: $pp-muted;
+    }
+
+    .uma-pincode__message--ok {
+        color: #1E6B34;
+        font-weight: 600;
+    }
+
+    .uma-pincode__message--error {
+        color: $pp-primary;
+        font-weight: 600;
+    }
+
+    // Tabs -----------------------------------------------------------------------------------
+    .uma-tabs {
+        border-bottom: 1px solid $pp-border;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+        .nav-item {
+            flex: 0 0 auto;
+        }
+        .nav-link {
+            white-space: nowrap;
+            color: $pp-muted;
+            font-weight: 600;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            border-radius: 0;
+            padding: .75rem 1rem;
+            background: transparent;
+
+            &:hover {
+                color: $pp-text;
+            }
+            &.active {
+                color: $pp-primary;
+                border-bottom-color: $pp-primary;
+                background: transparent;
+            }
+            &:focus-visible {
+                outline: 3px solid $pp-gold;
+                outline-offset: -3px;
+            }
+        }
+    }
+
+    .uma-tabs__count {
+        display: inline-block;
+        min-width: 1.6em;
+        padding: 0 .4em;
+        margin-left: .2em;
+        border-radius: 999px;
+        background: $pp-cream-deep;
+        color: $pp-text;
+        font-size: .75em;
+        line-height: 1.6;
+        text-align: center;
+    }
+
+    .uma-tabs__content {
+        padding-top: 1.5rem;
+        color: $pp-text;
+        line-height: 1.6;
+    }
+
+    .uma-pre {
+        white-space: pre-line;
+    }
+
+    .uma-richtext {
+        h2,
+        h3,
+        h4 {
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+        table {
+            width: 100%;
+            max-width: 560px;
+        }
+        th,
+        td {
+            padding: .45rem .6rem;
+            border-bottom: 1px solid $pp-border;
+        }
+    }
+
+    .uma-details-table {
+        max-width: 620px;
+        th {
+            width: 9rem;
+            color: $pp-muted;
+            font-weight: 600;
+        }
+    }
+
+    .uma-empty {
+        color: $pp-muted;
+    }
+
+    .uma-tabs__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin-top: 1.25rem;
+    }
+
+    // You may also like: a horizontal rail with arrows -----------------------------------------
+    .uma-related {
+        .uma-rail {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding: .25rem .25rem 1rem;
+            scrollbar-width: thin;
+        }
+        .uma-rail__item {
+            flex: 0 0 230px;
+            max-width: 72vw;
+            scroll-snap-align: start;
+        }
+        .uma-rail__nav {
+            display: flex;
+            gap: .5rem;
+        }
+        .uma-rail__arrow {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            border: 1px solid $pp-border;
+            background: #fff;
+            color: $pp-primary;
+
+            &:hover {
+                background: $pp-cream;
+            }
+            &:focus-visible {
+                outline: 3px solid $pp-gold;
+                outline-offset: 2px;
+            }
+        }
+        .uma-card__rating {
+            font-size: .85rem;
+            color: $pp-text;
+            i {
+                color: $pp-gold;
+            }
+        }
+    }
+
+    // Mobile add to cart bar ---------------------------------------------------------------
+    .uma-sticky-cta {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1030;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        padding: .6rem .9rem;
+        background: #fff;
+        border-top: 1px solid $pp-border;
+        box-shadow: 0 -6px 18px rgba(72, 28, 14, .12);
+
+        .uma-sticky-cta__info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .uma-sticky-cta__name {
+            font-size: .85rem;
+            color: $pp-muted;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .uma-sticky-cta__price {
+            font-weight: 700;
+            color: $pp-primary;
+        }
+        .uma-sticky-cta__btn {
+            white-space: nowrap;
+        }
+    }
+
+    // Full screen photos ---------------------------------------------------------------------
+    .uma-lightbox {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(20, 8, 4, .94);
+        padding: 3.5rem 1rem 1rem;
+
+        img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #fff;
+        }
+        button {
+            position: absolute;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            border: 0;
+            background: rgba(255, 255, 255, .92);
+            color: $pp-text;
+            font-size: 1.1rem;
+
+            &:focus-visible {
+                outline: 3px solid $pp-gold;
+                outline-offset: 2px;
+            }
+        }
+        .uma-lightbox__close {
+            top: .75rem;
+            right: .75rem;
+        }
+        .uma-lightbox__prev {
+            left: .75rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .uma-lightbox__next {
+            right: .75rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .uma-lightbox__count {
+            position: absolute;
+            top: 1.1rem;
+            left: 1rem;
+            color: #fff;
+            font-size: .9rem;
+        }
+    }
+
+    // Zoom on the main photo is Odoo's own (hover). Its pointer cursor only fits a fine pointer.
+    @media (hover: none) {
+        .o_wsale_product_page .ecom-zoomable {
+            cursor: default;
+        }
+    }
+
+    // Phones: leave room below the page for the add to cart bar.
+    @media (max-width: 991.98px) {
+        .o_wsale_product_page {
+            padding-bottom: 4.75rem;
+        }
+        .uma-delivery-card {
+            margin-top: 1.25rem;
+        }
+        .uma-buybox h1 {
+            font-size: 1.5rem;
+        }
+    }
+
+    // Wide screens: the delivery card sits level with the photo and stays in view while the page scrolls.
+    // Between 992 and 1199px it drops under the details, full width, so the card and its table have room.
+    @media (min-width: 1200px) {
+        .uma-delivery-card {
+            position: sticky;
+            top: 6rem;
+            margin-top: 0;
+        }
+    }
+}

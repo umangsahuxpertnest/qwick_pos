@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Every database on this server is opened at /pos?db=<name>, which is the backend.
+        Where app_odoo_customize is installed that route exists. A UmaSwadam database does
+        not have that module, so /pos is a 404 there. This rewrite sends /pos to the backend
+        (/web/login) only when no route matches, so it never replaces an existing /pos route. The
+        db parameter is kept by Odoo when it redirects.
+        noupdate: an upgrade does not reset a rewrite that someone has edited.
+    -->
+    <data noupdate="1">
+        <record id="pos_backend_entry" model="website.rewrite">
+            <field name="name">/pos opens the backend</field>
+            <field name="url_from">/pos</field>
+            <field name="url_to">/web/login</field>
+            <field name="redirect_type">302</field>
+        </record>
+    </data>
+
+</odoo>

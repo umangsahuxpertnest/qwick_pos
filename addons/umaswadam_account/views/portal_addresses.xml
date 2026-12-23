@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- My Account > Delivery addresses: the list of the customer's delivery addresses. -->
+    <template id="uma_portal_addresses" name="UmaSwadam delivery addresses">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'uma_addresses'"/>
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <h3 class="mb-3">Delivery addresses</h3>
+                    <div t-if="saved" class="alert alert-success" role="status">Address saved.</div>
+                    <div t-if="removed" class="alert alert-success" role="status">Address removed.</div>
+                    <div t-if="error == 'cart'" class="alert alert-warning" role="alert">
+                        This address is in your open cart. Choose another address for the cart at checkout first.
+                    </div>
+                    <p class="text-muted">Your PIN code decides the delivery charge at checkout.</p>
+                    <div t-if="not addresses" class="alert alert-info" role="status">You have no delivery addresses yet.</div>
+                    <div class="row g-3">
+                        <t t-foreach="addresses" t-as="address">
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <strong t-out="address.name"/>
+                                        <div t-out="address.street"/>
+                                        <div t-if="address.street2" t-out="address.street2"/>
+                                        <div><t t-out="address.city"/> <t t-out="address.zip"/></div>
+                                        <div t-out="address.state_id.name"/>
+                                        <div t-out="address.country_id.name"/>
+                                        <div t-if="address.phone" class="mt-1">Phone: <t t-out="address.phone"/></div>
+                                        <div class="d-flex gap-2 mt-3">
+                                            <a class="btn btn-sm btn-outline-primary" t-attf-href="/my/addresses/#{address.id}">Edit</a>
+                                            <form method="post" t-attf-action="/my/addresses/#{address.id}/remove" class="d-inline">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <a href="/my/addresses/new" class="btn btn-cta mt-4">Add delivery address</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- The add and edit form. The country is India (the shop delivers in India); the state is an Indian state. -->
+    <template id="uma_portal_address_form" name="UmaSwadam delivery address form">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'uma_addresses'"/>
+            <t t-set="action" t-value="'/my/addresses/%d' % partner.id if partner else '/my/addresses/new'"/>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <h3 t-if="partner" class="mb-3">Edit delivery address</h3>
+                    <h3 t-else="" class="mb-3">Add delivery address</h3>
+                    <div t-if="errors" class="alert alert-danger" role="alert">
+                        <ul class="mb-0">
+                            <li t-foreach="errors" t-as="error" t-out="error"/>
+                        </ul>
+                    </div>
+                    <form method="post" t-att-action="action">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="addr_name">Full name</label>
+                                <input id="addr_name" name="name" type="text" class="form-control" required="required" t-att-value="values.get('name')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="addr_phone">Phone</label>
+                                <input id="addr_phone" name="phone" type="tel" class="form-control" required="required" t-att-value="values.get('phone')"/>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="addr_street">Address</label>
+                                <input id="addr_street" name="street" type="text" class="form-control" required="required" t-att-value="values.get('street')"/>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="addr_street2">Address line 2 (optional)</label>
+                                <input id="addr_street2" name="street2" type="text" class="form-control" t-att-value="values.get('street2')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="addr_city">City</label>
+                                <input id="addr_city" name="city" type="text" class="form-control" required="required" t-att-value="values.get('city')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="addr_zip">PIN code</label>
+                                <input id="addr_zip" name="zip" type="text" inputmode="numeric" maxlength="6" class="form-control" required="required" t-att-value="values.get('zip')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="addr_state">State</label>
+                                <select id="addr_state" name="state_id" class="form-select" required="required">
+                                    <option value="">Choose a state</option>
+                                    <t t-foreach="states" t-as="state">
+                                        <option t-att-value="state.id" t-att-selected="state.id == values.get('state_id')" t-out="state.name"/>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Country</label>
+                                <div class="form-control bg-light">India</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-cta">Save address</button>
+                            <a href="/my/addresses" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- A card for the addresses on the My Account home page. -->
+    <template id="uma_portal_home_addresses" inherit_id="portal.portal_my_home" name="UmaSwadam delivery addresses card">
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Delivery addresses</t>
+                <t t-set="text">Add or change where your orders are delivered</t>
+                <t t-set="url" t-value="'/my/addresses'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Customer reviews page (/reviews). Everything shown is an approved uma.review record:
+        nothing here is sample content. With no approved reviews the page says so.
+        Email addresses are never rendered.
+    -->
+
+    <!-- One star row. Used by the carousel, the review grid and the written cards. -->
+    <template id="review_stars" name="Review stars">
+        <div class="uma-stars" t-attf-aria-label="#{review.rating} out of 5 stars">
+            <t t-foreach="[1, 2, 3, 4, 5]" t-as="star">
+                <i t-attf-class="fa #{'fa-star' if star &lt;= review.rating else 'fa-star-o'}" aria-hidden="true"/>
+            </t>
+        </div>
+    </template>
+
+    <!-- A video review: thumbnail with a play button. The YouTube player loads only when the visitor presses play. -->
+    <template id="video_card" name="Video review card">
+        <article class="uma-video-card">
+            <div class="uma-video-card__media" t-att-data-uma-youtube="review.youtube_id">
+                <button type="button" class="uma-video-card__play" data-uma-play="1"
+                        t-att-aria-label="'Play the video review by %s' % review.customer_name">
+                    <img t-att-src="'https://i.ytimg.com/vi/%s/hqdefault.jpg' % review.youtube_id"
+                         alt="" width="480" height="360" loading="lazy"/>
+                    <span class="uma-video-card__icon" aria-hidden="true"><i class="fa fa-play"/></span>
+                </button>
+            </div>
+            <div class="uma-video-card__body">
+                <t t-call="umaswadam_reviews.review_stars"/>
+                <h3 class="uma-video-card__name" t-esc="review.customer_name"/>
+                <p t-if="review.product_id" class="uma-video-card__product" t-esc="review.product_id.name"/>
+                <p t-if="review.review_text" class="uma-video-card__text" t-esc="review.review_text"/>
+            </div>
+        </article>
+    </template>
+
+    <!-- A written review card. -->
+    <template id="written_card" name="Written review card">
+        <article class="uma-review-card">
+            <t t-call="umaswadam_reviews.review_stars"/>
+            <img t-if="review.photo" class="uma-review-card__photo" alt="" loading="lazy"
+                 t-attf-src="/uma/review/#{review.id}/photo?width=480&amp;height=480"/>
+            <p class="uma-review-card__text" t-esc="review.review_text"/>
+            <footer class="uma-review-card__meta">
+                <strong t-esc="review.customer_name"/>
+                <span t-if="review.product_id" class="uma-review-card__product" t-esc="review.product_id.name"/>
+                <span t-if="review.approved_date" class="uma-review-card__date"
+                      t-out="review.approved_date" t-options="{'widget': 'date'}"/>
+            </footer>
+        </article>
+    </template>
+
+    <template id="reviews_page" name="UmaPrasad customer reviews">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Customer Reviews</t>
+            <div id="wrap" class="oe_structure oe_empty uma-reviews">
+                <section class="uma-page-head">
+                    <div class="container">
+                        <h1 class="uma-page-head__title">Customer Reviews</h1>
+                        <p class="uma-reviews__intro">What our customers say about UmaPrasad namkeen, snacks and sweets.</p>
+                    </div>
+                </section>
+
+                <div class="container uma-reviews__body">
+                    <div t-if="submitted" class="uma-reviews__notice" role="status">
+                        Thank you! Your review will appear here after our team has approved it.
+                    </div>
+
+                    <!-- Rating summary: from the approved reviews only. -->
+                    <div class="uma-reviews__summary">
+                        <div t-if="count" class="uma-reviews__score">
+                            <span class="uma-reviews__average" t-esc="'%.1f' % average"/>
+                            <span class="uma-stars" t-attf-aria-label="#{average_stars} out of 5 stars">
+                                <t t-foreach="[1, 2, 3, 4, 5]" t-as="star">
+                                    <i t-attf-class="fa #{'fa-star' if star &lt;= average_stars else 'fa-star-o'}" aria-hidden="true"/>
+                                </t>
+                            </span>
+                            <span class="uma-reviews__count">from <t t-esc="count"/> <t t-esc="'review' if count == 1 else 'reviews'"/></span>
+                        </div>
+                        <p t-else="" class="uma-reviews__empty-score">No ratings yet. Be the first to share your experience below.</p>
+                        <a class="btn btn-cta" href="#write-review">Write a review</a>
+                    </div>
+
+                    <nav class="uma-reviews__tabs" aria-label="Review categories">
+                        <a t-attf-class="uma-reviews__tab #{'uma-reviews__tab--active' if filter_type == 'all' else ''}"
+                           href="/reviews?type=all" t-att-aria-current="'page' if filter_type == 'all' else None">
+                            All Reviews <span class="uma-reviews__tab-count" t-esc="counts['all']"/>
+                        </a>
+                        <a t-attf-class="uma-reviews__tab #{'uma-reviews__tab--active' if filter_type == 'video' else ''}"
+                           href="/reviews?type=video" t-att-aria-current="'page' if filter_type == 'video' else None">
+                            Video Reviews <span class="uma-reviews__tab-count" t-esc="counts['video']"/>
+                        </a>
+                        <a t-attf-class="uma-reviews__tab #{'uma-reviews__tab--active' if filter_type == 'written' else ''}"
+                           href="/reviews?type=written" t-att-aria-current="'page' if filter_type == 'written' else None">
+                            Written Reviews <span class="uma-reviews__tab-count" t-esc="counts['written']"/>
+                        </a>
+                    </nav>
+
+                    <!-- Video carousel: on "All Reviews". Arrows scroll the row; the players load on press. -->
+                    <section t-if="filter_type == 'all' and videos" class="uma-videos" aria-label="Video reviews" data-uma-carousel="">
+                        <div class="uma-videos__head">
+                            <h2 class="uma-section-title">Video Reviews</h2>
+                            <div class="uma-videos__nav">
+                                <button type="button" class="uma-reviews__arrow" data-uma-scroll="-1" aria-label="Previous videos">
+                                    <i class="fa fa-chevron-left" aria-hidden="true"/>
+                                </button>
+                                <button type="button" class="uma-reviews__arrow" data-uma-scroll="1" aria-label="Next videos">
+                                    <i class="fa fa-chevron-right" aria-hidden="true"/>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="uma-videos__track">
+                            <t t-foreach="videos" t-as="review">
+                                <t t-call="umaswadam_reviews.video_card"/>
+                            </t>
+                        </div>
+                    </section>
+
+                    <!-- The review list for the chosen category. -->
+                    <section class="uma-reviews__list" aria-label="Reviews">
+                        <t t-if="filter_type == 'video'">
+                            <div class="uma-reviews__grid">
+                                <t t-foreach="videos" t-as="review">
+                                    <t t-call="umaswadam_reviews.video_card"/>
+                                </t>
+                            </div>
+                            <p t-if="not videos" class="uma-reviews__none">No video reviews have been approved yet.</p>
+                        </t>
+                        <t t-else="">
+                            <div class="uma-reviews__grid">
+                                <t t-foreach="reviews" t-as="review">
+                                    <t t-call="umaswadam_reviews.written_card"/>
+                                </t>
+                            </div>
+                            <p t-if="not reviews" class="uma-reviews__none">No written reviews have been approved yet.</p>
+                        </t>
+                    </section>
+                </div>
+
+                <!-- How to send a video review, and the form for written and video reviews. -->
+                <section id="write-review" class="uma-write">
+                    <div class="container">
+                        <div class="row g-4">
+                            <div class="col-lg-5">
+                                <h2 class="uma-section-title">Share your experience</h2>
+                                <p>Tell us how UmaPrasad tasted. A written review is welcome, and so is a short video.</p>
+                                <div class="uma-write__guide">
+                                    <h3>How to send a video review</h3>
+                                    <ol>
+                                        <li>Record a short video (under 2 minutes) about your UmaPrasad snacks.</li>
+                                        <li>Upload it to YouTube. Set it to public or unlisted.</li>
+                                        <li>Copy the video link, paste it in the form, and add your name and rating.</li>
+                                    </ol>
+                                    <p class="uma-write__note">Reviews appear on this page only after our team approves them. We never show your email address.</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-7">
+                                <div t-if="form_errors" class="uma-write__errors" role="alert">
+                                    <p class="mb-1">Please check the form:</p>
+                                    <ul class="mb-0">
+                                        <li t-foreach="form_errors.values()" t-as="message" t-esc="message"/>
+                                    </ul>
+                                </div>
+                                <form class="uma-write__form" method="post" action="/reviews/submit">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <!-- Hidden from people, filled in only by bots. -->
+                                    <div class="uma-hp" aria-hidden="true">
+                                        <label>Leave this field empty
+                                            <input type="text" name="nickname_check" tabindex="-1" autocomplete="off"/>
+                                        </label>
+                                    </div>
+
+                                    <fieldset class="uma-write__field">
+                                        <legend>Review type</legend>
+                                        <label class="uma-choice">
+                                            <input type="radio" name="review_type" value="written" required="required"
+                                                   t-att-checked="'checked' if form_values.get('review_type', 'written') == 'written' else None"/>
+                                            <span>Written review</span>
+                                        </label>
+                                        <label class="uma-choice">
+                                            <input type="radio" name="review_type" value="video"
+                                                   t-att-checked="'checked' if form_values.get('review_type') == 'video' else None"/>
+                                            <span>Video review (YouTube)</span>
+                                        </label>
+                                    </fieldset>
+
+                                    <fieldset class="uma-write__field uma-rating">
+                                        <legend>Your rating</legend>
+                                        <div class="uma-rating__stars">
+                                            <t t-foreach="[5, 4, 3, 2, 1]" t-as="value">
+                                                <input type="radio" name="rating" t-att-id="'uma-rating-%d' % value" t-att-value="value" required="required"
+                                                       t-att-checked="'checked' if form_values.get('rating') == '%d' % value else None"/>
+                                                <label t-att-for="'uma-rating-%d' % value" t-attf-aria-label="#{value} stars">
+                                                    <i class="fa fa-star" aria-hidden="true"/>
+                                                </label>
+                                            </t>
+                                        </div>
+                                    </fieldset>
+
+                                    <div class="uma-write__field">
+                                        <label for="uma-customer-name">Your name (shown with your review)</label>
+                                        <input id="uma-customer-name" type="text" name="customer_name" maxlength="80" required="required"
+                                               t-att-value="form_values.get('customer_name', '')"/>
+                                    </div>
+                                    <div class="uma-write__field">
+                                        <label for="uma-customer-email">Email (we never show it)</label>
+                                        <input id="uma-customer-email" type="email" name="customer_email" maxlength="120" required="required"
+                                               t-att-value="form_values.get('customer_email', '')"/>
+                                    </div>
+                                    <div class="uma-write__field">
+                                        <label for="uma-product">Product you bought (optional)</label>
+                                        <select id="uma-product" name="product_id">
+                                            <option value="">Any product, or our range in general</option>
+                                            <t t-foreach="products" t-as="product">
+                                                <option t-att-value="product.id" t-esc="product.name"
+                                                        t-att-selected="'selected' if form_values.get('product_id') == '%d' % product.id else None"/>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="uma-write__field" data-uma-for="video" t-att-hidden="None if form_values.get('review_type') == 'video' else 'hidden'">
+                                        <label for="uma-youtube">YouTube link</label>
+                                        <input id="uma-youtube" type="url" name="youtube_url" maxlength="300"
+                                               placeholder="https://youtu.be/XXXXXXXXXXX"
+                                               t-att-value="form_values.get('youtube_url', '')"/>
+                                    </div>
+                                    <div class="uma-write__field">
+                                        <label for="uma-text">Your review</label>
+                                        <textarea id="uma-text" name="review_text" rows="5" maxlength="2000"
+                                                  t-att-required="'required' if form_values.get('review_type', 'written') == 'written' else None"
+                                                  t-esc="form_values.get('review_text', '')"/>
+                                        <small class="uma-write__hint">Written reviews need at least 20 characters. For a video, this is optional.</small>
+                                    </div>
+                                    <label class="uma-choice uma-write__consent">
+                                        <input type="checkbox" name="consent_publish" value="on" required="required"
+                                               t-att-checked="'checked' if form_values.get('consent_publish') else None"/>
+                                        <span>I agree that UmaPrasad may publish my review and my name on this website.</span>
+                                    </label>
+                                    <button type="submit" class="btn btn-cta btn-lg uma-write__submit">Submit review</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+</odoo>

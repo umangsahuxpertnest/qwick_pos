@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Purchase order: stickers for the ordered goods. -->
+    <record id="purchase_order_form_uma_sticker" model="ir.ui.view">
+        <field name="name">purchase.order.form.uma.sticker</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_uma_print_stickers" type="object" string="Print Stickers"
+                        invisible="not id or state == 'cancel'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Receipt: stickers for the received goods (or the expected ones before receiving). -->
+    <record id="view_picking_form_uma_sticker" model="ir.ui.view">
+        <field name="name">stock.picking.form.uma.sticker</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_uma_print_stickers" type="object" string="Print Stickers"
+                        invisible="not id or picking_type_code != 'incoming' or state == 'cancel'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_server_stickers_purchase" model="ir.actions.server">
+        <field name="name">Print Stickers</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_uma_print_stickers()</field>
+    </record>
+    <record id="action_server_stickers_picking" model="ir.actions.server">
+        <field name="name">Print Stickers</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_uma_print_stickers()</field>
+    </record>
+
+</odoo>

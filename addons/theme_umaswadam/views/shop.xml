@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Shop, product page and sort for the UmaSwadam theme.
+        Everything here is inheritance on website_sale; nothing changes the controllers.
+    -->
+
+    <!-- Sort: Odoo's stock list has five options. "Name (Z-A)" is the sixth. The shop passes
+         its `order` parameter straight into the ORM order string, so no controller change is needed. -->
+    <template id="uma_sort_name_desc" inherit_id="website_sale.sort" name="UmaSwadam sort: Name (Z-A)">
+        <xpath expr="//t[@t-foreach='website_sale_sortable']" position="after">
+            <a role="menuitem" rel="noindex,nofollow" t-att-href="keep('/shop', order='name desc')" class="dropdown-item">
+                <span>Name (Z-A)</span>
+            </a>
+        </xpath>
+        <!-- The stock label looks the selected option up in the five-item list, so show the sixth one here. -->
+        <xpath expr="//t[@t-if='isSortingBy']" position="replace">
+            <t t-if="isSortingBy" t-out="isSortingBy[0][1]"/>
+            <t t-elif="request.params.get('order') == 'name desc'" t-out="'Name (Z-A)'"/>
+        </xpath>
+    </template>
+
+    <!-- The mobile sort list is in the offcanvas template, which the products page calls. -->
+    <template id="uma_offcanvas_sort_name_desc" inherit_id="website_sale.o_wsale_offcanvas" name="UmaSwadam mobile sort: Name (Z-A)">
+        <xpath expr="//a[@t-foreach='website_sale_sortable']" position="after">
+            <a role="menuitem" rel="noindex,nofollow" t-att-href="keep('/shop', order='name desc')" class="list-group-item border-0 ps-0 pb-0">
+                <div class="form-check d-inline-block">
+                    <input type="radio"
+                           t-attf-onclick="location.href='#{keep('/shop', order='name desc')}';"
+                           class="form-check-input o_not_editable"
+                           name="wsale_sortby_radios_offcanvas"
+                           t-att-checked="True if request.params.get('order') == 'name desc' else None"/>
+                    <label class="form-check-label fw-normal">Name (Z-A)</label>
+                </div>
+            </a>
+        </xpath>
+    </template>
+
+    <!-- The pack price difference ("+ 75.00") takes its currency from the pricelist of the current session,
+         which can differ from the website's shop currency. Show it in the website currency, like the prices. -->
+    <template id="uma_badge_extra_price" inherit_id="website_sale.badge_extra_price" name="UmaSwadam pack price difference in the shop currency">
+        <xpath expr="//span[@t-out='abs(price_extra)']" position="attributes">
+            <attribute name="t-options">{'widget': 'monetary', 'display_currency': website.currency_id}</attribute>
+        </xpath>
+    </template>
+
+    <!-- Result count, shown in the sort row beside the sort dropdown. -->
+    <template id="uma_result_count" inherit_id="website_sale.products" name="UmaSwadam result count">
+        <xpath expr="//t[@t-call='website_sale.sort']" position="before">
+            <span class="uma-result-count align-self-center me-3">
+                <t t-esc="search_count"/> <t t-esc="'result' if search_count == 1 else 'results'"/>
+            </span>
+        </xpath>
+    </template>
+
+    <!-- The shop page had no heading, only the search box. A category page keeps its own heading (the category name). -->
+    <template id="uma_shop_title" inherit_id="website_sale.products" name="UmaSwadam shop heading">
+        <xpath expr="//h1[@t-if='category']" position="after">
+            <h1 t-else="" class="uma-section-title">Shop</h1>
+        </xpath>
+    </template>
+
+    <!-- The left column (categories and filters) is drawn whenever its switch is on, even with nothing in it.
+         A shop where every product has one pack showed an empty column and pushed the grid to the right.
+         The column is drawn now only when it has something to list; otherwise the grid takes the full width.
+         The same test as the stock template's filters: categories, price filter, tags, or an attribute with
+         more than one value; and our "Shop by Category" list below.
+
+         "Shop by Category" (client request 2026-11-17): it was a row of cards on the landing; it is now a
+         list in this column, under Tags, on every shop page. "All Products", then each top-level website
+         category that has a published product, with its picture. The current category is marked.
+         The column is hidden on phones (stock), where the category buttons above the grid do the same job. -->
+    <template id="uma_full_width_grid" inherit_id="website_sale.products" name="UmaSwadam full-width grid without filters">
+        <xpath expr="//t[@t-set='hasLeftColumn']" position="before">
+            <t t-set="uma_side_live_ids" t-value="request.env['product.template'].search([('website_published', '=', True)]).mapped('public_categ_ids').ids"/>
+            <t t-set="uma_side_categories" t-value="request.env['product.public.category'].search([('parent_id', '=', False)]).filtered(lambda c: c.id in uma_side_live_ids)"/>
+        </xpath>
+        <xpath expr="//t[@t-set='hasLeftColumn']" position="attributes">
+            <attribute name="t-value">bool(uma_side_categories) or (opt_wsale_categories and bool(categories.ids)) or (opt_wsale_attributes and (opt_wsale_filter_price or (opt_wsale_filter_tags and bool(all_tags)) or bool(attributes.filtered(lambda a: len(a.value_ids) &gt; 1))))</attribute>
+        </xpath>
+        <xpath expr="//div[contains(@t-attf-class, 'products_attributes_filters')]" position="after">
+            <nav t-if="uma_side_categories" class="uma-side-cats" aria-labelledby="uma-side-cats-title">
+                <h6 id="uma-side-cats-title" class="mb-3"><b>Shop by Category</b></h6>
+                <ul class="uma-side-cats__list">
+                    <li>
+                        <a t-attf-class="uma-side-cat#{'' if category else ' uma-side-cat--active'}" href="/shop"
+                           t-att-aria-current="None if category else 'page'">
+                            <span class="uma-side-cat__media uma-side-cat__media--all" aria-hidden="true"><i class="fa fa-th-large"/></span>
+                            <span class="uma-side-cat__name">All Products</span>
+                        </a>
+                    </li>
+                    <t t-foreach="uma_side_categories" t-as="uma_cat">
+                        <t t-set="uma_cat_on" t-value="category and (category == uma_cat or (category.parent_path or '').startswith('%s/' % uma_cat.id))"/>
+                        <li>
+                            <a t-attf-class="uma-side-cat#{' uma-side-cat--active' if uma_cat_on else ''}"
+                               t-att-href="'/shop/category/%s' % slug(uma_cat)"
+                               t-att-aria-current="'page' if category == uma_cat else None">
+                                <span class="uma-side-cat__media" aria-hidden="true">
+                                    <img t-if="uma_cat.image_128" t-att-src="website.image_url(uma_cat, 'image_128')" alt="" loading="lazy" width="44" height="44"/>
+                                    <i t-else="" class="fa fa-cutlery"/>
+                                </span>
+                                <span class="uma-side-cat__name" t-esc="uma_cat.name"/>
+                            </a>
+                        </li>
+                    </t>
+                </ul>
+            </nav>
+        </xpath>
+    </template>
+
+    <!-- Product page: Description, and a Product Disclaimer tab when the product has one. The reviews and
+         "Additional information" tabs were removed on the client's request. They replace the stock description
+         block (same id, so nothing else moves). The disclaimer is a product field added for this site
+         (x_disclaimer). Without it, the product shows its description alone and no tab bar. -->
+    <template id="uma_product_tabs" inherit_id="website_sale.product" name="UmaSwadam product tabs" priority="20">
+        <xpath expr="//div[@id='product_full_description']" position="replace">
+            <t t-set="uma_disclaimer" t-value="product.x_disclaimer if 'x_disclaimer' in product._fields else False"/>
+            <div id="product_full_description" class="uma-tabs mt-4">
+                <ul t-if="uma_disclaimer" class="nav nav-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button type="button" class="nav-link active" id="uma-tab-description-btn" data-bs-toggle="tab" data-bs-target="#uma-tab-description" role="tab" aria-controls="uma-tab-description" aria-selected="true">Description</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button type="button" class="nav-link" id="uma-tab-disclaimer-btn" data-bs-toggle="tab" data-bs-target="#uma-tab-disclaimer" role="tab" aria-controls="uma-tab-disclaimer" aria-selected="false">Product Disclaimer</button>
+                    </li>
+                </ul>
+                <div class="tab-content pt-4">
+                    <div class="tab-pane fade show active" id="uma-tab-description" role="tabpanel" aria-labelledby="uma-tab-description-btn" tabindex="0">
+                        <div itemprop="description" t-field="product.website_description" class="oe_structure oe_empty"/>
+                    </div>
+                    <div t-if="uma_disclaimer" class="tab-pane fade" id="uma-tab-disclaimer" role="tabpanel" aria-labelledby="uma-tab-disclaimer-btn" tabindex="0">
+                        <div t-field="product.x_disclaimer"/>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Grid card: the stock product card gets the card styling, a quantity selector and
+         Add to cart in its button row. The wishlist button (wishlist module, priority 20) stays in that row. -->
+    <template id="uma_grid_card" inherit_id="website_sale.products_item" name="UmaPrasad grid card" priority="30">
+        <xpath expr="//form" position="attributes">
+            <attribute name="class" add="uma-card" separator=" "/>
+        </xpath>
+        <xpath expr="//div[hasclass('o_wsale_product_btn')]" position="inside">
+            <t t-call="theme_umaswadam.uma_card_actions"/>
+        </xpath>
+    </template>
+
+    <!-- Checkout address page: "Sign in" opens the shop's sign-in page, not the Qwik POS staff screen.
+         The redirect stays on checkout, so the customer returns to the address form after signing in. -->
+    <template id="uma_checkout_sign_in" inherit_id="website_sale.address" name="UmaPrasad checkout sign-in link">
+        <xpath expr="//a[@href='/web/login?redirect=/shop/checkout']" position="attributes">
+            <attribute name="href">/account/login?redirect=/shop/checkout</attribute>
+        </xpath>
+    </template>
+
+</odoo>

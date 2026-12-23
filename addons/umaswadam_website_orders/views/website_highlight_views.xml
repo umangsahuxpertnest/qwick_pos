@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Sale order lists. Quotations, Sales Orders and Website Orders all build on sale.sale_order_tree.
+         Rows: an order the customer checked out on the website (Quotation Sent = waiting for payment,
+         Sales Order = paid) is green and bold. Carts nobody checked out stay plain, and a
+         cancelled order stays grey.
+         Column: "Website" marks every record that came from the website, carts included. The
+         badge is green for checked-out orders and plain for carts and cancelled orders. It replaces website_sale's own website_id column, which only multi-website setups see.
+         Priority 99 makes this run after website_sale's extension, so the xpath finds that column. -->
+    <record id="sale_order_tree_website_highlight" model="ir.ui.view">
+        <field name="name">sale.order.list.umaswadam.website.highlight</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list position="attributes">
+                <attribute name="decoration-success">website_id and state in ('sent', 'sale')</attribute>
+                <attribute name="decoration-bf">website_id and state in ('sent', 'sale')</attribute>
+            </list>
+            <xpath expr="//field[@name='website_id']" position="replace">
+                <field name="website_id" string="Website" widget="badge"
+                       decoration-success="state in ('sent', 'sale')" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Order form: a green "From Website" pill, next to Odoo's own "Locked" pill. -->
+    <record id="sale_order_form_website_badge" model="ir.ui.view">
+        <field name="name">sale.order.form.umaswadam.website.badge</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="after">
+                <field name="website_id" invisible="1"/>
+                <div class="badge rounded-pill text-bg-success float-end fs-6 border-0 ms-2"
+                     invisible="not website_id">
+                    <i class="fa fa-globe me-1"/>From Website
+                </div>
+            </div>
+        </field>
+    </record>
+
+    <!-- Kanban cards (the phone layout): the same pill in the card footer, green for checked-out
+         orders as in the list. -->
+    <record id="sale_order_kanban_website_badge" model="ir.ui.view">
+        <field name="name">sale.order.kanban.umaswadam.website.badge</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sale_order_kanban"/>
+        <field name="arch" type="xml">
+            <field name="currency_id" position="after">
+                <field name="website_id"/>
+            </field>
+            <xpath expr="//footer//field[@name='name']" position="before">
+                <span t-if="record.website_id.raw_value"
+                      t-attf-class="badge rounded-pill #{['sent', 'sale'].includes(record.state.raw_value) ? 'text-bg-success' : 'text-bg-light border'}">
+                    <i class="fa fa-globe me-1"/>From Website
+                </span>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Sales search: "Website Orders" = from the website and checked out (carts left out, as in the
+         Website Orders menu). Quotations and Sales Orders build on this search view, so both get it. -->
+    <record id="sale_order_search_website_orders" model="ir.ui.view">
+        <field name="name">sale.order.search.umaswadam.website.orders</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <filter name="my_sale_orders_filter" position="after">
+                <separator/>
+                <filter string="Website Orders" name="uma_website_orders"
+                        domain="[('website_id', '!=', False), ('state', '!=', 'draft')]"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- The eCommerce search (Website > Orders) builds on the same view and already has Odoo's
+         "From Website" filter, so the extra one is taken out there. -->
+    <record id="sale_order_search_ecommerce_one_website_filter" model="ir.ui.view">
+        <field name="name">sale.order.ecommerce.search.umaswadam.one.website.filter</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="website_sale.view_sales_order_filter_ecommerce"/>
+        <field name="arch" type="xml">
+            <filter name="uma_website_orders" position="replace"/>
+        </field>
+    </record>
+
+    <!-- Customer search (Contacts, Sales > Customers, Invoicing > Customers): "Website Customers".
+         A customer came from the website when the website created the contact: a sign-up, or a guest
+         checkout from before accounts were required. Both are created by a website (share) user,
+         that is the public user or a portal user. Contacts that staff create, and the delivery
+         addresses under a customer, are left out. -->
+    <record id="res_partner_search_website_customers" model="ir.ui.view">
+        <field name="name">res.partner.search.umaswadam.website.customers</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <filter name="type_company" position="after">
+                <separator/>
+                <filter string="Website Customers" name="uma_website_customers"
+                        domain="[('parent_id', '=', False), ('create_uid.share', '=', True)]"/>
+            </filter>
+        </field>
+    </record>
+
+</odoo>

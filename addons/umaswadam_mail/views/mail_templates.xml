@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Mail layout for the payment mail. It carries only the UmaPrasad header and footer: the default
+         Odoo layout adds an "Powered by Odoo" line. -->
+    <template id="mail_layout_uma" name="Mail: UmaPrasad layout">
+<div style="background-color: #FFF8F0; padding: 24px 12px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #3D2B24;">
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" align="center" style="max-width: 600px; width: 100%; margin: 0 auto; background-color: #FFFFFF; border-radius: 10px; border-collapse: separate; overflow: hidden;">
+    <tr><td style="background-color: #A90016; padding: 18px 24px; color: #FFFFFF;">
+        <img t-if="not company.uses_default_logo" t-attf-src="/logo.png?company={{ company.id }}" t-att-alt="company.name" height="44" style="height: 44px; width: auto; vertical-align: middle; padding-right: 12px;"/>
+        <span style="font-size: 20px; font-weight: bold; vertical-align: middle;"><t t-out="company.name or ''">UmaPrasad</t></span>
+    </td></tr>
+    <tr><td style="height: 4px; background-color: #F5B301; font-size: 0px; line-height: 0;">&#160;</td></tr>
+    <tr><td style="padding: 24px; font-size: 14px; line-height: 1.55;">
+        <t t-out="body"/>
+    </td></tr>
+    <tr><td style="background-color: #FFF8F0; padding: 14px 24px; font-size: 12px; color: #6B5B53;">
+        <t t-out="company.name or ''"/><t t-if="company.email"> &#183; <t t-out="company.email"/></t><t t-if="company.phone"> &#183; <t t-out="company.phone"/></t>
+    </td></tr>
+  </table>
+</div>
+    </template>
+
+    <!-- Body of the payment mail (rendered in Python; every value is prepared there). -->
+    <template id="mail_paid_order" name="Mail: order paid online">
+<p style="margin: 0 0 12px 0;">Dear <t t-out="partner_name or 'Customer'"/>,</p>
+<p style="margin: 0 0 12px 0;">Thank you for your order. We have received your payment, and your invoice is attached as a PDF.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; font-size: 14px; margin: 14px 0; background-color: #FFF8F0; border-radius: 8px;">
+  <tr><td style="padding: 8px 12px; color: #6B5B53; width: 42%;">Order</td><td style="padding: 8px 12px; font-weight: bold;"><t t-out="order_name"/></td></tr>
+  <tr t-if="invoice_name"><td style="padding: 8px 12px; color: #6B5B53;">Invoice</td><td style="padding: 8px 12px;"><t t-out="invoice_name"/><t t-if="invoice_date"> (<t t-out="invoice_date"/>)</t></td></tr>
+  <tr><td style="padding: 8px 12px; color: #6B5B53;">Amount paid</td><td style="padding: 8px 12px; font-weight: bold; color: #A90016;"><t t-out="amount_paid"/></td></tr>
+  <tr><td style="padding: 8px 12px; color: #6B5B53;">Payment method</td><td style="padding: 8px 12px;"><t t-out="method"/></td></tr>
+  <tr><td style="padding: 8px 12px; color: #6B5B53;">AblePay transaction ID</td><td style="padding: 8px 12px;"><t t-out="txn_id"/></td></tr>
+  <tr><td style="padding: 8px 12px; color: #6B5B53;">AblePay order ID</td><td style="padding: 8px 12px;"><t t-out="txn_ref"/></td></tr>
+  <tr><td style="padding: 8px 12px; color: #6B5B53;">Paid on</td><td style="padding: 8px 12px;"><t t-out="paid_on"/></td></tr>
+  <tr><td style="padding: 8px 12px; color: #6B5B53;">Order total</td><td style="padding: 8px 12px;"><t t-out="order_total"/></td></tr>
+  <tr><td style="padding: 8px 12px; color: #6B5B53;">Balance due</td><td style="padding: 8px 12px; font-weight: bold;"><t t-out="balance_due"/></td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; font-size: 14px; margin: 14px 0;">
+  <tr style="background-color: #A90016; color: #FFFFFF;"><td style="padding: 8px 12px;">Item</td><td style="padding: 8px 12px; text-align: center;">Qty</td><td style="padding: 8px 12px; text-align: right;">Amount</td></tr>
+  <t t-foreach="lines" t-as="line">
+    <tr style="border-bottom: 1px solid #EADFD3;"><td style="padding: 8px 12px;"><t t-out="line['name']"/></td><td style="padding: 8px 12px; text-align: center;"><t t-out="line['qty']"/></td><td style="padding: 8px 12px; text-align: right;"><t t-out="line['amount']"/></td></tr>
+  </t>
+</table>
+<p style="text-align: center; margin: 24px 0;"><a href="/my/orders" style="background-color: #A90016; color: #FFFFFF; padding: 12px 22px; border-radius: 10px; text-decoration: none; font-weight: bold; display: inline-block;">View my orders</a></p>
+<p style="margin: 0;">Thank you for shopping with <t t-out="company.name or 'UmaPrasad'"/>.</p>
+    </template>
+</odoo>

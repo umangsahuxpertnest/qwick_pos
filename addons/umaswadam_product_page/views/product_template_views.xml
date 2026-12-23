@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Product form: a Website Details tab after Sales, holding the fields the product page reads. Sections are moved
+         out of the Sales tab, not copied, so each field is shown once. Nothing is added to the fields themselves. -->
+    <record id="product_template_form_view_uma_details" model="ir.ui.view">
+        <field name="name">product.template.form.uma.details</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="website_sale.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='sales']" position="after">
+                <page string="Website Details" name="website_details" invisible="not sale_ok"/>
+            </xpath>
+            <xpath expr="//page[@name='website_details']" position="inside">
+                <group string="Description for the website" name="uma_website_description">
+                    <field name="website_description" colspan="2" nolabel="1"/>
+                </group>
+                <group name="ecom_description" position="move"/>
+                <group name="product_template_images" position="move"/>
+                <group string="Product Details" name="uma_product_details">
+                    <field name="uma_ingredients" placeholder="For example: gram flour, oil, salt, spices"/>
+                    <field name="uma_nutrition" placeholder="A table of energy, fat, carbohydrate, protein, and so on"/>
+                    <field name="uma_faq" placeholder="Question in bold, then the answer"/>
+                    <field name="uma_shelf_life" placeholder="For example: 6 months from packing"/>
+                    <field name="uma_storage_instructions" placeholder="For example: store in a cool, dry place in an airtight jar"/>
+                </group>
+                <group name="extra_info" position="move"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

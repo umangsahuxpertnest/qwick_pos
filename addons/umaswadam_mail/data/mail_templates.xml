@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The welcome mail Odoo sends on sign-up (auth_signup). Only the body changes: the subject and the
+         sender stay as Odoo sets them. -->
+    <record id="auth_signup.mail_template_user_signup_account_created" model="mail.template">
+        <field name="body_html" type="html">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #FFF8F0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #3D2B24;"><tr><td align="center" style="padding: 24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; width: 100%; background-color: #FFFFFF; border-radius: 10px; border-collapse: separate; overflow: hidden;">
+    <tr><td style="background-color: #A90016; padding: 18px 24px; color: #FFFFFF;">
+        <img t-if="not object.company_id.uses_default_logo" t-attf-src="/logo.png?company={{ object.company_id.id }}" t-att-alt="object.company_id.name" height="44" style="height: 44px; width: auto; vertical-align: middle; padding-right: 12px;"/>
+        <span style="font-size: 20px; font-weight: bold; vertical-align: middle;"><t t-out="object.company_id.name or ''">UmaPrasad</t></span>
+    </td></tr>
+    <tr><td style="height: 4px; background-color: #F5B301; font-size: 0px; line-height: 0;">&#160;</td></tr>
+    <tr><td style="padding: 24px; font-size: 14px; line-height: 1.55;">
+        <p style="margin: 0 0 12px 0;">Dear <t t-out="object.name or ''">Customer</t>,</p>
+        <p style="margin: 0 0 12px 0;">Welcome to <t t-out="object.company_id.name or ''">UmaPrasad</t>! Your account has been created, so you can order our namkeen, snacks, farsan and sweets from home.</p>
+        <p style="margin: 0 0 12px 0;">Sign in with your email address: <b><t t-out="object.login or ''">you@example.com</t></b></p>
+        <p style="text-align: center; margin: 24px 0;"><a href="/account/login" style="background-color: #A90016; color: #FFFFFF; padding: 12px 22px; border-radius: 10px; text-decoration: none; font-weight: bold; display: inline-block;">Sign in and shop</a></p>
+        <p style="margin: 0 0 12px 0;">Before your first order, please add your delivery details under My Account: city, state and PIN code. Your delivery charge is worked out from them.</p>
+        <p style="margin: 0;">Thank you,<br/>UmaPrasad team</p>
+    </td></tr>
+    <tr><td style="background-color: #FFF8F0; padding: 14px 24px; font-size: 12px; color: #6B5B53;">
+        <t t-out="object.company_id.name or ''"/><t t-if="object.company_id.email"> &#183; <t t-out="object.company_id.email"/></t><t t-if="object.company_id.phone"> &#183; <t t-out="object.company_id.phone"/></t>
+    </td></tr>
+</table>
+</td></tr></table>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="umaswadam_gstr1_wizard_form" model="ir.ui.view">
+        <field name="name">umaswadam.gstr1.wizard.form</field>
+        <field name="model">umaswadam.gstr1.wizard</field>
+        <field name="arch" type="xml">
+            <form string="GSTR-1 Return">
+                <p class="text-muted">
+                    Downloads the GSTR-1 workbook for one month in the GST offline-tool layout:
+                    B2B, B2C, credit notes, nil rated, HSN summary and documents issued.
+                    Read its "check" sheet before filing.
+                </p>
+                <group>
+                    <group>
+                        <field name="month"/>
+                        <field name="year" options="{'enable_formatting': false}"/>
+                    </group>
+                    <group>
+                        <field name="hsn_min_digits"/>
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_download" string="Download Excel" type="object" class="btn-primary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_umaswadam_gstr1_wizard" model="ir.actions.act_window">
+        <field name="name">GSTR-1 Return</field>
+        <field name="res_model">umaswadam.gstr1.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Reports application, after Daily Payment Report. -->
+    <menuitem id="menu_umaswadam_gstr1"
+              name="GSTR-1 Return"
+              parent="pos_reports_dashboard.menu_pos_reports_root"
+              action="action_umaswadam_gstr1_wizard"
+              groups="point_of_sale.group_pos_manager,account.group_account_manager"
+              sequence="24"/>
+
+</odoo>

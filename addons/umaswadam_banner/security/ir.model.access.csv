@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_umaswadam_banner_designer,umaswadam.banner website designer,model_umaswadam_banner,website.group_website_designer,1,1,1,1
+access_umaswadam_banner_system,umaswadam.banner administrator,model_umaswadam_banner,base.group_system,1,1,1,1
+access_umaswadam_banner_user,umaswadam.banner read,model_umaswadam_banner,base.group_user,1,0,0,0
+access_umaswadam_banner_portal,umaswadam.banner read portal,model_umaswadam_banner,base.group_portal,1,0,0,0
+access_umaswadam_banner_public,umaswadam.banner read public,model_umaswadam_banner,base.group_public,1,0,0,0

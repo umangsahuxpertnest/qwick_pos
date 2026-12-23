@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_umaswadam_ablepay_config_system,umaswadam.ablepay.config system,model_umaswadam_ablepay_config,base.group_system,1,1,1,1
+access_umaswadam_ablepay_transaction_sales,umaswadam.ablepay.transaction sales,model_umaswadam_ablepay_transaction,sales_team.group_sale_salesman,1,0,0,0
+access_umaswadam_ablepay_transaction_system,umaswadam.ablepay.transaction system,model_umaswadam_ablepay_transaction,base.group_system,1,1,1,1
+access_umaswadam_ablepay_event_sales,umaswadam.ablepay.event sales,model_umaswadam_ablepay_event,sales_team.group_sale_salesman,1,0,0,0
+access_umaswadam_ablepay_event_system,umaswadam.ablepay.event system,model_umaswadam_ablepay_event,base.group_system,1,1,1,1

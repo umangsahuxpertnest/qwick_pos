@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Customer portal (My Account > Orders, Invoices, Deliveries, Quotations).
+
+        The record sidebar ends with a "Powered by Odoo" line (portal.portal_record_sidebar).
+        It is hidden only on the UmaPrasad website (theme_umaswadam). Other websites that
+        use the same database keep the stock line.
+        The theme is read with sudo(): portal customers cannot read ir.module.module, and
+        without it the whole record page fails with a 403.
+    -->
+    <template id="portal_record_sidebar_uma" inherit_id="portal.portal_record_sidebar" name="UmaPrasad: no Powered by line in the portal sidebar">
+        <xpath expr="//div[@id='sidebar_content']/div[hasclass('d-lg-block') and .//a[contains(@href, 'odoo.com')]]" position="attributes">
+            <attribute name="t-if">not (request.website and request.website.sudo().theme_id.name == 'theme_umaswadam')</attribute>
+        </xpath>
+    </template>
+
+</odoo>

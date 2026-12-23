@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ablepay_transaction_list" model="ir.ui.view">
+        <field name="name">umaswadam.ablepay.transaction.list</field>
+        <field name="model">umaswadam.ablepay.transaction</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0"
+                  decoration-success="state == 'paid'"
+                  decoration-danger="state == 'needs_review'">
+                <field name="create_date" string="Started"/>
+                <field name="reference"/>
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="amount"/>
+                <field name="state" widget="badge"/>
+                <field name="ablepay_transaction_id"/>
+                <field name="payment_channel"/>
+                <field name="paid_at"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ablepay_transaction_form" model="ir.ui.view">
+        <field name="name">umaswadam.ablepay.transaction.form</field>
+        <field name="model">umaswadam.ablepay.transaction</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="reference"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="order_id"/>
+                            <field name="partner_id"/>
+                            <field name="amount"/>
+                            <field name="ablepay_mode"/>
+                            <field name="state" widget="badge"/>
+                        </group>
+                        <group>
+                            <field name="ablepay_transaction_id"/>
+                            <field name="payment_mode"/>
+                            <field name="payment_channel"/>
+                            <field name="response_code"/>
+                            <field name="response_message"/>
+                            <field name="error_desc"/>
+                            <field name="paid_at"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notifications and checks" name="events">
+                            <field name="event_ids" readonly="1">
+                                <list>
+                                    <field name="create_date" string="When"/>
+                                    <field name="source"/>
+                                    <field name="hash_ok"/>
+                                    <field name="outcome"/>
+                                    <field name="payload" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ablepay_transaction_search" model="ir.ui.view">
+        <field name="name">umaswadam.ablepay.transaction.search</field>
+        <field name="model">umaswadam.ablepay.transaction</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="reference"/>
+                <field name="order_id"/>
+                <filter name="paid" string="Paid" domain="[('state', '=', 'paid')]"/>
+                <filter name="waiting" string="Waiting for payment" domain="[('state', '=', 'pending')]"/>
+                <filter name="needs_review" string="Needs review" domain="[('state', '=', 'needs_review')]"/>
+                <filter name="failed" string="Failed or cancelled" domain="[('state', 'in', ('failed', 'cancelled'))]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ablepay_transaction" model="ir.actions.act_window">
+        <field name="name">AblePay Payments</field>
+        <field name="res_model">umaswadam.ablepay.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ablepay_transaction_search"/>
+    </record>
+</odoo>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Home and Contact Us for the UmaSwadam theme.
+        Both read the company master, so changing the company there changes these pages.
+    -->
+
+    <!-- Home: the temple picture as a banner above the homepage content, with the two calls to action. -->
+    <template id="homepage_banner" inherit_id="website.homepage" name="UmaSwadam homepage banner">
+        <xpath expr="//div[@id='wrap']" position="before">
+            <section class="uma-hero">
+                <div class="container uma-hero__content">
+                    <h1 class="uma-hero__title"><t t-esc="res_company.name"/></h1>
+                    <div class="uma-hero__actions">
+                        <a href="/shop" class="btn btn-cta btn-lg">Shop now</a>
+                        <a href="/contactus" class="btn uma-btn-outline btn-lg">Contact Us</a>
+                    </div>
+                </div>
+            </section>
+        </xpath>
+    </template>
+
+    <!-- Home: the Foundation introduction, in the words the client supplied (not edited). -->
+    <template id="homepage_foundation" inherit_id="website.homepage" name="UmaSwadam Foundation introduction">
+        <xpath expr="//div[@id='wrap']" position="inside">
+            <section class="uma-foundation">
+                <div class="container">
+                    <div class="row align-items-center g-5">
+                        <div class="col-lg-7">
+                            <h2 class="uma-section-title">Vishv Umiya Foundation</h2>
+                            <p class="uma-foundation__text">Welcome to the world of the Vishv Umiya Foundation, where compassion meets empowerment. Founded with a vision to uplift and transform lives, the Foundation seeks to inspire national consciousness (Rashtra Chetna) through spiritual consciousness. As a non-profit organization committed to making a positive impact on the community, the Vishv Umiya Foundation manages a diverse range of initiatives aimed at addressing crucial social issues, promoting education, and providing healthcare support to the underprivileged. The foundation is spread across 60 acres of land and features the tallest temple of Maa Umiya, standing at 504 feet.</p>
+                            <a href="/about" class="btn btn-cta">About us</a>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="uma-stat">
+                                        <span class="uma-stat__value">60</span>
+                                        <span class="uma-stat__label">acres of land</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="uma-stat">
+                                        <span class="uma-stat__value">504 ft</span>
+                                        <span class="uma-stat__label">tallest temple of Maa Umiya</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </xpath>
+    </template>
+
+    <!-- Contact Us: address, opening hours, phone and email, under the page title; then a map. -->
+    <template id="contactus_details" inherit_id="website.contactus" name="UmaSwadam contact details">
+        <!-- The stock right-hand column holds placeholder address, phone and email. The cards below
+             show the company master instead, so that column is removed. -->
+        <xpath expr="//div[contains(@class, 'col-lg-4') and contains(@class, 'offset-lg-1')]" position="replace"/>
+        <xpath expr="//section[hasclass('s_title')]" position="after">
+            <t t-set="uma_hours" t-value="res_company.x_opening_hours if 'x_opening_hours' in res_company._fields else ''"/>
+            <section class="uma-contact-section pt40 pb40">
+                <div class="container">
+                    <h2 class="uma-section-title">Get In Touch</h2>
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="uma-contact-card">
+                                <h5>Address</h5>
+                                <p class="mb-1 fw-semibold"><t t-esc="res_company.name"/></p>
+                                <p class="mb-1"><t t-esc="res_company.partner_id.street"/></p>
+                                <p class="mb-1"><t t-esc="res_company.partner_id.street2"/></p>
+                                <p class="mb-0"><t t-esc="res_company.partner_id.city"/> <t t-esc="res_company.partner_id.zip"/>, <t t-esc="res_company.partner_id.state_id.name"/>, <t t-esc="res_company.partner_id.country_id.name"/></p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="uma-contact-card">
+                                <h5>Opening hours</h5>
+                                <p class="mb-0"><t t-esc="uma_hours"/></p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="uma-contact-card">
+                                <h5>Phone and email</h5>
+                                <p class="mb-1"><a t-attf-href="tel:#{res_company.phone or ''}"><t t-esc="res_company.phone"/></a></p>
+                                <p class="mb-0"><a t-attf-href="mailto:#{res_company.email or ''}"><t t-esc="res_company.email"/></a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </xpath>
+        <!-- Map of the same address (Google's embed; no API key needed). -->
+        <xpath expr="//section[hasclass('uma-contact-section')]" position="after">
+            <t t-set="uma_map_query" t-value="((res_company.partner_id.street or '') + ' ' + (res_company.partner_id.street2 or '') + ' ' + (res_company.partner_id.city or '') + ' ' + (res_company.partner_id.zip or '') + ' ' + (res_company.partner_id.country_id.name or '')).replace(' ', '+')"/>
+            <section class="uma-map pt40 pb40">
+                <div class="container">
+                    <h2 class="uma-section-title">Find Us</h2>
+                    <iframe class="uma-map__frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map of UmaPrasad"
+                            t-attf-src="https://www.google.com/maps?q={{ uma_map_query }}&amp;output=embed"/>
+                </div>
+            </section>
+            <section class="uma-follow pt40 pb40">
+                <div class="container">
+                    <h2 class="uma-section-title">Follow us</h2>
+                    <t t-call="theme_umaswadam.uma_social_links"/>
+                </div>
+            </section>
+        </xpath>
+    </template>
+
+</odoo>

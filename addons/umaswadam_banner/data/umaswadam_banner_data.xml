@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The three slides the shop had before the banners were editable, with their text.
+         noupdate: once installed, edits made in the back end are kept by later upgrades. -->
+    <data noupdate="1">
+
+        <record id="banner_namkeen" model="umaswadam.banner">
+            <field name="name">Slide 1: namkeen and snacks</field>
+            <field name="sequence">10</field>
+            <field name="title">Authentic Indian Namkeen &amp; Snacks</field>
+            <field name="subtitle">Traditional taste, premium quality, and freshness in every bite.</field>
+            <field name="button_text">Shop Now</field>
+            <field name="button_url">/shop</field>
+        </record>
+
+        <record id="banner_freshly_made" model="umaswadam.banner">
+            <field name="name">Slide 2: freshly made</field>
+            <field name="sequence">20</field>
+            <field name="title">Freshly Made &amp; Hygienically Packed</field>
+            <field name="subtitle">Chawana and farsan, made fresh for every order.</field>
+            <field name="button_text">Shop Chawana</field>
+            <field name="button_url">/shop</field>
+        </record>
+
+        <record id="banner_whole_range" model="umaswadam.banner">
+            <field name="name">Slide 3: the whole range</field>
+            <field name="sequence">30</field>
+            <field name="title">Namkeen, Chips, Farsan &amp; Sweets</field>
+            <field name="subtitle">Everything from the UmaPrasad kitchen, in one place.</field>
+            <field name="button_text">Browse all products</field>
+            <field name="button_url">/shop</field>
+        </record>
+
+    </data>
+</odoo>

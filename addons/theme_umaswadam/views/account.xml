@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Customer sign-in and About pages for the UmaSwadam theme.
+
+        /web/login is shared with the POS login, which hn_utility styles as the Qwik POS screen.
+        Website customers sign in on /account/login. The form posts to /account/login/submit
+        (umaswadam_account), which signs in with Odoo's own check and keeps the customer on this page
+        when the password is wrong. The redirect parameter (for example /shop/checkout) is kept.
+    -->
+
+    <template id="uma_account_login" name="UmaSwadam sign in">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Sign in</t>
+            <div id="wrap" class="oe_structure oe_empty">
+                <section class="uma-page-head">
+                    <div class="container">
+                        <h1 class="uma-page-head__title">Sign in</h1>
+                    </div>
+                </section>
+                <section class="uma-auth">
+                    <div class="container">
+                        <div class="uma-auth__card">
+                            <t t-if="not request.env.user._is_public()">
+                                <p>You are already signed in.</p>
+                                <a class="btn btn-cta" href="/my">Go to My Account</a>
+                            </t>
+                            <form t-else="" class="uma-auth__form" action="/account/login/submit" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="redirect" t-att-value="request.params.get('redirect') or '/my'"/>
+                                <!-- Sign-up with an email that already has an account lands here (umaswadam_account).
+                                     The comment must stay outside the t-if/t-elif pair: a node between them drops the rest of the form. -->
+                                <div t-if="request.params.get('error')" class="alert alert-danger" role="alert">
+                                    Wrong email or password. Please try again.
+                                </div>
+                                <div t-elif="request.params.get('exists')" class="alert alert-info" role="status">
+                                    An account already exists for this email. Please sign in to continue.
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="uma_login">Email</label>
+                                    <input id="uma_login" name="login" type="email" class="form-control"
+                                           required="required" autocomplete="username"
+                                           t-att-value="request.params.get('login')"/>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="uma_password">Password</label>
+                                    <input id="uma_password" name="password" type="password" class="form-control"
+                                           required="required" autocomplete="current-password"/>
+                                </div>
+                                <button type="submit" class="btn btn-cta w-100">Sign in</button>
+                            </form>
+                            <!-- New customer: the redirect (for example back to checkout) goes on to sign-up. -->
+                            <t t-set="uma_next" t-value="request.params.get('redirect') or ''"/>
+                            <div class="uma-auth__links mt-3">
+                                <a href="/web/reset_password">Forgot password?</a>
+                                <span class="mx-2">|</span>
+                                <a t-attf-href="/account/register#{'?redirect=' + quote_plus(uma_next) if uma_next else ''}">Create an account</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="uma_about_us" name="UmaSwadam about us">
+        <t t-call="website.layout">
+            <t t-set="additional_title">About us</t>
+            <t t-set="uma_hours" t-value="res_company.x_opening_hours if 'x_opening_hours' in res_company._fields else ''"/>
+            <div id="wrap" class="oe_structure oe_empty">
+                <section class="uma-page-head">
+                    <div class="container">
+                        <h1 class="uma-page-head__title">About us</h1>
+                    </div>
+                </section>
+                <section class="uma-about">
+                    <div class="container">
+                        <div class="row g-5">
+                            <div class="col-lg-7">
+                                <img src="/theme_umaswadam/static/src/img/vuf-logo.png" alt="Vishv Umiya Foundation logo" class="uma-about__logo"/>
+                                <h2 class="uma-section-title">Vishv Umiya Foundation</h2>
+                                <p class="uma-foundation__text">Welcome to the world of the Vishv Umiya Foundation, where compassion meets empowerment. Founded with a vision to uplift and transform lives, the Foundation seeks to inspire national consciousness (Rashtra Chetna) through spiritual consciousness. As a non-profit organization committed to making a positive impact on the community, the Vishv Umiya Foundation manages a diverse range of initiatives aimed at addressing crucial social issues, promoting education, and providing healthcare support to the underprivileged. The foundation is spread across 60 acres of land and features the tallest temple of Maa Umiya, standing at 504 feet.</p>
+                            </div>
+                            <div class="col-lg-5">
+                                <img src="/theme_umaswadam/static/src/img/vuf-deity.jpg" alt="Maa Umiya" class="uma-about__photo"/>
+                            </div>
+                        </div>
+                        <div class="row g-5 mt-4 align-items-start">
+                            <div class="col-lg-7">
+                                <h2 class="uma-section-title">Projects of Vishv Umiya Foundation</h2>
+                                <img src="/theme_umaswadam/static/src/img/vuf-projects.png" alt="Projects of Vishv Umiya Foundation: a Rs 2000 crore project on 100 vigha of land in Ahmedabad" class="uma-about__projects"/>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="uma-contact-card">
+                                    <h5>Visit UmaPrasad</h5>
+                                    <p class="mb-1 fw-semibold"><t t-esc="res_company.name"/></p>
+                                    <p class="mb-1"><t t-esc="res_company.partner_id.street"/></p>
+                                    <p class="mb-1"><t t-esc="res_company.partner_id.street2"/></p>
+                                    <p class="mb-3"><t t-esc="res_company.partner_id.city"/> <t t-esc="res_company.partner_id.zip"/>, <t t-esc="res_company.partner_id.state_id.name"/>, <t t-esc="res_company.partner_id.country_id.name"/></p>
+                                    <p class="mb-1"><strong>Opening hours:</strong> <t t-esc="uma_hours"/></p>
+                                    <p class="mb-1"><strong>Phone:</strong> <a t-attf-href="tel:#{res_company.phone or ''}"><t t-esc="res_company.phone"/></a></p>
+                                    <p class="mb-0"><strong>Email:</strong> <a t-attf-href="mailto:#{res_company.email or ''}"><t t-esc="res_company.email"/></a></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="uma-follow pt40 pb40">
+                    <div class="container">
+                        <h2 class="uma-section-title">Follow us</h2>
+                        <t t-call="theme_umaswadam.uma_social_links"/>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Follow us: one card per account, with its logo and link. -->
+    <template id="uma_follow_us" name="UmaSwadam follow us">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Follow us</t>
+            <div id="wrap" class="oe_structure oe_empty">
+                <section class="uma-page-head">
+                    <div class="container">
+                        <h1 class="uma-page-head__title">Follow us</h1>
+                    </div>
+                </section>
+                <section class="uma-follow-page">
+                    <div class="container">
+                        <p class="uma-follow-page__intro">Stay in touch with the Vishv Umiya Foundation on social media.</p>
+                        <div class="row g-4">
+                            <div class="col-sm-6 col-lg-3">
+                                <a class="uma-follow-card" href="https://www.facebook.com/vishvumiyafoundation" target="_blank" rel="noopener">
+                                    <i class="fa fa-facebook uma-brand--facebook" aria-hidden="true"/>
+                                    <span class="uma-follow-card__name">Facebook</span>
+                                    <span class="uma-follow-card__url">facebook.com/vishvumiyafoundation</span>
+                                </a>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <a class="uma-follow-card" href="https://www.instagram.com/vishvumiyafoundationofficial" target="_blank" rel="noopener">
+                                    <i class="fa fa-instagram uma-brand--instagram" aria-hidden="true"/>
+                                    <span class="uma-follow-card__name">Instagram</span>
+                                    <span class="uma-follow-card__url">instagram.com/vishvumiyafoundationofficial</span>
+                                </a>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <a class="uma-follow-card" href="https://x.com/vishvumiya" target="_blank" rel="noopener">
+                                    <svg class="uma-follow-card__x uma-brand--x" viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true" focusable="false">
+                                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                    </svg>
+                                    <span class="uma-follow-card__name">X</span>
+                                    <span class="uma-follow-card__url">x.com/vishvumiya</span>
+                                </a>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <a class="uma-follow-card" href="https://www.youtube.com/VishvUmiyaFoundation" target="_blank" rel="noopener">
+                                    <i class="fa fa-youtube-play uma-brand--youtube" aria-hidden="true"/>
+                                    <span class="uma-follow-card__name">YouTube</span>
+                                    <span class="uma-follow-card__url">youtube.com/VishvUmiyaFoundation</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Create an account. The form posts to /web/signup, Odoo's own sign-up handler. After the account is
+         created the customer goes straight to the information page (/my/account?welcome=1) to fill in their details. -->
+    <template id="uma_account_register" name="UmaSwadam create account">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Create your account</t>
+            <div id="wrap" class="oe_structure oe_empty">
+                <section class="uma-page-head">
+                    <div class="container">
+                        <h1 class="uma-page-head__title">Create your account</h1>
+                    </div>
+                </section>
+                <section class="uma-auth">
+                    <div class="container">
+                        <div class="uma-auth__card">
+                            <t t-if="not request.env.user._is_public()">
+                                <p>You are already signed in.</p>
+                                <a class="btn btn-cta" href="/my/account">Complete my details</a>
+                            </t>
+                            <t t-else="">
+                                <!-- Came from checkout: the account is made, then the customer goes back to checkout. -->
+                                <t t-set="uma_next" t-value="request.params.get('redirect') or ''"/>
+                                <p class="uma-auth__intro">It takes a minute. After you sign up we ask for your contact and delivery details.</p>
+                                <form action="/web/signup" method="post" class="uma-auth__form">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="redirect" t-att-value="uma_next or '/my/account?welcome=1'"/>
+                                    <input type="hidden" name="token" value=""/>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="uma_name">Full name</label>
+                                        <input id="uma_name" name="name" type="text" class="form-control"
+                                               required="required" autocomplete="name"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="uma_email">Email</label>
+                                        <input id="uma_email" name="login" type="email" class="form-control"
+                                               required="required" autocomplete="username"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="uma_new_password">Password</label>
+                                        <input id="uma_new_password" name="password" type="password" class="form-control"
+                                               required="required" autocomplete="new-password"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="uma_confirm_password">Confirm password</label>
+                                        <input id="uma_confirm_password" name="confirm_password" type="password" class="form-control"
+                                               required="required" autocomplete="new-password"/>
+                                    </div>
+                                    <button type="submit" class="btn btn-cta w-100">Create my account</button>
+                                </form>
+                                <p class="uma-auth__links mt-3 mb-0">Already registered? <a t-attf-href="/account/login#{'?redirect=' + quote_plus(uma_next) if uma_next else ''}">Sign in</a></p>
+                            </t>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- The information page (My Account > Contact Details). A new customer lands here after sign-up. -->
+    <template id="uma_my_details" inherit_id="portal.portal_my_details" name="UmaSwadam details: welcome and help">
+        <xpath expr="//div[hasclass('o_portal_details')]" position="before">
+            <div t-if="request.params.get('welcome')" class="uma-welcome mb-4">
+                <h4 class="uma-welcome__title">Welcome to UmaPrasad!</h4>
+                <p class="mb-0">Please fill in your details below, including your city and state. We use them to work out the delivery charge for your order.</p>
+            </div>
+            <p t-else="" class="text-muted mb-3">Your city and state decide the delivery charge at checkout.</p>
+        </xpath>
+    </template>
+
+    <!-- Theme pages are declared with the theme model (theme.website.page); the theme copies them to the website. -->
+    <record id="uma_page_account_login" model="theme.website.page">
+        <field name="url">/account/login</field>
+        <field name="view_id" ref="uma_account_login"/>
+        <field name="is_published" eval="True"/>
+    </record>
+
+    <record id="uma_page_about_us" model="theme.website.page">
+        <field name="url">/about</field>
+        <field name="view_id" ref="uma_about_us"/>
+        <field name="is_published" eval="True"/>
+    </record>
+
+    <record id="uma_page_follow_us" model="theme.website.page">
+        <field name="url">/follow-us</field>
+        <field name="view_id" ref="uma_follow_us"/>
+        <field name="is_published" eval="True"/>
+    </record>
+
+    <record id="uma_page_account_register" model="theme.website.page">
+        <field name="url">/account/register</field>
+        <field name="view_id" ref="uma_account_register"/>
+        <field name="is_published" eval="True"/>
+    </record>
+
+</odoo>

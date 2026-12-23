@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Auto-submitting form to AblePay. The button is the fallback if the script does not run. -->
+    <template id="ablepay_redirect_form" name="AblePay: sending you to the payment page">
+        <t t-call="website.layout">
+            <div id="wrap" class="container py-5 text-center">
+                <h3>Taking you to AblePay to complete the payment</h3>
+                <form id="ablepay_form" method="post" t-att-action="action" class="mt-4">
+                    <t t-foreach="redirect_fields.items()" t-as="item">
+                        <input type="hidden" t-att-name="item[0]" t-att-value="item[1]"/>
+                    </t>
+                    <button type="submit" class="btn btn-primary btn-lg">Continue to AblePay</button>
+                </form>
+            </div>
+            <script type="text/javascript">document.getElementById('ablepay_form').submit();</script>
+        </t>
+    </template>
+
+    <template id="ablepay_pay_error" name="AblePay: payment could not start">
+        <t t-call="website.layout">
+            <div id="wrap" class="container py-5">
+                <h3>We could not start the payment</h3>
+                <p t-esc="message"/>
+                <a class="btn btn-primary" href="/shop/payment">Back to payment</a>
+            </div>
+        </t>
+    </template>
+
+    <template id="ablepay_result" name="AblePay: payment result">
+        <t t-call="website.layout">
+            <div id="wrap" class="container py-5">
+                <t t-if="attempt.state == 'paid'">
+                    <h3>Payment received</h3>
+                    <p>We have your payment. We are confirming your order and will show it here shortly.</p>
+                </t>
+                <t t-elif="attempt.state == 'pending'">
+                    <h3>Waiting for your payment</h3>
+                    <p>This page updates by itself. If you closed the AblePay page, you can start the payment again from your cart.</p>
+                    <a class="btn btn-primary" href="/shop/payment">Back to payment</a>
+                </t>
+                <t t-elif="attempt.state == 'needs_review'">
+                    <h3>Your payment is being checked</h3>
+                    <p>We will confirm your order once the payment is verified. Please contact us if you have questions.</p>
+                </t>
+                <t t-else="">
+                    <h3>Payment not completed</h3>
+                    <p t-if="attempt.error_desc" t-esc="attempt.error_desc"/>
+                    <a class="btn btn-primary" href="/shop/payment">Try again</a>
+                </t>
+                <p class="small text-muted mt-4">Reference: <span t-esc="attempt.reference"/></p>
+            </div>
+            <script t-if="attempt.state == 'pending'" type="text/javascript">setTimeout(function () { window.location.reload(); }, 5000);</script>
+        </t>
+    </template>
+</odoo>

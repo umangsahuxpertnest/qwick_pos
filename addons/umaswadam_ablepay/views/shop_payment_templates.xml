@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Adds the AblePay Pay button to the shop's payment step. The core template is not changed; this
+         only appends a block inside the cart's non-free section, and it is removed on uninstall. -->
+    <template id="ablepay_payment_button" inherit_id="website_sale.payment">
+        <xpath expr="//div[@name='website_sale_non_free_cart']" position="inside">
+            <t t-set="ablepay_show" t-value="request.env['umaswadam.ablepay.config'].sudo()._show_button(request.env.user)"/>
+            <div t-if="ablepay_show" id="ablepay_payment" class="mt-4 p-3 border rounded">
+                <h5 class="mb-2">Pay online with AblePay</h5>
+                <p class="text-muted small mb-3">Card, UPI, netbanking and wallets. You will be taken to AblePay's secure page.</p>
+                <form method="post" action="/shop/ablepay/pay">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn btn-primary btn-lg">Pay with AblePay</button>
+                </form>
+            </div>
+        </xpath>
+    </template>
+</odoo>

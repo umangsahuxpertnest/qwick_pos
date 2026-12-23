@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Shop landing. "/" opens the shop (website.homepage_url = /shop), so the home sections sit on
+        the shop page. They show only on the plain shop page: not on a category, a search, or page 2
+        onwards.
+
+        Order (client request 2026-11-17): banner slider above the product grid; customer video
+        reviews and the four feature boxes below it, just above the footer.
+        "Shop by Category" moved from here to the shop's left column, under Tags (views/shop.xml).
+        The "Bestselling Products" row under the slider was removed at the client's request
+        (2026-11-24, 18.0.1.11.0).
+
+        Everything reads live data: the slides are the banners of the umaswadam_banner module
+        (Website > Homepage Banners) when that module is installed, otherwise the category pictures,
+        and the videos are the approved video reviews of umaswadam_reviews. Nothing is hard-coded to a
+        product id.
+    -->
+
+    <!-- The landing sections, placed before the shop container. "oe_website_sale" lets the
+         wishlist and cart widgets bind to the cards here as they do in the grid. -->
+    <template id="uma_landing" inherit_id="website_sale.products" name="UmaPrasad shop landing">
+        <xpath expr="//div[@id='wrap']/div[hasclass('oe_structure')][1]" position="after">
+            <t t-set="uma_landing_on" t-value="not category and not request.params.get('search') and request.params.get('page', '1') in ('1', '', None)"/>
+            <t t-if="uma_landing_on">
+                <t t-set="uma_cat_chawana" t-value="request.env['product.public.category'].search([('name', '=', 'Chawana')], limit=1)"/>
+                <t t-set="uma_cat_namkeen" t-value="request.env['product.public.category'].search([('name', '=', 'Namkeen')], limit=1)"/>
+                <t t-set="uma_cat_sweets" t-value="request.env['product.public.category'].search([('name', '=', 'Sweets')], limit=1)"/>
+                <t t-set="uma_has_banners" t-value="'umaswadam.banner' in request.env"/>
+                <t t-set="uma_banners" t-value="request.env['umaswadam.banner'].sudo().search([('active', '=', True)]) if uma_has_banners else []"/>
+                <!-- Picture slides need umaswadam_banner 18.0.1.1.0. With an older one every slide is a text slide. -->
+                <t t-set="uma_banner_pictures" t-value="uma_has_banners and 'wide_image' in request.env['umaswadam.banner']._fields"/>
+
+                <t t-if="not uma_has_banners">
+                <section class="uma-hero oe_website_sale" data-uma-slider="" aria-roledescription="carousel" aria-label="Featured products">
+                    <div class="uma-hero__slides">
+                        <!-- Slide 1: the brand line from the brief. Its picture is the Namkeen category picture. -->
+                        <div class="uma-slide uma-slide--active" role="group" aria-roledescription="slide" aria-label="1 of 3">
+                            <div class="container uma-slide__inner">
+                                <div class="uma-slide__text">
+                                    <h1 class="uma-slide__title">Authentic Indian Namkeen &amp; Snacks</h1>
+                                    <p class="uma-slide__sub">Traditional taste, premium quality, and freshness in every bite.</p>
+                                    <a class="btn btn-cta btn-lg" href="/shop">Shop Now</a>
+                                </div>
+                                <div class="uma-slide__media" t-if="uma_cat_namkeen and uma_cat_namkeen.image_1024">
+                                    <img class="uma-slide__img" t-att-src="website.image_url(uma_cat_namkeen, 'image_1024')" alt="Assorted Indian namkeen"/>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Slide 2: Freshly made and hygienically packed. -->
+                        <div class="uma-slide" role="group" aria-roledescription="slide" aria-label="2 of 3">
+                            <div class="container uma-slide__inner">
+                                <div class="uma-slide__text">
+                                    <h2 class="uma-slide__title">Freshly Made &amp; Hygienically Packed</h2>
+                                    <p class="uma-slide__sub">Chawana and farsan, made fresh for every order.</p>
+                                    <a class="btn btn-cta btn-lg" t-att-href="('/shop/category/%s' % slug(uma_cat_chawana)) if uma_cat_chawana else '/shop'">Shop Chawana</a>
+                                </div>
+                                <div class="uma-slide__media" t-if="uma_cat_chawana and uma_cat_chawana.image_1024">
+                                    <img class="uma-slide__img" t-att-src="website.image_url(uma_cat_chawana, 'image_1024')" alt="Chawana snack mix"/>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Slide 3: the whole range. -->
+                        <div class="uma-slide" role="group" aria-roledescription="slide" aria-label="3 of 3">
+                            <div class="container uma-slide__inner">
+                                <div class="uma-slide__text">
+                                    <h2 class="uma-slide__title">Namkeen, Chips, Farsan &amp; Sweets</h2>
+                                    <p class="uma-slide__sub">Everything from the UmaPrasad kitchen, in one place.</p>
+                                    <a class="btn btn-cta btn-lg" href="/shop">Browse all products</a>
+                                </div>
+                                <div class="uma-slide__media" t-if="uma_cat_sweets and uma_cat_sweets.image_1024">
+                                    <img class="uma-slide__img" t-att-src="website.image_url(uma_cat_sweets, 'image_1024')" alt="Kaju katri sweet"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="uma-slider__btn uma-slider__btn--prev" aria-label="Previous slide">
+                        <i class="fa fa-chevron-left" aria-hidden="true"/>
+                    </button>
+                    <button type="button" class="uma-slider__btn uma-slider__btn--next" aria-label="Next slide">
+                        <i class="fa fa-chevron-right" aria-hidden="true"/>
+                    </button>
+                    <div class="uma-slider__dots" role="tablist" aria-label="Choose slide">
+                        <button type="button" class="uma-slider__dot uma-slider__dot--active" aria-label="Slide 1" aria-selected="true"/>
+                        <button type="button" class="uma-slider__dot" aria-label="Slide 2" aria-selected="false"/>
+                        <button type="button" class="uma-slider__dot" aria-label="Slide 3" aria-selected="false"/>
+                    </div>
+                </section>
+                </t>
+                <t t-else="">
+                <!-- Banners from Website > Homepage Banners. Hidden when no banner is active. -->
+                <section t-if="uma_banners" class="uma-hero oe_website_sale" data-uma-slider="" aria-roledescription="carousel" aria-label="Featured products">
+                    <div class="uma-hero__slides">
+                        <t t-foreach="uma_banners" t-as="banner">
+                            <t t-set="uma_wide" t-value="uma_banner_pictures and banner.wide_image"/>
+                            <t t-set="uma_phone" t-value="uma_wide and banner.mobile_image"/>
+                            <div t-attf-class="uma-slide{{ ' uma-slide--wide' if uma_wide else '' }}{{ ' uma-slide--has-phone' if uma_phone else '' }}{{ ' uma-slide--active' if banner_first else '' }}" role="group" aria-roledescription="slide" t-attf-aria-label="{{ banner_index + 1 }} of {{ banner_size }}">
+                                <!-- Picture slide: the designed banner is the slide, edge to edge, and links to the button link.
+                                     The headline is its description (and the page heading on the first slide). -->
+                                <t t-if="uma_wide">
+                                    <h1 t-if="banner_first" class="visually-hidden" t-esc="banner.title"/>
+                                    <a class="uma-slide__wide" t-att-href="banner.button_url or '/shop'">
+                                        <picture>
+                                            <source t-if="uma_phone" media="(max-width: 767.98px)" width="800" height="800"
+                                                    t-att-srcset="website.image_url(banner, 'mobile_image')"/>
+                                            <img class="uma-slide__wide-img" width="1920" height="600"
+                                                 t-att-src="website.image_url(banner, 'wide_image')" t-att-alt="banner.title"/>
+                                        </picture>
+                                    </a>
+                                </t>
+                                <div t-else="" class="container uma-slide__inner">
+                                    <div class="uma-slide__text">
+                                        <h1 t-if="banner_first" class="uma-slide__title" t-esc="banner.title"/>
+                                        <h2 t-else="" class="uma-slide__title" t-esc="banner.title"/>
+                                        <p t-if="banner.subtitle" class="uma-slide__sub" t-esc="banner.subtitle"/>
+                                        <a t-if="banner.button_text" class="btn btn-cta btn-lg" t-att-href="banner.button_url or '/shop'" t-esc="banner.button_text"/>
+                                    </div>
+                                    <div t-if="banner.image" class="uma-slide__media">
+                                        <img class="uma-slide__img" t-att-src="website.image_url(banner, 'image')" t-att-alt="banner.title"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <button type="button" class="uma-slider__btn uma-slider__btn--prev" aria-label="Previous slide">
+                        <i class="fa fa-chevron-left" aria-hidden="true"/>
+                    </button>
+                    <button type="button" class="uma-slider__btn uma-slider__btn--next" aria-label="Next slide">
+                        <i class="fa fa-chevron-right" aria-hidden="true"/>
+                    </button>
+                    <div class="uma-slider__dots" role="tablist" aria-label="Choose slide">
+                        <t t-foreach="uma_banners" t-as="banner">
+                            <button type="button" t-attf-class="uma-slider__dot{{ ' uma-slider__dot--active' if banner_first else '' }}" t-attf-aria-label="Slide {{ banner_index + 1 }}" t-attf-aria-selected="{{ 'true' if banner_first else 'false' }}"/>
+                        </t>
+                    </div>
+                </section>
+                </t>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- The bottom of the landing, after the product grid and its pager, just above the footer:
+         customer video reviews, then the four feature boxes. Same condition as the top sections. -->
+    <template id="uma_landing_bottom" inherit_id="website_sale.products" name="UmaPrasad shop landing: bottom sections">
+        <xpath expr="//div[@id='wrap']" position="inside">
+            <t t-if="not category and not request.params.get('search') and request.params.get('page', '1') in ('1', '', None)">
+                <t t-call="theme_umaswadam.uma_video_reviews"/>
+                <t t-call="theme_umaswadam.uma_trust_band"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Customer video reviews: the approved video reviews of umaswadam_reviews, newest approval first,
+         in a row that scrolls sideways. The cards, the arrows and click-to-play come from that module
+         (its card template, its stylesheet under .uma-reviews-embed, and its script); without the module
+         this section is not drawn. With no approved video yet, it invites customers to send one. -->
+    <template id="uma_video_reviews" name="UmaPrasad customer video reviews">
+        <t t-if="'uma.review' in request.env">
+            <t t-set="uma_videos" t-value="request.env['uma.review'].sudo().search([('state', '=', 'approved'), ('review_type', '=', 'video'), ('youtube_id', '!=', False)], limit=8)"/>
+            <section class="uma-section uma-home-videos uma-reviews-embed" data-uma-carousel="" aria-labelledby="uma-home-videos-title">
+                <div class="container">
+                    <div class="uma-section-head">
+                        <h2 id="uma-home-videos-title" class="uma-section-title">Customer Video Reviews</h2>
+                        <div class="uma-home-videos__actions">
+                            <t t-if="len(uma_videos) &gt; 1">
+                                <button type="button" class="uma-reviews__arrow" data-uma-scroll="-1" aria-label="Previous videos">
+                                    <i class="fa fa-chevron-left" aria-hidden="true"/>
+                                </button>
+                                <button type="button" class="uma-reviews__arrow" data-uma-scroll="1" aria-label="Next videos">
+                                    <i class="fa fa-chevron-right" aria-hidden="true"/>
+                                </button>
+                            </t>
+                            <a class="uma-section-link" t-att-href="'/reviews?type=video' if uma_videos else '/reviews'">See all reviews</a>
+                        </div>
+                    </div>
+                    <div t-if="uma_videos" class="uma-videos__track">
+                        <t t-foreach="uma_videos" t-as="review">
+                            <t t-call="umaswadam_reviews.video_card"/>
+                        </t>
+                    </div>
+                    <div t-else="" class="uma-home-videos__empty">
+                        <span class="uma-home-videos__empty-icon" aria-hidden="true"><i class="fa fa-youtube-play"/></span>
+                        <div class="uma-home-videos__empty-text">
+                            <h3>Share your UmaPrasad moment</h3>
+                            <p>Record a short video about your favourite snack, put it on YouTube and send us the link. Approved videos appear here.</p>
+                        </div>
+                        <a class="btn btn-cta" href="/reviews#write-review">Send a video review</a>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- Feature boxes: the four lines from the brief. Cream band with white boxes. -->
+    <template id="uma_trust_band" name="UmaPrasad feature boxes">
+        <section class="uma-trust" aria-label="Why UmaPrasad">
+            <div class="container">
+                <div class="row g-3 g-lg-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="uma-trust__item">
+                            <span class="uma-trust__icon"><i class="fa fa-leaf" aria-hidden="true"/></span>
+                            <h3 class="uma-trust__title">Traditional Recipes</h3>
+                            <p class="uma-trust__text">Authentic &amp; Trusted</p>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="uma-trust__item">
+                            <span class="uma-trust__icon"><i class="fa fa-star" aria-hidden="true"/></span>
+                            <h3 class="uma-trust__title">Premium Quality</h3>
+                            <p class="uma-trust__text">Handpicked Ingredients</p>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="uma-trust__item">
+                            <span class="uma-trust__icon"><i class="fa fa-truck" aria-hidden="true"/></span>
+                            <h3 class="uma-trust__title">Fast &amp; Safe Delivery</h3>
+                            <p class="uma-trust__text">Across India</p>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <a class="uma-trust__item uma-trust__item--link" href="/contactus">
+                            <span class="uma-trust__icon"><i class="fa fa-headphones" aria-hidden="true"/></span>
+                            <h3 class="uma-trust__title">Customer Support</h3>
+                            <p class="uma-trust__text">We're Here to Help</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- Quantity selector and add to cart. Used by the landing cards and the grid cards.
+         A product with more than one possible variant (a pack choice) goes to its page instead:
+         the card cannot know which variant the customer wants. -->
+    <template id="uma_card_actions" name="UmaPrasad card: quantity and add to cart">
+        <t t-set="uma_card_variant" t-value="product._get_first_possible_variant_id()"/>
+        <div class="uma-card__actions">
+            <t t-if="uma_card_variant and product.product_variant_count == 1">
+                <div class="uma-qty" role="group" t-attf-aria-label="Quantity for #{product.name}">
+                    <button type="button" class="uma-qty__btn" data-uma-step="-1" aria-label="Decrease quantity">−</button>
+                    <input type="number" class="uma-qty__input" value="1" min="1" max="99" inputmode="numeric"
+                           aria-label="Quantity"/>
+                    <button type="button" class="uma-qty__btn" data-uma-step="1" aria-label="Increase quantity">+</button>
+                </div>
+                <button type="button" class="btn btn-cta uma-add" t-att-data-uma-product-id="uma_card_variant">
+                    Add to cart
+                </button>
+            </t>
+            <a t-else="" class="btn btn-cta uma-add" t-att-href="product.website_url">Select pack</a>
+        </div>
+    </template>
+
+    <!-- The landing card. The wishlist button is the wishlist module's own markup (its JS listens for it). -->
+    <template id="uma_product_card" name="UmaPrasad product card">
+        <t t-set="uma_in_wish" t-value="product in products_in_wishlist"/>
+        <t t-set="uma_wish_variant" t-value="product._get_first_possible_variant_id()"/>
+        <article class="uma-card h-100">
+            <div class="uma-card__media">
+                <a t-att-href="product.website_url" class="uma-card__img-link" tabindex="-1" aria-hidden="true">
+                    <img class="uma-card__img" loading="lazy" t-att-alt="product.name"
+                         t-att-src="website.image_url(product, 'image_512')"/>
+                </a>
+                <button t-if="uma_wish_variant and product.type != 'combo'" type="button"
+                        class="uma-card__wish o_add_wishlist" role="button"
+                        t-att-disabled="uma_in_wish"
+                        t-att-data-product-template-id="product.id"
+                        t-att-data-product-product-id="uma_wish_variant"
+                        data-action="o_wishlist" title="Add to Wishlist" aria-label="Add to wishlist">
+                    <i class="fa fa-heart" aria-hidden="true"/>
+                </button>
+            </div>
+            <div class="uma-card__body">
+                <h3 class="uma-card__name">
+                    <a t-att-href="product.website_url" t-out="product.name"/>
+                </h3>
+                <div class="uma-card__price">
+                    <span class="uma-card__price-now" t-out="uma_prices['price_reduce']"
+                          t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                    <del t-if="'base_price' in uma_prices and uma_prices['base_price'] &gt; uma_prices['price_reduce']"
+                         class="uma-card__price-was" t-out="uma_prices['base_price']"
+                         t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                </div>
+                <t t-call="theme_umaswadam.uma_card_actions"/>
+            </div>
+        </article>
+    </template>
+
+</odoo>

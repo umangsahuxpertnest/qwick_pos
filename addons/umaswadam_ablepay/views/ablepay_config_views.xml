@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ablepay_config_form" model="ir.ui.view">
+        <field name="name">umaswadam.ablepay.config.form</field>
+        <field name="model">umaswadam.ablepay.config</field>
+        <field name="arch" type="xml">
+            <form string="AblePay Settings" create="0" delete="0">
+                <header>
+                    <button name="action_check_connection" type="object" string="Check connection" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Switch">
+                            <field name="enabled"/>
+                            <field name="mode"/>
+                            <field name="staff_only" invisible="mode != 'test'"/>
+                        </group>
+                        <group string="AblePay account">
+                            <field name="merchant_id"/>
+                            <field name="api_host"/>
+                            <field name="api_key" password="True"/>
+                            <field name="salt" password="True"/>
+                        </group>
+                    </group>
+                    <group string="Give these to AblePay">
+                        <field name="webhook_url" readonly="1"/>
+                        <field name="return_url" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ablepay_settings" model="ir.actions.server">
+        <field name="name">AblePay Settings</field>
+        <field name="model_id" ref="model_umaswadam_ablepay_config"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+    </record>
+</odoo>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Shipping & Returns page, linked from the footer.
+        The delivery part states the rates that umaswadam_delivery charges (per 1 kg step).
+        The returns part is a draft that the client has not approved yet. The page is NOT published
+        (no footer or product-page link to it) until the client approves the text.
+    -->
+    <template id="uma_shipping_returns" name="UmaPrasad shipping and returns">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Shipping &amp; Returns</t>
+            <div id="wrap" class="oe_structure oe_empty">
+                <section class="uma-page-head">
+                    <div class="container">
+                        <h1 class="uma-page-head__title">Shipping &amp; Returns</h1>
+                    </div>
+                </section>
+                <section class="uma-policy">
+                    <div class="container">
+                        <div class="uma-policy__card">
+                            <h2 class="uma-policy__title">Delivery across India</h2>
+                            <p>We deliver across India. The delivery charge depends on where the order is going and how heavy it is:</p>
+                            <ul class="uma-policy__rates">
+                                <li><strong>Same city as UmaPrasad</strong> &#183; ₹25 per kg</li>
+                                <li><strong>Another city in the same state</strong> &#183; ₹30 per kg</li>
+                                <li><strong>Another state</strong> &#183; ₹60 per kg</li>
+                            </ul>
+                            <p>A started kilogram is charged as a full kilogram: 1.5 kg is charged as 2 kg, and 2 kg is also charged as 2 kg.
+                                The delivery charge is shown at checkout before you pay.</p>
+                        </div>
+                        <div class="uma-policy__card">
+                            <h2 class="uma-policy__title">Returns and damaged packs</h2>
+                            <p>Our snacks are packed fresh and sealed, so we cannot take back a pack once it has been opened.</p>
+                            <p>If your order arrives damaged or not as ordered, contact us as soon as possible after delivery with your order number and a photo of the pack.
+                                We will replace the item or refund it.</p>
+                            <p class="mb-0">For help with an order, <a href="/contactus">contact us</a>.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <record id="uma_page_shipping_returns" model="theme.website.page">
+        <field name="url">/shipping-returns</field>
+        <field name="view_id" ref="uma_shipping_returns"/>
+        <field name="is_published" eval="False"/>
+    </record>
+
+</odoo>
