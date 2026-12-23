@@ -121,30 +121,42 @@
             </form>
 
             <t t-set="uma_options" t-value="product._uma_delivery_options()"/>
+            <t t-set="uma_double_kg" t-value="product._uma_delivery_double_from()"/>
+            <t t-set="uma_has_dates" t-value="any(option['date_label'] for option in uma_options)"/>
+            <t t-set="uma_money" t-value="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
             <div t-if="uma_options" class="uma-delivery-card__charges">
                 <h3 class="uma-delivery-card__subtitle">Shipping charges</h3>
-                <table class="table table-sm uma-zone-table mb-2">
+                <table class="table table-sm uma-zone-table mb-2" t-att-data-uma-columns="3 if uma_double_kg else 2">
                     <thead>
                         <tr>
                             <th scope="col">Delivery to</th>
-                            <th scope="col" class="text-end">Charge</th>
-                            <th scope="col" class="text-end">Expected</th>
+                            <t t-if="uma_double_kg">
+                                <th scope="col" class="text-end">Under <t t-out="uma_double_kg"/> kg</th>
+                                <th scope="col" class="text-end"><t t-out="uma_double_kg"/> kg or more</th>
+                            </t>
+                            <th t-else="" scope="col" class="text-end">Charge</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr t-foreach="uma_options" t-as="option" t-att-data-zone="option['zone']">
-                            <th scope="row" class="fw-normal" t-out="option['label']"/>
+                            <th scope="row" class="fw-normal">
+                                <t t-out="option['label']"/>
+                                <small t-if="option['date_label']" class="d-block text-muted uma-zone-table__eta">Expected by <t t-out="option['date_label']"/></small>
+                            </th>
                             <td class="text-end">
-                                <span t-out="option['price']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
-                            </td>
-                            <td class="text-end">
-                                <span t-if="option['date_label']" t-out="option['date_label']"/>
+                                <span t-if="option['price'] is not None" t-out="option['price']" t-options="uma_money"/>
                                 <span t-else="" class="text-muted">&#8212;</span>
+                            </td>
+                            <td t-if="uma_double_kg" class="text-end">
+                                <span t-out="option['heavy_price']" t-options="uma_money"/>
                             </td>
                         </tr>
                     </tbody>
                 </table>
-                <p class="small text-muted mb-0">Charge for one unit, per 1 kg step. Expected dates count working days from today, not Sundays.</p>
+                <p t-if="uma_double_kg or uma_has_dates" class="small text-muted mb-0">
+                    <t t-if="uma_double_kg">The charge depends on the total weight of your order.</t>
+                    <t t-if="uma_has_dates">Expected dates count working days from today, not Sundays.</t>
+                </p>
             </div>
 
             <ul class="uma-delivery-card__perks list-unstyled mb-0">

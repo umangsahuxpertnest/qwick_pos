@@ -3,7 +3,7 @@
 
     <!--
         Shipping & Returns page, linked from the footer.
-        The delivery part states the rates that umaswadam_delivery charges (per 1 kg step).
+        The delivery part states the rates that umaswadam_delivery charges (double from 1 kg).
         The returns part is a draft that the client has not approved yet. The page is NOT published
         (no footer or product-page link to it) until the client approves the text.
     -->
@@ -20,13 +20,13 @@
                     <div class="container">
                         <div class="uma-policy__card">
                             <h2 class="uma-policy__title">Delivery across India</h2>
-                            <p>We deliver across India. The delivery charge depends on where the order is going and how heavy it is:</p>
+                            <p>We deliver across India. The delivery charge depends on where the order is going and on its total weight:</p>
                             <ul class="uma-policy__rates">
-                                <li><strong>Same city as UmaPrasad</strong> &#183; ₹25 per kg</li>
-                                <li><strong>Another city in the same state</strong> &#183; ₹30 per kg</li>
-                                <li><strong>Another state</strong> &#183; ₹60 per kg</li>
+                                <li><strong>Same city as UmaPrasad</strong> &#183; ₹30 under 1 kg, ₹60 for 1 kg or more</li>
+                                <li><strong>Another city in the same state</strong> &#183; ₹35 under 1 kg, ₹70 for 1 kg or more</li>
+                                <li><strong>Another state</strong> &#183; ₹90 under 1 kg, ₹180 for 1 kg or more</li>
                             </ul>
-                            <p>A started kilogram is charged as a full kilogram: 1.5 kg is charged as 2 kg, and 2 kg is also charged as 2 kg.
+                            <p>An order of 1 kg or more pays double the delivery charge, however heavy it is.
                                 The delivery charge is shown at checkout before you pay.</p>
                         </div>
                         <div class="uma-policy__card">

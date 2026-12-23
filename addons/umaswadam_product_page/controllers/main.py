@@ -35,7 +35,16 @@ class UmaProductPage(http.Controller):
             return {'status': 'error', 'message': _('Delivery charges are not set up for this product.')}
 
         place_label = ', '.join(part for part in (district, state) if part)
-        price = format_amount(request.env, option['price'], request.website.currency_id)
+        currency = request.website.currency_id
+        if option['price'] is None:  # this product alone reaches the weight that doubles the charge
+            price = format_amount(request.env, option['heavy_price'], currency)
+        elif option['heavy_price'] is None:  # the charge never doubles
+            price = format_amount(request.env, option['price'], currency)
+        else:
+            price = _('%(light)s (%(heavy)s for orders of %(kg)s kg or more)',
+                      light=format_amount(request.env, option['price'], currency),
+                      heavy=format_amount(request.env, option['heavy_price'], currency),
+                      kg=product._uma_delivery_double_from())
         if option['date_label']:
             message = _('Delivers to %s. Charge %s, expected by %s.') % (place_label, price, option['date_label'])
         else:

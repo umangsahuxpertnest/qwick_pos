@@ -215,7 +215,8 @@ $pp-shadow: 0 6px 18px rgba(72, 28, 14, .10);
                 color: $pp-primary;
             }
         }
-        // The card is a third of a laptop screen, so the labels wrap and the three columns share the width.
+        // The card is a third of a laptop screen, so the labels wrap and the three columns (zone, under 1 kg,
+        // 1 kg or more) share the width.
         .uma-zone-table {
             width: 100%;
             table-layout: fixed;
@@ -232,6 +233,9 @@ $pp-shadow: 0 6px 18px rgba(72, 28, 14, .10);
             td:nth-child(2),
             th:nth-child(2) {
                 width: 24%;
+            }
+            .uma-zone-table__eta {
+                font-size: .75rem;
             }
             thead th {
                 font-size: .8rem;

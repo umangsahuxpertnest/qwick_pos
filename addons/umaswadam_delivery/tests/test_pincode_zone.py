@@ -110,4 +110,4 @@ class TestPincodeZone(TransactionCase):
         })
         rate = self.carrier.uma_zone_rate_shipment(order)
         self.assertTrue(rate['success'])
-        self.assertEqual(rate['price'], 50)  # 1.5 kg = 2 steps at the same-city rate
+        self.assertEqual(rate['price'], 50)  # 1.5 kg is 1 kg or more: double the same-city charge

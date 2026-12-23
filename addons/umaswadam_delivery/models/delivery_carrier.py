@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
-import math
-
 from odoo import fields, models
+from odoo.tools import float_compare
 
 from odoo.addons.umaswadam_pincode.tools import squash, state_words
 
@@ -15,17 +14,19 @@ class DeliveryCarrier(models.Model):
     _inherit = 'delivery.carrier'
 
     delivery_type = fields.Selection(
-        selection_add=[('uma_zone', 'Zone charge (city, state, weight)')],
+        selection_add=[('uma_zone', 'Zone charge (PIN code zone, order weight)')],
         ondelete={'uma_zone': 'set default'},
     )
-    uma_step_kg = fields.Float(
-        string='Weight step (kg)',
+    uma_rate_same_city = fields.Float(string='Same city as the company', default=30.0)
+    uma_rate_same_state = fields.Float(string='Another city, same state', default=35.0)
+    uma_rate_other_state = fields.Float(string='Another state', default=90.0)
+    uma_double_from_kg = fields.Float(
+        string='Double the charge from (kg)',
         default=1.0,
-        help='Each started step is charged: with 1 kg steps, 1.5 kg is 2 steps and 2 kg is also 2 steps.',
+        digits=(12, 3),
+        help="An order that weighs this much or more pays twice its zone's charge; a lighter order pays the "
+             "charge once. With 1 kg: 900 g pays the charge, 1 kg and 3 kg pay double. 0 never doubles.",
     )
-    uma_rate_same_city = fields.Float(string='Per step: same city as the company', default=25.0)
-    uma_rate_same_state = fields.Float(string='Per step: another city, same state', default=30.0)
-    uma_rate_other_state = fields.Float(string='Per step: another state', default=60.0)
     uma_same_city_districts = fields.Char(
         string='Same-city districts',
         help="Postal districts charged the same-city rate, separated by commas, spelled as India Post spells "
@@ -89,13 +90,17 @@ class DeliveryCarrier(models.Model):
         }[zone]
 
     def _uma_zone_rate(self, partner, company_partner):
-        """Rate per step for a delivery address."""
+        """The zone's charge for a delivery address, before the weight rule."""
         return self._uma_zone_price(self._uma_zone_for_partner(partner, company_partner))
 
-    def _uma_zone_steps(self, weight_kg):
-        """Started steps: 1.5 kg with 1 kg steps is 2 steps. Never less than one step."""
-        step = self.uma_step_kg or 1.0
-        return max(1, math.ceil(round(weight_kg / step, 6)))
+    def _uma_weight_factor(self, weight_kg):
+        """2 for an order of the 'Double the charge from' weight or more, otherwise 1. Grams decide, so four
+        250 g packs (1.000 kg) are doubled and 990 g is not."""
+        self.ensure_one()
+        limit = self.uma_double_from_kg
+        if limit > 0 and float_compare(weight_kg or 0.0, limit, precision_digits=3) >= 0:
+            return 2
+        return 1
 
     # === Delivery provider hooks ===
 
@@ -103,8 +108,8 @@ class DeliveryCarrier(models.Model):
         self.ensure_one()
         partner = order.partner_shipping_id or order.partner_id
         company_partner = order.company_id.partner_id
-        steps = self._uma_zone_steps(order._get_estimated_weight())
-        price = self._uma_zone_rate(partner, company_partner) * steps
+        factor = self._uma_weight_factor(order._get_estimated_weight())
+        price = self._uma_zone_rate(partner, company_partner) * factor
         return {'success': True, 'price': price, 'error_message': False, 'warning_message': False}
 
     def uma_zone_send_shipping(self, pickings):

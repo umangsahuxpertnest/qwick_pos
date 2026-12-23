@@ -86,8 +86,19 @@ class ProductTemplate(models.Model):
             return 'other_state'
         return carrier._uma_zone_for_place(districts, state_name, company_partner)
 
+    def _uma_delivery_double_from(self):
+        """The weight from which delivery costs double, as text for the charge table ("1", "1.5"). Empty when
+        the method never doubles (its "Double the charge from" weight is 0)."""
+        self.ensure_one()
+        carrier = self._uma_zone_carrier()
+        if not carrier or carrier.uma_double_from_kg <= 0:
+            return ''
+        return ('%.3f' % carrier.uma_double_from_kg).rstrip('0').rstrip('.')
+
     def _uma_delivery_options(self):
-        """Delivery charge for one unit of this product in each zone, from the 'Delivery charge' method.
+        """Delivery charges in each zone, from the 'Delivery charge' method: 'price' for an order under the
+        doubling weight (None when this product alone reaches it), 'heavy_price' for an order of that weight or
+        more (None when the method never doubles).
 
         Empty when no published zone-charge method exists, which hides the delivery card's charge table.
         """
@@ -98,7 +109,8 @@ class ProductTemplate(models.Model):
         company_partner = (self.company_id or self.env.company).partner_id
         city = carrier._uma_same_city_label(company_partner)
         state = company_partner.state_id.name or ''
-        steps = carrier._uma_zone_steps(self.weight)
+        doubles = carrier.uma_double_from_kg > 0
+        light = carrier._uma_weight_factor(self.weight) == 1  # one unit of this product stays under the weight
         zones = [
             ('same_city',
              _('Same city (%s)', city) if city else _('Same city'),
@@ -113,7 +125,8 @@ class ProductTemplate(models.Model):
         return [{
             'zone': zone,
             'label': label,
-            'price': rate * steps,
+            'price': rate if light else None,
+            'heavy_price': rate * 2 if doubles else None,
             'days': days,
             'date_label': carrier._uma_expected_label(days),
         } for zone, label, rate, days in zones]

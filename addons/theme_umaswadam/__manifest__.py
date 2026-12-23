@@ -32,7 +32,7 @@ and no other module depends on it.
     """,
     'author': 'Yogashna',
     'category': 'Inventory/Inventory',
-    'version': '18.0.1.12.0',
+    'version': '18.0.1.13.0',
     'license': 'LGPL-3',
     'depends': ['website', 'website_sale', 'website_sale_wishlist', 'portal'],
     'data': [
