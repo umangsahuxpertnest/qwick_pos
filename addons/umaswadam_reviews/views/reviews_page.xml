@@ -151,94 +151,109 @@
                                     <ol>
                                         <li>Record a short video (under 2 minutes) about your UmaPrasad snacks.</li>
                                         <li>Upload it to YouTube. Set it to public or unlisted.</li>
-                                        <li>Copy the video link, paste it in the form, and add your name and rating.</li>
+                                        <li>Sign in, copy the video link into the form, choose the product you bought, and add your rating.</li>
                                     </ol>
-                                    <p class="uma-write__note">Reviews appear on this page only after our team approves them. We never show your email address.</p>
+                                    <p class="uma-write__note">Only customers who have bought a product can review it. Reviews appear on this page only after our team approves them.</p>
                                 </div>
                             </div>
                             <div class="col-lg-7">
-                                <div t-if="form_errors" class="uma-write__errors" role="alert">
-                                    <p class="mb-1">Please check the form:</p>
-                                    <ul class="mb-0">
-                                        <li t-foreach="form_errors.values()" t-as="message" t-esc="message"/>
-                                    </ul>
+                                <!-- Signed out: reviews come from customers who bought the product, so sign in first. -->
+                                <div t-if="form_access == 'signed_out'" class="uma-write__gate">
+                                    <h3>Bought from UmaPrasad?</h3>
+                                    <p>Only customers who have bought a product can review it. Sign in with the account you ordered with, and you can review the products you bought.</p>
+                                    <a class="btn btn-cta btn-lg" t-att-href="login_url">Sign in to write a review</a>
                                 </div>
-                                <form class="uma-write__form" method="post" action="/reviews/submit">
-                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                    <!-- Hidden from people, filled in only by bots. -->
-                                    <div class="uma-hp" aria-hidden="true">
-                                        <label>Leave this field empty
-                                            <input type="text" name="nickname_check" tabindex="-1" autocomplete="off"/>
-                                        </label>
+                                <!-- Signed in, nothing bought yet. -->
+                                <div t-elif="form_access == 'not_bought'" class="uma-write__gate">
+                                    <h3>Reviews come from our customers</h3>
+                                    <p>Only customers who have bought a product can review it. Your account has no completed orders yet. Once you have bought from us, you can come back and review what you bought.</p>
+                                    <a class="btn btn-cta btn-lg" href="/shop">Shop now</a>
+                                </div>
+                                <!-- Signed in, and every product bought already has a review from this customer. -->
+                                <div t-elif="form_access == 'all_reviewed'" class="uma-write__gate">
+                                    <h3>Thank you for your reviews</h3>
+                                    <p>You have already reviewed every product you bought. When you buy something new, you can review it here.</p>
+                                    <a class="btn btn-outline-primary" href="/shop">Shop now</a>
+                                </div>
+                                <t t-else="">
+                                    <div t-if="form_errors" class="uma-write__errors" role="alert">
+                                        <p class="mb-1">Please check the form:</p>
+                                        <ul class="mb-0">
+                                            <li t-foreach="form_errors.values()" t-as="message" t-esc="message"/>
+                                        </ul>
                                     </div>
-
-                                    <fieldset class="uma-write__field">
-                                        <legend>Review type</legend>
-                                        <label class="uma-choice">
-                                            <input type="radio" name="review_type" value="written" required="required"
-                                                   t-att-checked="'checked' if form_values.get('review_type', 'written') == 'written' else None"/>
-                                            <span>Written review</span>
-                                        </label>
-                                        <label class="uma-choice">
-                                            <input type="radio" name="review_type" value="video"
-                                                   t-att-checked="'checked' if form_values.get('review_type') == 'video' else None"/>
-                                            <span>Video review (YouTube)</span>
-                                        </label>
-                                    </fieldset>
-
-                                    <fieldset class="uma-write__field uma-rating">
-                                        <legend>Your rating</legend>
-                                        <div class="uma-rating__stars">
-                                            <t t-foreach="[5, 4, 3, 2, 1]" t-as="value">
-                                                <input type="radio" name="rating" t-att-id="'uma-rating-%d' % value" t-att-value="value" required="required"
-                                                       t-att-checked="'checked' if form_values.get('rating') == '%d' % value else None"/>
-                                                <label t-att-for="'uma-rating-%d' % value" t-attf-aria-label="#{value} stars">
-                                                    <i class="fa fa-star" aria-hidden="true"/>
-                                                </label>
-                                            </t>
+                                    <form class="uma-write__form" method="post" action="/reviews/submit">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <!-- Hidden from people, filled in only by bots. -->
+                                        <div class="uma-hp" aria-hidden="true">
+                                            <label>Leave this field empty
+                                                <input type="text" name="nickname_check" tabindex="-1" autocomplete="off"/>
+                                            </label>
                                         </div>
-                                    </fieldset>
 
-                                    <div class="uma-write__field">
-                                        <label for="uma-customer-name">Your name (shown with your review)</label>
-                                        <input id="uma-customer-name" type="text" name="customer_name" maxlength="80" required="required"
-                                               t-att-value="form_values.get('customer_name', '')"/>
-                                    </div>
-                                    <div class="uma-write__field">
-                                        <label for="uma-customer-email">Email (we never show it)</label>
-                                        <input id="uma-customer-email" type="email" name="customer_email" maxlength="120" required="required"
-                                               t-att-value="form_values.get('customer_email', '')"/>
-                                    </div>
-                                    <div class="uma-write__field">
-                                        <label for="uma-product">Product you bought (optional)</label>
-                                        <select id="uma-product" name="product_id">
-                                            <option value="">Any product, or our range in general</option>
-                                            <t t-foreach="products" t-as="product">
-                                                <option t-att-value="product.id" t-esc="product.name"
-                                                        t-att-selected="'selected' if form_values.get('product_id') == '%d' % product.id else None"/>
-                                            </t>
-                                        </select>
-                                    </div>
-                                    <div class="uma-write__field" data-uma-for="video" t-att-hidden="None if form_values.get('review_type') == 'video' else 'hidden'">
-                                        <label for="uma-youtube">YouTube link</label>
-                                        <input id="uma-youtube" type="url" name="youtube_url" maxlength="300"
-                                               placeholder="https://youtu.be/XXXXXXXXXXX"
-                                               t-att-value="form_values.get('youtube_url', '')"/>
-                                    </div>
-                                    <div class="uma-write__field">
-                                        <label for="uma-text">Your review</label>
-                                        <textarea id="uma-text" name="review_text" rows="5" maxlength="2000"
-                                                  t-att-required="'required' if form_values.get('review_type', 'written') == 'written' else None"
-                                                  t-esc="form_values.get('review_text', '')"/>
-                                        <small class="uma-write__hint">Written reviews need at least 20 characters. For a video, this is optional.</small>
-                                    </div>
-                                    <label class="uma-choice uma-write__consent">
-                                        <input type="checkbox" name="consent_publish" value="on" required="required"
-                                               t-att-checked="'checked' if form_values.get('consent_publish') else None"/>
-                                        <span>I agree that UmaPrasad may publish my review and my name on this website.</span>
-                                    </label>
-                                    <button type="submit" class="btn btn-cta btn-lg uma-write__submit">Submit review</button>
-                                </form>
+                                        <fieldset class="uma-write__field">
+                                            <legend>Review type</legend>
+                                            <label class="uma-choice">
+                                                <input type="radio" name="review_type" value="written" required="required"
+                                                       t-att-checked="'checked' if form_values.get('review_type', 'written') == 'written' else None"/>
+                                                <span>Written review</span>
+                                            </label>
+                                            <label class="uma-choice">
+                                                <input type="radio" name="review_type" value="video"
+                                                       t-att-checked="'checked' if form_values.get('review_type') == 'video' else None"/>
+                                                <span>Video review (YouTube)</span>
+                                            </label>
+                                        </fieldset>
+
+                                        <fieldset class="uma-write__field uma-rating">
+                                            <legend>Your rating</legend>
+                                            <div class="uma-rating__stars">
+                                                <t t-foreach="[5, 4, 3, 2, 1]" t-as="value">
+                                                    <input type="radio" name="rating" t-att-id="'uma-rating-%d' % value" t-att-value="value" required="required"
+                                                           t-att-checked="'checked' if form_values.get('rating') == '%d' % value else None"/>
+                                                    <label t-att-for="'uma-rating-%d' % value" t-attf-aria-label="#{value} stars">
+                                                        <i class="fa fa-star" aria-hidden="true"/>
+                                                    </label>
+                                                </t>
+                                            </div>
+                                        </fieldset>
+
+                                        <div class="uma-write__field">
+                                            <label for="uma-customer-name">Your name (shown with your review)</label>
+                                            <input id="uma-customer-name" type="text" name="customer_name" maxlength="80" required="required"
+                                                   t-att-value="form_values.get('customer_name', customer_name)"/>
+                                        </div>
+                                        <div class="uma-write__field">
+                                            <label for="uma-product">Product you bought</label>
+                                            <select id="uma-product" name="product_id" required="required">
+                                                <option value="">Choose a product</option>
+                                                <t t-foreach="products" t-as="product">
+                                                    <option t-att-value="product.id" t-esc="product.name"
+                                                            t-att-selected="'selected' if form_values.get('product_id') == '%d' % product.id else None"/>
+                                                </t>
+                                            </select>
+                                        </div>
+                                        <div class="uma-write__field" data-uma-for="video" t-att-hidden="None if form_values.get('review_type') == 'video' else 'hidden'">
+                                            <label for="uma-youtube">YouTube link</label>
+                                            <input id="uma-youtube" type="url" name="youtube_url" maxlength="300"
+                                                   placeholder="https://youtu.be/XXXXXXXXXXX"
+                                                   t-att-value="form_values.get('youtube_url', '')"/>
+                                        </div>
+                                        <div class="uma-write__field">
+                                            <label for="uma-text">Your review</label>
+                                            <textarea id="uma-text" name="review_text" rows="5" maxlength="2000"
+                                                      t-att-required="'required' if form_values.get('review_type', 'written') == 'written' else None"
+                                                      t-esc="form_values.get('review_text', '')"/>
+                                            <small class="uma-write__hint">Written reviews need at least 20 characters. For a video, this is optional.</small>
+                                        </div>
+                                        <label class="uma-choice uma-write__consent">
+                                            <input type="checkbox" name="consent_publish" value="on" required="required"
+                                                   t-att-checked="'checked' if form_values.get('consent_publish') else None"/>
+                                            <span>I agree that UmaPrasad may publish my review and my name on this website.</span>
+                                        </label>
+                                        <button type="submit" class="btn btn-cta btn-lg uma-write__submit">Submit review</button>
+                                    </form>
+                                </t>
                             </div>
                         </div>
                     </div>

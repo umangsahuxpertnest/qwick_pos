@@ -58,6 +58,12 @@ class UmaReview(models.Model):
     submitted_date = fields.Datetime(string='Submitted on', default=fields.Datetime.now, readonly=True)
     approved_date = fields.Datetime(string='Approved on', readonly=True, copy=False)
     approved_by = fields.Many2one('res.users', string='Approved by', readonly=True, copy=False)
+    # Filled in when a signed-in customer sends the review from the website. Empty for reviews that staff
+    # entered in the back end and for reviews sent before only buyers could review.
+    partner_id = fields.Many2one('res.partner', string='Customer account', readonly=True, index=True, copy=False)
+    purchase_reference = fields.Char(
+        string='Bought on', readonly=True, copy=False,
+        help='The website order or shop bill that shows this customer bought the product.')
 
     @api.depends('youtube_url')
     def _compute_youtube_id(self):
@@ -77,6 +83,52 @@ class UmaReview(models.Model):
                 raise ValidationError(_('A video review needs a YouTube link, for example https://youtu.be/XXXXXXXXXXX.'))
             if review.review_type == 'written' and len((review.review_text or '').strip()) < 20:
                 raise ValidationError(_('A written review needs at least 20 characters.'))
+
+    @api.model
+    def _uma_bought_products(self, partner):
+        """Published products this customer has bought, each with the latest order or bill that shows it.
+
+        A purchase is a confirmed website or sales order (a website order is confirmed once it is paid) or a
+        paid shop bill. Orders of the customer's company and its contacts count, and so do orders of a
+        contact with the same email address, for a customer who bought at the shop before signing up.
+        Returns {product.template: reference}.
+        """
+        if not partner:
+            return {}
+        Partner = self.env['res.partner'].sudo()
+        partner = partner.sudo()
+        buyers = Partner.search([('id', 'child_of', partner.commercial_partner_id.id)])
+        if partner.email_normalized:
+            buyers |= Partner.search([('email_normalized', '=', partner.email_normalized)])
+
+        bought = {}
+        if 'pos.order.line' in self.env:
+            lines = self.env['pos.order.line'].sudo().search([
+                ('order_id.partner_id', 'in', buyers.ids),
+                ('order_id.state', 'in', ('paid', 'done', 'invoiced')),
+                ('qty', '>', 0),
+            ], order='id')
+            for line in lines:
+                bought[line.product_id.product_tmpl_id] = line.order_id.pos_reference or line.order_id.name
+        # A website order is named in place of a shop bill for the same product.
+        lines = self.env['sale.order.line'].sudo().search([
+            ('order_id.partner_id', 'in', buyers.ids),
+            ('order_id.state', '=', 'sale'),
+            ('display_type', '=', False),
+            ('product_id', '!=', False),
+        ], order='id')
+        for line in lines:
+            bought[line.product_id.product_tmpl_id] = line.order_id.name
+        return {template: ref for template, ref in bought.items() if template.website_published}
+
+    @api.model
+    def _uma_reviewed_products(self, partner):
+        """Products this customer has already reviewed (waiting or approved). A rejected review can be sent again."""
+        if not partner:
+            return self.env['product.template']
+        return self.sudo().search([
+            ('partner_id', '=', partner.id), ('state', '!=', 'rejected'), ('product_id', '!=', False),
+        ]).product_id
 
     def action_approve(self):
         self.write({'state': 'approved', 'approved_date': fields.Datetime.now(), 'approved_by': self.env.user.id})

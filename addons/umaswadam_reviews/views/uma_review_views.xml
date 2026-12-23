@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <search string="Customer reviews">
                 <field name="customer_name"/>
+                <field name="partner_id"/>
                 <field name="product_id"/>
                 <filter string="Waiting for approval" name="submitted" domain="[('state', '=', 'submitted')]"/>
                 <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
@@ -14,6 +15,8 @@
                 <separator/>
                 <filter string="Video reviews" name="video" domain="[('review_type', '=', 'video')]"/>
                 <filter string="Written reviews" name="written" domain="[('review_type', '=', 'written')]"/>
+                <separator/>
+                <filter string="From a signed-in buyer" name="buyer" domain="[('partner_id', '!=', False)]"/>
             </search>
         </field>
     </record>
@@ -28,6 +31,8 @@
                 <field name="review_type"/>
                 <field name="rating" string="Stars"/>
                 <field name="product_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="purchase_reference" optional="show"/>
                 <field name="youtube_url" optional="show"/>
                 <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'" decoration-warning="state == 'submitted'"/>
             </list>
@@ -59,6 +64,8 @@
                             <field name="review_type"/>
                             <field name="rating" string="Stars"/>
                             <field name="product_id"/>
+                            <field name="partner_id" invisible="not partner_id"/>
+                            <field name="purchase_reference" invisible="not purchase_reference"/>
                         </group>
                         <group>
                             <field name="submitted_date"/>
@@ -89,6 +96,7 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No customer reviews yet</p>
             <p>Reviews sent from the website appear here as "Waiting for approval". Approve a review to show it on the reviews page.</p>
+            <p>Only signed-in customers who have bought a product can send a review of it from the website.</p>
         </field>
     </record>
 

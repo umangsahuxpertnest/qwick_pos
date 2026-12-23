@@ -1,6 +1,6 @@
 /*
- * Customer reviews page: the video carousel arrows, click-to-play YouTube players, and the form's
- * review-type switch. Plain script. Runs only where the theme has set .o_uma_swadam on #wrapwrap.
+ * Customer reviews page: the video carousel arrows, click-to-play YouTube players, the form's
+ * review-type switch, and the scroll to the form after sign-in. Plain script. Runs only where the theme has set .o_uma_swadam on #wrapwrap.
  */
 (function () {
     "use strict";
@@ -70,6 +70,12 @@
             });
             syncForm(form);
         });
+
+        // Back from sign-in (?write=1): go to the review form.
+        var writeSection = document.getElementById("write-review");
+        if (writeSection && !window.location.hash && /[?&]write=1(&|$)/.test(window.location.search)) {
+            writeSection.scrollIntoView();
+        }
     }
 
     if (document.readyState === "loading") {

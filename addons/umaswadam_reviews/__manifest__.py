@@ -9,14 +9,17 @@ UmaPrasad customer reviews (/reviews).
 - Categories: All Reviews, Video Reviews, Written Reviews.
 - Average star rating and the number of approved reviews. No ratings are shown until there are real ones.
 - Video reviews: YouTube links are shown as a video carousel. A video plays only when the visitor presses play.
-- Submit a written or video review (name, email, rating, product, text or YouTube link, consent).
+- Only customers who bought a product can review it: the visitor must be signed in, and the product must be
+  on one of their confirmed (paid) website orders or paid shop bills. One review per product per customer
+  (a rejected review can be sent again). Signed-out visitors see a sign-in button instead of the form.
+- Submit a written or video review (name, rating, product bought, text or YouTube link, consent).
   Spam guard: a hidden field, and nothing is published without approval.
 - Backend: Website > Customer Reviews. Approve, reject or reset each review.
 - Optional customer photo, added by staff in the back end. Shown with the review once it is approved.
     """,
     'author': 'Yogashna',
     'category': 'Website/Website',
-    'version': '18.0.1.1.1',
+    'version': '18.0.1.2.0',
     'license': 'LGPL-3',
     'depends': ['website_sale'],
     'data': [
