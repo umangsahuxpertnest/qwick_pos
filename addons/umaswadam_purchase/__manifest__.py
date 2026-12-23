@@ -24,13 +24,26 @@ Purchase prices include GST (the store's purchase GST taxes are "Included in Pri
 New products keep the GST that was chosen on them. hn_utility adds the store's Default Sales and
 Purchase Tax to every new product, so a product saved with 18 % GST also carried the store's 5 %
 GST and was taxed twice. The default is now added only when no tax of that store was chosen.
+
+Cancel and Reset to Draft after a receipt:
+
+* Cancel works once every product received has been returned to the vendor (Received is 0 on
+  every line) and the bills are cancelled. Odoo refused any order with a done receipt. The done
+  receipt and the return stay as stock history. If goods are still counted as received, the
+  message names each product and quantity.
+* Reset to Draft (confirmed orders, purchase administrators), when the bills are cancelled:
+  receipts still waiting are cancelled; goods already received stay on the order, so confirming it
+  again makes a receipt only for the rest, and the bill charges what was received.
+* A line with goods received cannot be deleted or given another product.
     """,
     'author': 'Yogashna',
     'category': 'Inventory/Purchase',
-    'version': '18.0.1.1.0',
+    'version': '18.0.1.2.0',
     'license': 'LGPL-3',
     'depends': [
         'purchase',
+        # receipts: Cancel after a full return, Reset to Draft.
+        'purchase_stock',
         'account',
         # owns cr_onchange_packaging_price (default line price) and is_above_cost.
         'hn_utility',
@@ -40,6 +53,7 @@ GST and was taxed twice. The default is now added only when no tax of that store
     'data': [
         'data/cash_rounding.xml',
         'views/res_config_settings_views.xml',
+        'views/purchase_order_views.xml',
         'report/purchase_order_report.xml',
     ],
     'assets': {

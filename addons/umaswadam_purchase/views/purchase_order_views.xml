@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Reset to Draft on a confirmed order (purchase administrators). Cancel and Set to Draft stay Odoo's own
+         buttons; Cancel now also works once every received product was returned to the vendor. -->
+    <record id="purchase_order_form_uma_reset_draft" model="ir.ui.view">
+        <field name="name">purchase.order.form.uma.reset.draft</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='button_draft']" position="after">
+                <button name="action_uma_reset_to_draft" type="object" string="Reset to Draft"
+                        invisible="state != 'purchase'" groups="purchase.group_purchase_manager"
+                        confirm="Reset this order to draft? Receipts still waiting are cancelled. Goods already received stay on the order, and confirming it again makes a receipt only for the rest. Bills must be cancelled first."/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
