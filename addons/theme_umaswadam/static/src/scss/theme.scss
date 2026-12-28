@@ -425,6 +425,130 @@ $uma-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
         }
     }
 
+    // Account menu (signed in): the pill opens My Account, My Orders, Wishlist and Log out.
+    .uma-nav__account-menu {
+        position: relative;
+    }
+    .uma-nav__account.dropdown-toggle::after {
+        margin-left: .15rem;
+        vertical-align: middle;
+    }
+    // Open: the pill fills, as on hover (Bootstrap's open-link colours made it look greyed out).
+    .uma-nav__account.show,
+    .uma-nav__account[aria-expanded="true"] {
+        background-color: $uma-primary;
+        border-color: $uma-primary;
+        color: #ffffff !important;
+    }
+    .uma-nav__account-menu .uma-nav__dropdown {
+        min-width: 210px;
+
+        .dropdown-item .fa-fw {
+            color: $uma-primary;
+        }
+        .dropdown-divider {
+            margin: .35rem 0;
+            border-color: $uma-border;
+            opacity: 1;
+        }
+    }
+    .uma-logout {
+        font-weight: 600 !important;
+    }
+
+    // Phone menu (views/layout.xml, uma_header_mobile_menu): categories, then the pages, then the
+    // account. Rows are 48px high so each one is an easy tap.
+    .uma-mnav-item,
+    .uma-mnav__account {
+        list-style: none;
+    }
+    .uma-mnav__label {
+        margin: .25rem 0 .25rem .5rem;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: $uma-muted;
+    }
+    .uma-mnav__list {
+        list-style: none;
+        margin: 0 0 .75rem;
+        padding: 0;
+    }
+    .uma-mnav__list--pages {
+        padding-top: .75rem;
+        border-top: 1px solid $uma-border;
+    }
+    .uma-mnav__link {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        min-height: 48px;
+        padding: .5rem;
+        border-radius: $uma-radius-sm;
+        color: $uma-text !important;
+        font-weight: 600;
+        text-decoration: none !important;
+
+        > .fa-fw {
+            width: 28px;
+            font-size: 1.1rem;
+            text-align: center;
+            color: $uma-primary;
+        }
+        &:hover,
+        &:focus-visible {
+            background-color: $uma-cream;
+            color: $uma-primary !important;
+        }
+    }
+    .uma-mnav__thumb {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        object-fit: cover;
+    }
+    .uma-mnav__ext {
+        margin-left: auto;
+        font-size: .8rem;
+        color: $uma-muted;
+    }
+    .uma-mnav__account {
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+        padding-top: .75rem;
+        border-top: 1px solid $uma-border;
+    }
+    .uma-mnav__btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        border: 1.5px solid $uma-primary;
+        border-radius: 999px;
+        background-color: #ffffff;
+        color: $uma-primary !important;
+        font-weight: 700;
+
+        &:hover {
+            background-color: $uma-cream;
+        }
+    }
+    .uma-mnav__btn--primary {
+        background-color: $uma-primary;
+        color: #ffffff !important;
+
+        &:hover {
+            background-color: $uma-primary-hover;
+        }
+    }
+    // Phone filter panel: "Shop by Category" under Tags uses the left column's list.
+    .uma-offcanvas-cats .uma-side-cats__list {
+        padding-top: .25rem;
+    }
+
     // Phone bar: the search takes a full row under the logo.
     .o_header_mobile .uma-search {
         flex: 1 1 100%;
@@ -1176,6 +1300,63 @@ $uma-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
     .uma-card .o_ribbon {
         z-index: 2;
     }
+    // The heart is placed in the card's box, so it sits on the photo's top-right corner. Core's card text
+    // block was the box instead, twice over: its markup has Bootstrap's `position-relative` (!important),
+    // and in the grid it is a size container (container-type: inline-size). The heart landed on the
+    // product name and hid the end of it (client review 2026-12-24, 14 of 20 cards on page 1). Nothing
+    // else in that block is positioned (the button row is static above; the ribbon is in the picture
+    // block), and the title and price sizes are set above in rem, so they do not need the container.
+    #products_grid:not(.o_wsale_layout_list) .uma-card .o_wsale_product_information {
+        position: static !important;
+        container-type: normal;
+    }
+    // List view (the toggle beside Sort By). The card rule above makes every card a column, which also
+    // overrode core's row layout here: the picture sat alone on top of a wide, empty row. Each product is
+    // a row again: picture on the left, name, price, quantity and Add to cart beside it. The heart sits at
+    // the details' top-right corner and the name stops short of it.
+    #products_grid.o_wsale_layout_list .uma-card {
+        flex-direction: row;
+        align-items: stretch;
+    }
+    #products_grid.o_wsale_layout_list .uma-card .oe_product_image {
+        flex: none;
+        width: 168px;
+        min-width: 168px;
+        align-self: flex-start;
+    }
+    #products_grid.o_wsale_layout_list .uma-card .o_wsale_product_information {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 1rem 1.25rem;
+    }
+    // The name row is at least as tall as the heart, so a one-line name never leaves the price under it.
+    #products_grid.o_wsale_layout_list .uma-card .o_wsale_products_item_title {
+        min-height: 2.5rem;
+        padding-right: 3rem;
+    }
+    #products_grid.o_wsale_layout_list .uma-card .o_wsale_product_sub {
+        align-items: flex-start;
+    }
+    #products_grid.o_wsale_layout_list .uma-card .o_wsale_product_btn {
+        max-width: 380px;
+    }
+    @media (max-width: 575.98px) {
+        #products_grid.o_wsale_layout_list .uma-card .oe_product_image {
+            width: 112px;
+            min-width: 112px;
+        }
+        #products_grid.o_wsale_layout_list .uma-card .o_wsale_product_information {
+            padding: .75rem .9rem;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .uma-card .o_wsale_product_btn .o_add_wishlist {
+            top: 8px;
+            right: 8px;
+            width: 34px;
+            height: 34px;
+        }
+    }
 
     // Shop: the result count sits in the sort row.
     .uma-result-count {
@@ -1183,9 +1364,10 @@ $uma-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
         font-size: .9rem;
         white-space: nowrap;
     }
-    // Shop heading and the grid's toolbar.
-    .o_wsale_products_page .uma-section-title {
-        margin-top: .5rem;
+    // The shop page has no visible heading since 2026-12-24 (client review): room between the header
+    // and the search row instead. A category page shows its name above the row.
+    .o_wsale_products_page .oe_website_sale {
+        padding-top: 1.5rem !important;
     }
     // On phones the search box gets a row of its own. The toolbar is nowrap, so the result count
     // and buttons squeezed the search box to a sliver.
@@ -1511,6 +1693,13 @@ $uma-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
     .uma-brand--youtube { color: #FF0000; }
 
     // WhatsApp chat button (bottom right; a plain wa.me link).
+    // The WhatsApp button floated over the open phone menu and covered its last button. The menu lives
+    // in the sticky header's layer, so a z-index cannot lift it; the button steps aside while any
+    // slide-out panel (menu, filters) is open.
+    &:has(.offcanvas.show, .offcanvas.showing) .uma-whatsapp {
+        visibility: hidden;
+        opacity: 0;
+    }
     .uma-whatsapp {
         position: fixed;
         right: 18px;

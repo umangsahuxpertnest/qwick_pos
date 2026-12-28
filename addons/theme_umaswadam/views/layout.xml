@@ -8,7 +8,13 @@
         website that chooses this theme, so none of this reaches other websites.
 
         Header: one bar (logo, Shop with categories, About Us, Reviews, Contact Us, search,
-        Login / Register, wishlist, cart with count and total). The red announcement bar that sat
+        Login / Register or the account menu with Log out, wishlist, cart with count and total).
+        Phones: the menu button opens the categories, About Us, Reviews and Contact Us, then sign in /
+        create an account, or My Account, My Orders and Log out.
+
+        Core caches the header per website, once for visitors and once for all signed-in users.
+        So nothing in it may depend on who is signed in beyond that (no customer name), and the
+        category lists are drawn on every request (t-nocache): they change when products do. The red announcement bar that sat
         above it was removed at the client's request (2026-11-24, 18.0.1.11.0), and the footer's
         social icons after it (18.0.1.12.0).
 
@@ -48,7 +54,6 @@
              page link in Quick links stays. -->
         <xpath expr="//div[hasclass('o_footer_copyright')]" position="before">
             <t t-set="uma_hours" t-value="res_company.x_opening_hours if 'x_opening_hours' in res_company._fields else ''"/>
-            <t t-set="uma_footer_categories" t-value="request.env['product.public.category'].search([('parent_id', '=', False)]).filtered(lambda c: c.id in request.env['product.template'].search([('website_published', '=', True)]).mapped('public_categ_ids').ids)"/>
             <div class="uma-footer">
                 <div class="container">
                     <div class="row g-4">
@@ -69,10 +74,12 @@
                         </nav>
                         <nav class="col-6 col-lg-2" aria-label="Product categories">
                             <h5 class="uma-footer__title">Categories</h5>
-                            <ul class="uma-footer__list">
+                            <!-- Drawn on every request: the footer is cached per page, and the list changes
+                                 when a product is published or moved to another category. -->
+                            <ul class="uma-footer__list" t-nocache="The categories follow the published products.">
                                 <li><a href="/shop">All Products</a></li>
-                                <t t-foreach="uma_footer_categories" t-as="uma_cat">
-                                    <li><a t-att-href="'/shop/category/%s' % slug(uma_cat)" t-esc="uma_cat.name"/></li>
+                                <t t-foreach="website._uma_shop_categories()" t-as="uma_cat">
+                                    <li><a t-att-href="'/shop/category/%s' % request.env['ir.http']._slug(uma_cat)" t-esc="uma_cat.name"/></li>
                                 </t>
                             </ul>
                         </nav>
@@ -124,7 +131,6 @@
          container (id o_main_nav), so the header keeps its place, its sticky behaviour and its mobile bar. -->
     <template id="uma_navbar_desktop" inherit_id="website.template_header_default" name="UmaPrasad desktop navigation">
         <xpath expr="//div[@id='o_main_nav']" position="replace">
-            <t t-set="uma_nav_categories" t-value="request.env['product.public.category'].search([('parent_id', '=', False)]).filtered(lambda c: c.id in request.env['product.template'].search([('website_published', '=', True)]).mapped('public_categ_ids').ids)"/>
             <div id="o_main_nav" class="o_main_nav container uma-nav">
                 <a href="/" class="uma-nav__brand" aria-label="UmaPrasad home">
                     <img src="/theme_umaswadam/static/src/img/logo.png" alt="UmaPrasad" class="uma-nav__logo"/>
@@ -134,10 +140,11 @@
                     <li class="nav-item dropdown uma-nav__shop">
                         <a class="nav-link dropdown-toggle" href="/shop" id="uma-shop-menu" role="button"
                            data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Shop</a>
-                        <ul class="dropdown-menu uma-nav__dropdown" aria-labelledby="uma-shop-menu">
+                        <ul class="dropdown-menu uma-nav__dropdown" aria-labelledby="uma-shop-menu"
+                            t-nocache="The categories follow the published products.">
                             <li><a class="dropdown-item" href="/shop">All Products</a></li>
-                            <t t-foreach="uma_nav_categories" t-as="uma_cat">
-                                <li><a class="dropdown-item" t-att-href="'/shop/category/%s' % slug(uma_cat)" t-esc="uma_cat.name"/></li>
+                            <t t-foreach="website._uma_shop_categories()" t-as="uma_cat">
+                                <li><a class="dropdown-item" t-att-href="'/shop/category/%s' % request.env['ir.http']._slug(uma_cat)" t-esc="uma_cat.name"/></li>
                             </t>
                         </ul>
                     </li>
@@ -161,13 +168,29 @@
                 </form>
 
                 <ul class="uma-nav__actions">
-                    <li class="nav-item">
-                        <a class="nav-link uma-nav__account"
-                           t-att-href="'/my' if not request.env.user._is_public() else '/account/login'">
+                    <!-- Visitor: Login / Register. Signed in: My Account opens a menu with Log out (client review
+                         2026-12-24: there was no way to sign out). Log out returns to the shop.
+                         Keep this comment above the pair: a comment between t-if and t-else makes QWeb drop
+                         the t-else and every item after it (wishlist, cart, total). -->
+                    <li t-if="request.env.user._is_public()" class="nav-item">
+                        <a class="nav-link uma-nav__account" href="/account/login">
                             <i class="fa fa-user-o" aria-hidden="true"/>
-                            <span t-if="request.env.user._is_public()">Login / Register</span>
-                            <span t-else="">My Account</span>
+                            <span>Login / Register</span>
                         </a>
+                    </li>
+                    <li t-else="" class="nav-item dropdown uma-nav__account-menu">
+                        <a class="nav-link uma-nav__account dropdown-toggle" href="/my" id="uma-account-menu" role="button"
+                           data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-haspopup="true">
+                            <i class="fa fa-user-o" aria-hidden="true"/>
+                            <span>My Account</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end uma-nav__dropdown" aria-labelledby="uma-account-menu">
+                            <li><a class="dropdown-item" href="/my"><i class="fa fa-user-o fa-fw me-2" aria-hidden="true"/>My Account</a></li>
+                            <li><a class="dropdown-item" href="/my/orders"><i class="fa fa-shopping-bag fa-fw me-2" aria-hidden="true"/>My Orders</a></li>
+                            <li><a class="dropdown-item" href="/shop/wishlist"><i class="fa fa-heart-o fa-fw me-2" aria-hidden="true"/>Wishlist</a></li>
+                            <li><hr class="dropdown-divider"/></li>
+                            <li><a class="dropdown-item uma-logout" href="/web/session/logout?redirect=/"><i class="fa fa-sign-out fa-fw me-2" aria-hidden="true"/>Log out</a></li>
+                        </ul>
                     </li>
                     <li class="nav-item uma-nav__wish" t-nocache="The wishlist count depends on the visitor.">
                         <t t-set="uma_wish_count" t-value="len(request.env['product.wishlist'].current())"/>
@@ -226,6 +249,56 @@
                 </button>
             </form>
         </xpath>
+    </template>
+
+    <!-- Phone menu (the menu button). It listed only the Website menu (Shop, Contact us), a Sign in button
+         and a second "Contact Us" button. Client review 2026-12-24: add the categories, Reviews and
+         About Us, and a way to log out. It now mirrors the desktop bar: the categories (only those with
+         products, drawn on every request), then About Us, Reviews and Contact Us; at the bottom, Sign in
+         and Create an account, or My Account, My Orders and Log out. The duplicate Contact Us button goes.
+         Nothing else inherits this core template (checked against every module installed on live). -->
+    <template id="uma_header_mobile_menu" inherit_id="website.template_header_mobile" name="UmaPrasad phone menu">
+        <xpath expr="//t[@t-call='website.navbar_nav']" position="replace">
+            <li class="uma-mnav-item">
+            <!-- Core's auto_hide_menu.js reads the header's first `.top_menu` list and fails on every page
+                 when there is none (the desktop bar replaced its own long ago). This empty list keeps it
+                 quiet; with nothing in it, the script stops at once and never folds our menu. -->
+            <ul class="top_menu d-none" aria-hidden="true"></ul>
+            <nav class="uma-mnav" aria-label="Menu">
+                <p class="uma-mnav__label">Categories</p>
+                <ul class="uma-mnav__list" t-nocache="The categories follow the published products.">
+                    <li><a class="uma-mnav__link" href="/shop"><i class="fa fa-th-large fa-fw" aria-hidden="true"/>All Products</a></li>
+                    <t t-foreach="website._uma_shop_categories()" t-as="uma_cat">
+                        <li>
+                            <a class="uma-mnav__link" t-att-href="'/shop/category/%s' % request.env['ir.http']._slug(uma_cat)">
+                                <img t-if="uma_cat.image_128" t-att-src="website.image_url(uma_cat, 'image_128')" alt="" loading="lazy" width="28" height="28" class="uma-mnav__thumb"/>
+                                <i t-else="" class="fa fa-cutlery fa-fw" aria-hidden="true"/>
+                                <span t-esc="uma_cat.name"/>
+                            </a>
+                        </li>
+                    </t>
+                </ul>
+                <ul class="uma-mnav__list uma-mnav__list--pages">
+                    <li><a class="uma-mnav__link" href="https://www.vuf.org/about-us" target="_blank" rel="noopener"><i class="fa fa-info-circle fa-fw" aria-hidden="true"/>About Us<i class="fa fa-external-link uma-mnav__ext" aria-hidden="true"/><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+                    <li><a class="uma-mnav__link" href="/reviews"><i class="fa fa-star-o fa-fw" aria-hidden="true"/>Reviews</a></li>
+                    <li><a class="uma-mnav__link" href="/contactus"><i class="fa fa-phone fa-fw" aria-hidden="true"/>Contact Us</a></li>
+                </ul>
+            </nav>
+            </li>
+        </xpath>
+        <xpath expr="//t[@t-call='portal.placeholder_user_sign_in']" position="replace">
+            <li t-if="request.env.user._is_public()" class="uma-mnav__account">
+                <a class="btn uma-mnav__btn uma-mnav__btn--primary" href="/account/login">Sign in</a>
+                <a class="btn uma-mnav__btn" href="/account/register">Create an account</a>
+            </li>
+            <li t-else="" class="uma-mnav__account">
+                <a class="uma-mnav__link" href="/my"><i class="fa fa-user-o fa-fw" aria-hidden="true"/>My Account</a>
+                <a class="uma-mnav__link" href="/my/orders"><i class="fa fa-shopping-bag fa-fw" aria-hidden="true"/>My Orders</a>
+                <a class="btn uma-mnav__btn uma-logout" href="/web/session/logout?redirect=/"><i class="fa fa-sign-out me-2" aria-hidden="true"/>Log out</a>
+            </li>
+        </xpath>
+        <xpath expr="//t[@t-call='portal.user_dropdown']" position="replace"/>
+        <xpath expr="//t[@t-call='website.header_call_to_action_large']" position="replace"/>
     </template>
 
     <!-- Mobile bar: the brand is the theme logo. The stock brand loads the website logo file, which a

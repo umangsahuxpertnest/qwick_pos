@@ -6,15 +6,21 @@
 UmaPrasad / UmaSwadam website theme (redesign, 18.0.1.4.0).
 
 - Header: one bar with a large logo, Shop (with the categories as a dropdown), About Us (vuf.org),
-  Reviews, Contact Us, a product search, Login / Register, wishlist, and the cart with its item count
-  and total. (The red announcement bar above it was removed in 18.0.1.11.0.)
+  Reviews, Contact Us, a product search, Login / Register (signed in: an account menu with My Orders,
+  Wishlist and Log out), wishlist, and the cart with its item count and total. (The red announcement
+  bar above it was removed in 18.0.1.11.0.)
+- Phone menu: the categories, About Us, Reviews and Contact Us; Sign in and Create an account, or
+  My Account, My Orders and Log out (18.0.1.14.0).
 - The shop page is the front page ("/" opens it): the promotion slider (Website > Homepage Banners when
   umaswadam_banner is installed; a banner can be a text slide or a full-width picture slide) above the
   product grid; customer video reviews (umaswadam_reviews) and four feature boxes (traditional recipes,
   premium quality, delivery across India, customer support) below it, just above the footer.
   (The "Bestselling Products" row was removed in 18.0.1.11.0.)
-- Shop by Category: in the shop's left column under Tags, on every shop page.
-- Product cards: photo, name, price, wishlist, quantity selector (+ / -), Add to cart, hover effects.
+- Shop by Category: in the shop's left column under Tags, on every shop page, and in the phone filter
+  panel under Tags. Only categories with a product to buy are offered (menu, column, panel, footer,
+  sitemap). No "Shop" heading and no category tabs above the grid (18.0.1.14.0).
+- Product cards: photo, name, price, wishlist heart on the photo's corner, quantity selector (+ / -),
+  Add to cart, hover effects.
   A product with a pack choice goes to its page to choose the pack.
 - Footer: company, quick links, categories, contact details, then Policies in the same row, payment
   methods, and the copyright line (its "Terms & Condition" links to the terms page). No social icons
@@ -25,6 +31,10 @@ UmaPrasad / UmaSwadam website theme (redesign, 18.0.1.4.0).
 - Customer sign-in and sign-up, About us, Follow us, Contact Us (details from the company master).
 - WhatsApp chat button (wa.me link to the company phone).
 - /pos?db=<name> opens the backend login (a 302 rewrite in data/website_rewrite.xml, used only when no route matches).
+- /terms (Odoo's sample terms) moves to /terms-and-conditions (301); /website/info (installed apps) is
+  "not found" for visitors; the sitemap leaves out those two, /saas/login and empty category pages
+  (controllers/site_pages.py, models/website.py). The 18.0.1.14.0 migration renames the test price list
+  "product test" and clears the cached sitemap.
 
 Opt-in: this is an Odoo theme module. It only applies to a website that chooses it
 (Website > Configuration > Themes). Installing the module on its own changes nothing,
@@ -32,7 +42,7 @@ and no other module depends on it.
     """,
     'author': 'Yogashna',
     'category': 'Inventory/Inventory',
-    'version': '18.0.1.13.0',
+    'version': '18.0.1.14.0',
     'license': 'LGPL-3',
     'depends': ['website', 'website_sale', 'website_sale_wishlist', 'portal'],
     'data': [
