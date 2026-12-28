@@ -22,6 +22,9 @@ UmaPrasad / UmaSwadam website theme (redesign, 18.0.1.4.0).
 - Product cards: photo, name, price, wishlist heart on the photo's corner, quantity selector (+ / -),
   Add to cart, hover effects.
   A product with a pack choice goes to its page to choose the pack.
+- Out of stock: a red ribbon across the corner of the photo when nothing is left to sell, on the shop
+  cards, the product page and "You may also like"; a grey "Out of stock" button replaces Add to cart
+  when the product may not be ordered without stock (18.0.1.15.0).
 - Footer: company, quick links, categories, contact details, then Policies in the same row, payment
   methods, and the copyright line (its "Terms & Condition" links to the terms page). No social icons
   (removed in 18.0.1.12.0; they stay on Contact Us, About us and Follow us).
@@ -42,7 +45,7 @@ and no other module depends on it.
     """,
     'author': 'Yogashna',
     'category': 'Inventory/Inventory',
-    'version': '18.0.1.14.0',
+    'version': '18.0.1.15.0',
     'license': 'LGPL-3',
     'depends': ['website', 'website_sale', 'website_sale_wishlist', 'portal'],
     'data': [

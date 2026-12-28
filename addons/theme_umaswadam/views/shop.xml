@@ -188,6 +188,24 @@
         </xpath>
     </template>
 
+    <!-- Red "Out of stock" ribbon across the photo's top-left corner (client request 2026-12-28), so a customer
+         sees it before opening the product. Shown whenever the stock is zero, also for a product set to
+         "Continue selling when out-of-stock". Needs `uma_stock_product`. The place that calls it must be a
+         positioned box around the photo. Also used by umaswadam_product_page. -->
+    <template id="uma_stock_ribbon" name="UmaPrasad out of stock ribbon">
+        <span t-if="uma_stock_product._uma_is_out_of_stock()" class="uma-stock-ribbon o_not_editable">
+            <span class="uma-stock-ribbon__band">Out of stock</span>
+        </span>
+    </template>
+
+    <template id="uma_grid_stock_ribbon" inherit_id="website_sale.products_item" name="UmaPrasad grid card: out of stock ribbon" priority="31">
+        <xpath expr="//div[hasclass('oe_product_image')]" position="inside">
+            <t t-call="theme_umaswadam.uma_stock_ribbon">
+                <t t-set="uma_stock_product" t-value="product"/>
+            </t>
+        </xpath>
+    </template>
+
     <!-- Checkout address page: "Sign in" opens the shop's sign-in page, not the Qwik POS staff screen.
          The redirect stays on checkout, so the customer returns to the address form after signing in. -->
     <template id="uma_checkout_sign_in" inherit_id="website_sale.address" name="UmaPrasad checkout sign-in link">

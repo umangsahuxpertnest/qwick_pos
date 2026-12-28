@@ -104,6 +104,16 @@
         </xpath>
     </template>
 
+    <!-- Red "Out of stock" ribbon (the theme's) on the main photo. In the photo's own frame, not the column, so it
+         keeps to the photo's corner and off the thumbnails. -->
+    <template id="uma_gallery_stock_ribbon" inherit_id="website_sale.shop_product_carousel" name="UmaPrasad product photo: out of stock ribbon">
+        <xpath expr="//div[hasclass('o_carousel_product_outer')]" position="inside">
+            <t t-call="theme_umaswadam.uma_stock_ribbon">
+                <t t-set="uma_stock_product" t-value="product"/>
+            </t>
+        </xpath>
+    </template>
+
     <!-- Delivery card: pincode check, the charge for each zone with its expected date, and the shop's promises. -->
     <template id="uma_delivery_card" name="Delivery card">
         <aside class="uma-delivery-card" aria-labelledby="uma-delivery-title">
@@ -302,6 +312,9 @@
                             <a t-att-href="rel.website_url" class="uma-card__img-link" tabindex="-1" aria-hidden="true">
                                 <img class="uma-card__img" loading="lazy" t-att-alt="rel.name" t-att-src="website.image_url(rel, 'image_512')"/>
                             </a>
+                            <t t-call="theme_umaswadam.uma_stock_ribbon">
+                                <t t-set="uma_stock_product" t-value="rel"/>
+                            </t>
                             <t t-nocache="The wishlist depends on the user, so it is not cached.">
                                 <t t-set="rel_in_wish" t-value="rel_variant and rel.env['product.product'].browse(rel_variant)._is_in_wishlist()"/>
                                 <button t-if="rel_variant and rel.type != 'combo'" type="button"
@@ -328,7 +341,10 @@
                                      t-out="rel_info['list_price']"
                                      t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
                             </div>
-                            <div t-if="rel_variant and rel.product_variant_count == 1" class="uma-card__actions">
+                            <div t-if="rel._uma_is_sold_out()" class="uma-card__actions">
+                                <button type="button" class="btn uma-sold-out" disabled="disabled">Out of stock</button>
+                            </div>
+                            <div t-elif="rel_variant and rel.product_variant_count == 1" class="uma-card__actions">
                                 <div class="uma-qty" role="group" t-attf-aria-label="Quantity for #{rel.name}">
                                     <button type="button" class="uma-qty__btn" data-uma-step="-1" aria-label="Decrease quantity">&#8722;</button>
                                     <input type="number" class="uma-qty__input" value="1" min="1" max="99" inputmode="numeric" aria-label="Quantity"/>
@@ -346,9 +362,9 @@
         </section>
     </template>
 
-    <!-- Mobile bar: the price and Add to cart. The script shows it only while the form's own button is off screen. -->
+    <!-- Mobile bar: the price and Add to cart. Left out when the product cannot be ordered. The script shows it only while the form's own button is off screen. -->
     <template id="uma_sticky_cta" name="Mobile add to cart bar">
-        <div id="uma_sticky_cta" class="uma-sticky-cta d-lg-none" hidden="hidden" role="region" aria-label="Add to cart">
+        <div t-if="not product._uma_is_sold_out()" id="uma_sticky_cta" class="uma-sticky-cta d-lg-none" hidden="hidden" role="region" aria-label="Add to cart">
             <div class="uma-sticky-cta__info">
                 <span class="uma-sticky-cta__name" t-out="product.name"/>
                 <span class="uma-sticky-cta__price" data-uma-sticky-price=""

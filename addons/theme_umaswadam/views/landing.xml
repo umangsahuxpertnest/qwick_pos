@@ -236,7 +236,8 @@
     <template id="uma_card_actions" name="UmaPrasad card: quantity and add to cart">
         <t t-set="uma_card_variant" t-value="product._get_first_possible_variant_id()"/>
         <div class="uma-card__actions">
-            <t t-if="uma_card_variant and product.product_variant_count == 1">
+            <button t-if="product._uma_is_sold_out()" type="button" class="btn uma-sold-out" disabled="disabled">Out of stock</button>
+            <t t-elif="uma_card_variant and product.product_variant_count == 1">
                 <div class="uma-qty" role="group" t-attf-aria-label="Quantity for #{product.name}">
                     <button type="button" class="uma-qty__btn" data-uma-step="-1" aria-label="Decrease quantity">−</button>
                     <input type="number" class="uma-qty__input" value="1" min="1" max="99" inputmode="numeric"

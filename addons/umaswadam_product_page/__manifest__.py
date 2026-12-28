@@ -7,6 +7,7 @@ Product page for the UmaSwadam shop. Installed on umaswadam only.
 
 - Gallery: thumbnails down the left, the photos and the video of the product, the wishlist heart and a full
   screen view with arrows and the keyboard. Odoo's zoom on hover stays on.
+- Out of stock: the theme's red ribbon on the photo, here and on the "You may also like" cards.
 - Details: badges (special offer, bestseller), average stars and the number of approved reviews, a link to the
   video reviews, the price with the original price struck through, variants, quantity, Add to cart and Buy now.
 - Delivery card: pincode check (postal lookup), the charge for each zone with its expected date, and the shop's
@@ -23,7 +24,7 @@ is the pincode check (/uma/delivery/check). Shipping rates come from umaswadam_d
     """,
     'author': 'Yogashna',
     'category': 'Website/Website',
-    'version': '18.0.1.2.0',
+    'version': '18.0.1.3.0',
     'license': 'LGPL-3',
     'depends': [
         'website_sale',

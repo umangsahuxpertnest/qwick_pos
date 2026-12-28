@@ -14,6 +14,7 @@ $uma-gold: #F5B301;             // Golden yellow accent: highlights, badges, ico
 $uma-gold-soft: #FFF1C7;        // Pale gold: icon discs on cream
 $uma-cream: #FFF8F0;            // Secondary: section bands, page background of the cards
 $uma-cream-deep: #F6EADB;
+$uma-stock-red: #D3121F;        // "Out of stock" ribbon: brighter than the maroon buttons, white text 5.4:1
 $uma-cta: $uma-primary;         // Shop Now, Add to cart, Login / Register
 $uma-cta-hover: $uma-primary-hover;
 $uma-card: #FFFFFF;
@@ -1165,6 +1166,20 @@ $uma-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
             font-size: .95rem;
         }
     }
+    // Shown instead of the quantity and Add to cart when the product cannot be ordered.
+    .uma-card__actions .uma-sold-out {
+        flex: 1 1 100%;
+        min-height: 42px;
+        padding: .45rem .75rem;
+        border: 1px solid #D8D2CD;
+        border-radius: $uma-radius-sm;
+        background-color: #E9E5E1;
+        color: #5F5650;
+        font-size: .95rem;
+        font-weight: 700;
+        opacity: 1;
+        cursor: not-allowed;
+    }
     .uma-qty {
         display: inline-flex;
         align-items: center;
@@ -1299,6 +1314,51 @@ $uma-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
     }
     .uma-card .o_ribbon {
         z-index: 2;
+    }
+    // Red "Out of stock" ribbon: a band across the photo's top-left corner (the heart has the right one).
+    // The square box cuts the band's ends off; clicks go through to the photo's link.
+    .uma-stock-ribbon {
+        --uma-ribbon: 140px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 3;
+        width: var(--uma-ribbon);
+        height: var(--uma-ribbon);
+        overflow: hidden;
+        pointer-events: none;
+    }
+    .uma-stock-ribbon__band {
+        position: absolute;
+        top: 36%;
+        left: 36%;
+        width: 150%;
+        padding: .4em 0;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        background-color: $uma-stock-red;
+        color: #ffffff;
+        font-size: .82rem;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: .03em;
+        text-align: center;
+        text-transform: uppercase;
+        white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .28);
+    }
+    .uma-gallery .uma-stock-ribbon {
+        --uma-ribbon: 180px;
+    }
+    .uma-gallery .uma-stock-ribbon__band {
+        font-size: 1.05rem;
+    }
+    @media (max-width: 575.98px) {
+        .uma-card .uma-stock-ribbon {
+            --uma-ribbon: 112px;
+        }
+        .uma-card .uma-stock-ribbon__band {
+            font-size: .68rem;
+        }
     }
     // The heart is placed in the card's box, so it sits on the photo's top-right corner. Core's card text
     // block was the box instead, twice over: its markup has Bootstrap's `position-relative` (!important),

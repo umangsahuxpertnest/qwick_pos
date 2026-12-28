@@ -87,9 +87,22 @@
                 if (body.error || !body.result) {
                     throw new Error((body.error && body.error.data && body.error.data.message) || "cart");
                 }
+                // The stock can run out, or be less than asked for, after the page was opened. Odoo then
+                // answers with a warning and the quantity it really kept in the cart.
+                var warning = (body.result.notification_info || {}).warning;
+                if (!(body.result.quantity > 0)) {
+                    button.textContent = "Out of stock";
+                    announce(warning || "This product is out of stock");
+                    return;
+                }
                 updateHeader(body.result);
-                button.textContent = "Added to cart ✓";
-                announce(qty + (qty === 1 ? " item" : " items") + " added to your cart");
+                if (warning) {
+                    button.textContent = "Only " + body.result.quantity + " available";
+                    announce(warning);
+                } else {
+                    button.textContent = "Added to cart ✓";
+                    announce(qty + (qty === 1 ? " item" : " items") + " added to your cart");
+                }
                 if (input) {
                     input.value = 1;
                 }
